@@ -1,0 +1,57 @@
+--- a/main.py
++++ b/main.py
+@@ -3,6 +3,7 @@ import signal
+ import threading
+ import multiprocessing
+ import rclpy
++from rclpy.executors import MultiThreadedExecutor
+ import time
+ import json
+ from autolife_robot_arm.motor_health_monitor import HeartbeatMonitor
+@@ -174,10 +175,19 @@ def main():
+         shutdown_in_progress.set()
+         print("Starting graceful shutdown...")
+ 
++        if ros_state.get('sync_exit'):
++            try:
++                ros_state['sync_exit']('vendor service shutting down')
++            except Exception as exc:
++                print(f'Independent session cleanup failed: {exc}')
++
+         # Set shutdown flag first
+         thread_shutdown_event.set()
+         process_shutdown_event.set()
+ 
++        if ros_state.get('executor'):
++            ros_state['executor'].shutdown(timeout_sec=2.0)
++
+         # Shutdown ROS first
+         if rclpy.ok():
+             print("Shutting down ROS...")
+@@ -237,8 +247,8 @@ def main():
+     rclpy.init()
+ 
+     try:
+-        ros_state['node'] = rclpy.create_node("node_arm_vr_control_service_" + TOPIC_NODE_ID)
+-        ros_state['arm_vr_service'] = ArmVrCmdHandler(ros_state['node'], TOPIC_NODE_ID, PROGRAM_SETTINGS, config, shared_state_manager)
++        from .atlas_hold_bridge import install
++        install(ros_state, shared_state_manager, config, TOPIC_NODE_ID, include_teleop=False)
+         gv_control_mode = PROGRAM_SETTINGS["app_settings"]["robot_control_settings"]["vr_gv_control_mode"]
+ 
+         if gv_control_mode == "velocity":
+@@ -251,11 +261,14 @@ def main():
+             print(f"Invalid GV control mode in settings: {gv_control_mode}, Initializing GV VR Command Handler for velocity control...")
+             ros_state['gv_vr_service'] = GvVrCmdHandler(ros_state['node'], TOPIC_NODE_ID, PROGRAM_SETTINGS, config, shared_state_manager)
+         
++        ros_state['executor'] = MultiThreadedExecutor(num_threads=2)
++        ros_state['executor'].add_node(ros_state['node'])
++
+         def spin_ros_node():
+             """ROS node spinning with shutdown handling"""
+             try:
+                 while not thread_shutdown_event.is_set() and rclpy.ok():
+-                    rclpy.spin_once(ros_state['node'], timeout_sec=0.1)
++                    ros_state['executor'].spin_once(timeout_sec=0.1)
+             except Exception as e:
+                 print(f"ROS spin error: {e}")
+             finally:

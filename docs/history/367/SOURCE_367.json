@@ -1,0 +1,4488 @@
+{
+  "release": "grasp-2bd6726ec948ca6c",
+  "previous": "grasp-cc7e32cc0b4f370d",
+  "entry": "/home/ubuntu/migration367_20261118/releases/control-center-57a757b7cd1a/bin/grasp",
+  "tests": {
+    "total": 2303,
+    "passed": 2302,
+    "skipped": [
+      [
+        "test/test_calibration_profiles.py",
+        1
+      ]
+    ]
+  },
+  "models": 239,
+  "files": {
+    "README_ZH.md": {
+      "sha256": "a2d9e5d6fa45445476d47b3c9c427aaa3394b4185f90887bb1fa559863efb938",
+      "size": 21634,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/__init__.py": {
+      "sha256": "2681bd3cf711c14681ae42bb464cdd8354cdeed6c53d837e602ecb15c5053e19",
+      "size": 69,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/action_arrival.py": {
+      "sha256": "3ed680029a4b7431e406bf412206be357f2c863f6d71bc0b52d5f7aeafb764ec",
+      "size": 7546,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/action_pose_arrival.py": {
+      "sha256": "8ca65e8fdfe0b2c728642b8d99483098f8e2195f69c87f72ca269e111fd685c1",
+      "size": 7029,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/action_retarget.py": {
+      "sha256": "9b23448e6110981bd153b209628aacf40edb6609c15c51f5a3ed467d5342456c",
+      "size": 5120,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/action_speed.py": {
+      "sha256": "80e7caa93cbcc51741dd951c6da5bb8e9054ee31babe0fbf74bdc75bf9c1eba4",
+      "size": 1896,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/action_speed_ui.py": {
+      "sha256": "a8c90c7d4fd59f27205851d95c8757efdd85b931cd944303cb97490a23c1e10f",
+      "size": 1188,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/action_studio.py": {
+      "sha256": "0d1c0c7c0124c00654cd80deb0ceaee824b57713029bc5b915b2359877044557",
+      "size": 32700,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/app.py": {
+      "sha256": "241abdf2feefb08e61a0c2ba595830ea4b3d155af3e0c3be39c2c63a5d7c9c2c",
+      "size": 79696,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/arm_selection.py": {
+      "sha256": "6c8059375f49d0bac6ac25bc8788b2b5473145f6055c3c829ab0592fbd7989cb",
+      "size": 19945,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/auto_grasp.py": {
+      "sha256": "0817d8fb0d214ca1971c24c194c9d60a179ca8739c6e8f65b4132fa60b038ea4",
+      "size": 1698,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/auto_task_ui.py": {
+      "sha256": "3f72a487805629613d5341f337a8f23d1747b7cf9f5e3465aa39ffb368055554",
+      "size": 20385,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/base_execution.py": {
+      "sha256": "c5706f07d5e72255fffdb56d8038fbc32282e55dd4da779d67028bedf8a26da1",
+      "size": 9251,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/base_feedback.py": {
+      "sha256": "74216213880d915e39f3a79fe9cca6d91e13239b7e4a88602c47fbce9437e923",
+      "size": 2257,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/base_sequence.py": {
+      "sha256": "b6c3d6ca5e75000ff0bc1730865d9ced3487f5fc8c5432b94e45d9c666d3945a",
+      "size": 11587,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/base_sequence_ui.py": {
+      "sha256": "208a26b9a07ace6f6229b8d028d2b2abb4cb17d5d5b9808e314f6a2208782355",
+      "size": 6066,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/bottle.py": {
+      "sha256": "027ce01b1c3e51041358cb8e3bb53070023c174ecaab4607b0cd989adc8a6753",
+      "size": 14676,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/bounded_grasp_ik.py": {
+      "sha256": "bd985ce73086d8fc51d5a8ad842c5b505568553490fedda8076611fcc820fe11",
+      "size": 4319,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/bridge.py": {
+      "sha256": "34a28b51372e28431f2be5cef6a56e89ba9136aa3c48ac3202a1819aec920a95",
+      "size": 4765,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/calibration_profiles.py": {
+      "sha256": "695a779041340ac1a7591136dd6f41cde57d8c756aafcae90feef24e2db02e38",
+      "size": 3007,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/camera.py": {
+      "sha256": "b1f081f4502915df8d60b868de06b35d5913c5365238c161e494d6c1745ea484",
+      "size": 4410,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/carry.py": {
+      "sha256": "3ed174384bf75f2335d061696743ab73154bf2906ec6e2a470c96bd669d1f268",
+      "size": 1555,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/chassis.py": {
+      "sha256": "faebd81507f400c234311e83a344381e087959d20757417b3b4d1a5f4cb57728",
+      "size": 7178,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/chassis_ui.py": {
+      "sha256": "f25122dfe6c61e9737140ed83c0b9c642c3e0e18a9c6c651a9f8fe8fcb0f667d",
+      "size": 6701,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/cleanup_catalog.py": {
+      "sha256": "283f06450f21d6a197eb3c4316bea3e2c0d8d588d4adc3eaa9b5ed659b43d6a9",
+      "size": 2751,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/cleanup_enrollment.py": {
+      "sha256": "ef52e76c19044392633c7049e268593c49ccdbab10027b613ce7c33547db5436",
+      "size": 2558,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/cleanup_enrollment_ui.py": {
+      "sha256": "556a7c181c8885ad653fd9f5154d69cbdb1b64b8bd8fb800de9d6309d7f49451",
+      "size": 3274,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/cleanup_identity.py": {
+      "sha256": "acc65d7f478461395ce742dc6cc6a6a62b0e9c497bddb33335bc9dc81cbbf35f",
+      "size": 4791,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/cleanup_surface.py": {
+      "sha256": "c2540814f41a4be703a16d27aa382db625d1ccfddfdacd0f19a6704916ea32e0",
+      "size": 313,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/core.py": {
+      "sha256": "146ea3ceda0e8bcf51402f871d7cd9aac01ea27e42754c21e9273e0eb11a4301",
+      "size": 10554,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/demo_config.py": {
+      "sha256": "20da68990fed0994d08a6ac9905f24679a9c057073eee4994bbce7cd0679ce31",
+      "size": 3785,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/demo_navigation.py": {
+      "sha256": "3b261ef9be62e3ef636108f0a8323a0feaa98206ccf97678d069b544298d58c2",
+      "size": 4048,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/demo_observation.py": {
+      "sha256": "50c6b62af1c2428fd72637a47378cf7bf3000c165e7fc68a5bb65cefbbd2b677",
+      "size": 4021,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/demo_planning.py": {
+      "sha256": "b3bd20f03d81e4acd2c189145fc19f3d7d9261fde3210f0b768b4196daeb6121",
+      "size": 42151,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/demo_protocol.py": {
+      "sha256": "e763850b2c6247caac7932019600892de74209bf87b1a7d7f37e2d3b1c6f1427",
+      "size": 6789,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/demo_surface.py": {
+      "sha256": "52098880efcf211f3e4931588de183d172eb817c84840bb34dbdcfa0cbfd31df",
+      "size": 16127,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/demo_ui.py": {
+      "sha256": "fe0901024896412d9021bc8a11149ef554dd340f49ce3669393f77f89341dc93",
+      "size": 1515,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/docking_view.py": {
+      "sha256": "0894a5ff4e75bf1fe98f2e439a324e209b91c69694f38009db136fe64ae46a4b",
+      "size": 2335,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/execution.py": {
+      "sha256": "3ac922bb460eeffcc99b694c021d0479d506f9b7a536a522d445b56acc7ca8ee",
+      "size": 46032,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/feedback_refresh.py": {
+      "sha256": "4dc49db9a29d0a8b2329077f2c499468e0bf281f92e212136e19246fbbcbff35",
+      "size": 4537,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/feedback_state.py": {
+      "sha256": "84c8c4b87c29fa418c3f1f4c93fbe2b59da11d02f454ff74207cf4b37e78865f",
+      "size": 2047,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/geometry_memory.py": {
+      "sha256": "362309327f35f93262dc0004fbd66b8cda33a41dc76fab1e40b54887178d1bec",
+      "size": 3431,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grasp_candidate_hint.py": {
+      "sha256": "92507355caa4c10aa11c64fac49698d5f884f4031de7eeee0b55b52bf6b30d2b",
+      "size": 1351,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grasp_collision.py": {
+      "sha256": "602a27767cb7a7a944cfdfe7630782305523ce05352423ba833edb2a7a8bef67",
+      "size": 5044,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grasp_geometry.py": {
+      "sha256": "e663d7325dbb8e10feeba66ef2d83343fdaae742112abcd9d84b01538cb0abe2",
+      "size": 3774,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grasp_gripper.py": {
+      "sha256": "bb7c3eb6bdcef425eff3651760531138504d62fa2faaa7f84efc9b9942c4e29a",
+      "size": 7358,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grasp_speed.py": {
+      "sha256": "8973bae62858ec0984f4933ad49bbef4a43a5a762bc64866b00c8b5aed0855a0",
+      "size": 489,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grasp_start.py": {
+      "sha256": "c13eb55784b3e114dd44d6a600ec27b8e61e4c860b1286408471e15b6648409f",
+      "size": 289,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grip_width.py": {
+      "sha256": "1e07690ca5e4a8b4b60d25cae86c3bf742373e676e5f1ec6ed454e9cfeb71cb0",
+      "size": 4523,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/gripper_contact_geometry.py": {
+      "sha256": "2a82a8bb9df5afe3adadb2ca6e21c25be07298f4c7e64091da62b922497c0086",
+      "size": 3879,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/grounded_sam2.py": {
+      "sha256": "89b3d4d15fcf8f7fec4a6f8cd4f58516aaa5bf9eb5374b9934efa84752411f77",
+      "size": 16234,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/held_broadphase.py": {
+      "sha256": "a9243116e79f453713f99d2f3c309645947304fc8e312a0362541c0d2fb539d6",
+      "size": 1356,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/held_receipt.py": {
+      "sha256": "34ec89f66ff606faa436e40edf27a94be93dfe98acc6cc381cbd9b50611406d4",
+      "size": 1819,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/joint_limits.py": {
+      "sha256": "665723fd881107225d80dd551c05154e660bd16866ec686b4cf2d8ab3dd2ec56",
+      "size": 2821,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/live_overlay.py": {
+      "sha256": "06731c68417db61b5f15bbbc88d0f7241c2b5383cfd9916bae203984bce2d13e",
+      "size": 6544,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/local_contact.py": {
+      "sha256": "9fabbdfb7efbc186ab135270cb286d95552a76dc0bd8683d8cc9d8f738d61e6c",
+      "size": 4671,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/low_object_grasp.py": {
+      "sha256": "76806be853392dc4754589d95a87b294dfee38d36f4e2f532a2513c8fce56469",
+      "size": 11430,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/mobile_reach.py": {
+      "sha256": "4b1e46b7da47418eea57668410dad0959e6dcd4c3fdef35b1580435177dc9b63",
+      "size": 19515,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/mobile_reach_guard.py": {
+      "sha256": "305278a63f92e7104ac81507ccf6df1417a51ab07f4d8a7c4e541a3dfddd5579",
+      "size": 3206,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/mobile_reach_ui.py": {
+      "sha256": "dce99450cbd8e2a9103b6a7492132becafc65169bb3b73cce82ece68623609a8",
+      "size": 7996,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/motion.py": {
+      "sha256": "5c3648b839cb0a68653aa5317171f0a167a952d67cc1dea241dbd18d9412ca05",
+      "size": 15446,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/motion_supervision.py": {
+      "sha256": "8520686d88160666a1d3e742640f7184256e5e4c714c68be9b323f414b2f87e5",
+      "size": 3670,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/multiframe.py": {
+      "sha256": "84e1acfc72d09d851db3bd136e75e5035417477cdfc212d405b38c7a7c0c88dd",
+      "size": 1809,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/navigation_bridge.py": {
+      "sha256": "00f56eb3a97e7b2ed8f2a53c0ebc9ea013548546d851302462e2e05033cdb1ab",
+      "size": 38999,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/navigation_heartbeat.py": {
+      "sha256": "1c9111f69dc7a34ba573b8bf7d48a638d63c30c4d009164c52424ea0acc760b7",
+      "size": 3229,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/navigation_logic.py": {
+      "sha256": "9ece83123ca57d5752eb11842e03454f695f93735a810f913ffc84ff21d5b006",
+      "size": 12084,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/navigation_map.py": {
+      "sha256": "2575529e3bcd05ff00fb3c6095b623cfdeafbedbb5f4e9490ba8183bc6e7707d",
+      "size": 1039,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/navigation_runtime.py": {
+      "sha256": "a1ecd7985eed0edaf8ec6e204851ef69367a79ab29cffd7d44c7c5ebd236d175",
+      "size": 5723,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/navigation_state.py": {
+      "sha256": "aaf63c055fdd04143efb6b5f07cddc906b4b66e27424caca5483064e626a67ab",
+      "size": 2116,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/navigation_ui.py": {
+      "sha256": "df7d154b90b0c01a4356da06d9f5a083fc83be4bc94bee21c4f82036c735011d",
+      "size": 22103,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/no_wheel.py": {
+      "sha256": "e33b881f042b61d9b183e62b9c0146a8bab38f88975df76a2e264cb096cd57a7",
+      "size": 384,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/object_extent.py": {
+      "sha256": "b663fd78d87b20224a241c0e9c62935d2155b45e45c6c3b807d7f16d6c6d4cfd",
+      "size": 5468,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/object_geometry.py": {
+      "sha256": "a14226b6c37e60068f35dc13dc1341b784bfad73a4f62c5fbb502ba2db8f3fae",
+      "size": 4086,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/operation_docking.py": {
+      "sha256": "25e7a5a32758b8538fe30fa24962e958ab277845fdebe5e84e510e6ee0447dd1",
+      "size": 18401,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/parallel_prepare.py": {
+      "sha256": "b4121bee56669db80e4dfb9c2f90f015d81780ba10fe51496ed2e5b858614e53",
+      "size": 12057,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/parallel_prepare_ui.py": {
+      "sha256": "32140ace97d7971ca03b823f21b9504ae158a1be2c4eac56e41dfa87e1a2a806",
+      "size": 3731,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/perception.py": {
+      "sha256": "e452171ae883dffba92667a49252b5956c370cb8d0100b0eb5892cf34983495a",
+      "size": 9356,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/phase_arrival.py": {
+      "sha256": "0763adac562f406cc663123aafbeecedd600261af6d126cc189ff2c3cf817365",
+      "size": 2625,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/placement_arm_reset.py": {
+      "sha256": "2466128ce464a1bdbcecefa44b3482e88d6ec4ec8abdc161ac72c991c0110336",
+      "size": 4120,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/placement_interior.py": {
+      "sha256": "06a7b692414eaa69420be398458b0a56e6efe4006739d4ebacd739fe585dedd9",
+      "size": 2232,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/placement_request.py": {
+      "sha256": "a2b818ae74820c04c19abecf19ef293f28c8187e3923f8c2c1d4869d72131f0e",
+      "size": 2376,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/placement_support.py": {
+      "sha256": "2c07a039e2731a6b6c05cdf1b9ef60e5e85d551cab0ecb9e10da0da76cb4a40c",
+      "size": 3225,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/planner_cache.py": {
+      "sha256": "9a8f3ffe98629cb0b89f0f8ffb9a94e690b37d85e55d4e3537f9871dbabfe717",
+      "size": 1579,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/planning.py": {
+      "sha256": "913a8e605c1e1d5fae63df1c772019ed7ee501e4066eabe17e7d65d9a1c2ea2b",
+      "size": 42544,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/planning_control.py": {
+      "sha256": "7b44545de58793f28101d30bbd82f6f96745d9f5a5b8a56485681453916254d4",
+      "size": 4626,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/point_cloud_filter.py": {
+      "sha256": "8c258078ff02509d91394afc992f965a318b6c9ff40ab01b20c7e8abb5d87073",
+      "size": 1810,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/point_selection.py": {
+      "sha256": "f7497eacb86cab027f7635b2d2138740f697805029b681931554a6b91a9400d4",
+      "size": 6953,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_collision_scope.py": {
+      "sha256": "2398f6184942af9dc27d6782d671ac91391ccd2a425b402b10c48e98a0c75bef",
+      "size": 3969,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_execution_bridge.py": {
+      "sha256": "4afa5d1f6f35a0e41ee6ff9573d8091e0c133dc5cdfa2b38f672eb1fe68b47a0",
+      "size": 17223,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_execution_profile.py": {
+      "sha256": "93a1a7549be195c27d456742003be187c8a29d9c2300fff8e421ed68401a2661",
+      "size": 963,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_feedback_read.py": {
+      "sha256": "d9cb0e0d7bde86cd7269215773a833a365b6f7ddd0b0e4859a8db8562ce747cc",
+      "size": 1578,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_geometry.py": {
+      "sha256": "a43da90b924b8dbe1594de5ae495d76e00286832aaf8f4671c916614fd47a5e2",
+      "size": 5160,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_gripper_intent.py": {
+      "sha256": "d00a5cc2a55461a86d34a6df6217ec1c0ea1ddfc0a1883ae2073f41cce696896",
+      "size": 5665,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_handoff.py": {
+      "sha256": "2c95b23a53c91624370d4e09d00d06756ce763e5eb0ad1b66c72549f5ac24de5",
+      "size": 8154,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_ik_worker.py": {
+      "sha256": "6d680fbe2962434a0a3d7cf7d04b5dc2a8844528f91d3d7b622efb92dc4f023e",
+      "size": 3793,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_jaw_timing.py": {
+      "sha256": "992299e180e20c8adb926144aa851a0ce9effc738e3fbcf22783621b5bd969d4",
+      "size": 1633,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_manual_session.py": {
+      "sha256": "255cc5335ea6f8e07d15e050ec977f843b7c4a879b76b693737e34ad8c981a9c",
+      "size": 7066,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_mirror.py": {
+      "sha256": "50b606ce391a43fcd855347b5b1fb4749f9eb8312f9e3e0b7d527e5da6472e3b",
+      "size": 2064,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_reset_execution.py": {
+      "sha256": "0c72c8bc1048045a2c7786adfea4ab0f0cf182157c37039015d7527793f9ff42",
+      "size": 2898,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_start_ready.py": {
+      "sha256": "f56c07f589775f09a957b4e17e5870cf4296a751490361deb5850ee34349c27d",
+      "size": 1509,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_synchronized_output.py": {
+      "sha256": "7fcacb01718886248b7d833fa55ec3697d305f72cab3d6bd9ebe1163bd0586a6",
+      "size": 3431,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_tcp_axes.py": {
+      "sha256": "d5e321190e51a5b0c690f5996a38120da2b56d28f8c5bd0f105dd64158b94078",
+      "size": 4213,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_workspace.py": {
+      "sha256": "d594b14179d04d31a7655883564260264ee3816813f5e608e4403d744de84768",
+      "size": 47386,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_workspace_data.py": {
+      "sha256": "e46fd8d727de7a1c1d97bd67c06c603acb8e33de6f6f68c6c4ef82505eb0244a",
+      "size": 4764,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/pose_workspace_motion.py": {
+      "sha256": "c1fbfd130f2ab3fd0ebd04326dc522d9950123cecf09d40a4af41cbc876499a8",
+      "size": 5763,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/prepare.py": {
+      "sha256": "698dc3c7417d8dafacbc9e464da4e3e68e8c6d58a20b467f8e74f9de58f757f8",
+      "size": 4568,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/reach_envelope.py": {
+      "sha256": "31d641583e158c8ed117fee0e1b7020509f55fa11509273c3f0d94f39f5bdc87",
+      "size": 6584,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/reach_precheck.py": {
+      "sha256": "8e26c3c84e75f7ea0a1f3016ef3f2c7b921d469292995707efe98fed0237ebb6",
+      "size": 13638,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/recorded_posture.py": {
+      "sha256": "66141681afdad86178f25e07c8d2aa7a856070a0d3eee8b10c75049e6d7a1108",
+      "size": 894,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/reset_collision_scope.py": {
+      "sha256": "285e972f6babf68be0d74f03d9b7058084075db925b89e1e0ab598c22efe02fd",
+      "size": 2494,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/reset_recovery.py": {
+      "sha256": "a7f71ba6fb161ddd8efbdc6eb86ab288ac2cfc7fbd510d76872e8436fc5daf6f",
+      "size": 6325,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/resources.py": {
+      "sha256": "6e41b14ac15a828ecdcb7c0da33000a21bb19d80e17f4d017987be8364fcd0bb",
+      "size": 1394,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/robot.py": {
+      "sha256": "129ea876a90ab636c2030e4e1dd9b22d91ccda4f46246a22ded0421c79a5c884",
+      "size": 4772,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/runtime_config.py": {
+      "sha256": "a5e13dc9a93d51af4eed42f9ca405161c5a5b6802ac3a9281764c876d5ff4135",
+      "size": 1422,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/runtime_identity.py": {
+      "sha256": "c34cf5813d6a527e0ec48f7dc07a16e64d09b6b81e6001daeb00a38fae784bbc",
+      "size": 860,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/segmentation_display.py": {
+      "sha256": "02c3aa5709b6b8d6403eb4dd7a9fb52756423584af5be2219f8f51e01b600670",
+      "size": 956,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/selection.py": {
+      "sha256": "6089cb88105dd2b846d56a84c9cd6be597cbf4da2efbe1e20a75b2b275063679",
+      "size": 2720,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/semantic_placement.py": {
+      "sha256": "82df3e1aee9605a6cccb9756a212f340606c4e95951f3167624d3d8cf5719382",
+      "size": 3208,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/step_posture.py": {
+      "sha256": "70d237eb5e07d4acf6887794441db1749645695ee63902adb1de92d5eb0dad27",
+      "size": 3433,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/supported_neck_recovery.py": {
+      "sha256": "b15a7276cdd7cf7842ed7a9033682974f2c9aafceef8aa12568e6e920399a5f8",
+      "size": 9209,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/supported_outline.py": {
+      "sha256": "f01a0b0f440cf9202c18bee15ee88576c7fdf4a55ed40e4c27d4fe7e2d4e959d",
+      "size": 8692,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/sync_session.py": {
+      "sha256": "33022cb9af2c88674f2f2c5e715c96b0ece062e613c98da98036f78dce34ba91",
+      "size": 5521,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/table_cleanup.py": {
+      "sha256": "862abcbfe6f9033969c6c42b4814daca92ad241213682f043c01e4fd51763c91",
+      "size": 9401,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/target_offsets.py": {
+      "sha256": "4fd37139322c0886e26bd209a03124799826516097e7160be98accc628631b0d",
+      "size": 1623,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/target_offsets_ui.py": {
+      "sha256": "5b6427bf42b48c53090dc69f4962c851459f7558077eef761c9fc6a39ffe55f3",
+      "size": 2760,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_capabilities.py": {
+      "sha256": "a4a77a2bdca17e351b760c26078b3c6a490bbdb082ee7628dca9b20b8a4cab68",
+      "size": 2041,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_display.py": {
+      "sha256": "cd03603d42b77ba0ca97fb72e697f8ee05c2e8e56833b2d21c3c5d41eecea01a",
+      "size": 6191,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_flow.py": {
+      "sha256": "d0016f1d619383364747f19b1d8559e6c382f0c3299e76ba30777dfaaaa39216",
+      "size": 7968,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_flow_ui.py": {
+      "sha256": "8892330719278280c9c25ee877663e19c794485df63b45de25f8e8874543f94e",
+      "size": 53042,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_pause.py": {
+      "sha256": "af35d8332f65df98957813d3854a50f1e8a022adfdd667d2fcb6d7fc4f615b09",
+      "size": 3959,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_recognition.py": {
+      "sha256": "74dff460163c375da7adcee283d5fb767943448694d5b5bc11cbe0ef0afa432b",
+      "size": 1660,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_runtime.py": {
+      "sha256": "6b9b64fc802d52e7a457891b0d46f51b2820d1e3eeafe9dcbbeb72a04701b218",
+      "size": 7057,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_session.py": {
+      "sha256": "2c3019b09d7bade2b49e194af5c7ad82ab499e6b3a50c048047a2e0698b97154",
+      "size": 3765,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_speech.py": {
+      "sha256": "dc05e199447cfe355ae866e077ca27c7b9ab6a3a27515bc4649047dbde7caa28",
+      "size": 1854,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_tts_audio.py": {
+      "sha256": "0f2a3756a71c916cef8889250c3667dd52436e3d9795ea5c5685a6029414a0ba",
+      "size": 2800,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_tts_synthesizer.py": {
+      "sha256": "20ca89e69bbe33c72d059285c3122e00471602fc0d3c7d1cab98c0e223005bc2",
+      "size": 1473,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/task_tts_worker.py": {
+      "sha256": "0c366da964731fc707cf4e37173df788ab86ed8254d9fc2ac6078efa17ec5b9c",
+      "size": 3872,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_client.py": {
+      "sha256": "f140e307a74ec91d63996b8883b9b299346742d3acce9bd5ce5ce71fa74e866f",
+      "size": 3665,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_composer.py": {
+      "sha256": "3d789d531af16c42d914a17e253b87a335b543cbecc3eca6434af133768e3eb6",
+      "size": 31094,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_controls.py": {
+      "sha256": "ab78504101372848bbf6614c525b488626e61872672ab55c05636a431c18ae3b",
+      "size": 6954,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_enable.py": {
+      "sha256": "8e5471fa97daea535d4fcdf6bc5d58a1d40a6e6090135fa6d99d135e80f03abd",
+      "size": 5278,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_feedback.py": {
+      "sha256": "b777cb206164af79e9df1af3172ba4dfba029d605025f3c4d87a4c2995fa60b9",
+      "size": 3934,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_gripper_follow.py": {
+      "sha256": "f49ce905e6ee64328691e7caa3faacd7336da1b2ecc116e6b6e36e940b0f9a1f",
+      "size": 2961,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_library.py": {
+      "sha256": "2a08033e9bc3048566c8e4847e5149d127ccdb085b5bda39277a254301202ead",
+      "size": 4748,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_motion.py": {
+      "sha256": "10e58463322312a22b866d125713248b33d4a10110022a5306ba51c98472003d",
+      "size": 8463,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_output.py": {
+      "sha256": "8fd8970f106b7253b38f5bfe80feb9cc500d12088c978e77bed968b099b1e148",
+      "size": 2463,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_recorder.py": {
+      "sha256": "030e7ae09d08f85abfac44e0c80ef049be08863121c844836e471b85756c0f46",
+      "size": 14558,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_replay.py": {
+      "sha256": "f04375c5251a3e651d65be67c2965edcce6f1a4fda1be5764c1f742195847dbd",
+      "size": 9485,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_runtime.py": {
+      "sha256": "be6bfb1dafab36964a0daf369d987ce99caf36fc991227db4bb977994ab5b761",
+      "size": 5534,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_service.py": {
+      "sha256": "36637069f6f251d49d31f081bb0acf16e76adf914768a959a822c25c69bd7ee4",
+      "size": 4015,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_studio.py": {
+      "sha256": "9a51a31e7205c002c9e1e859c35fd8d95342333ea3b4a4e982ff41f345fd7619",
+      "size": 8214,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_sync.py": {
+      "sha256": "a8e24cef054ff9bee0719ce1cb74c20f7fbe875b8796991b2f45e9e50bc91025",
+      "size": 2594,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_track.py": {
+      "sha256": "5231e9c153be09807fd8e53d976a8ae8e7ebc8951e3d93e04169ff4f53aff960",
+      "size": 16424,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_trajectory.py": {
+      "sha256": "f2266ec5398aabb005c87b656ef9ee9dc42937329c2ae0b12bd3795d0b3f3887",
+      "size": 4641,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/teaching_vr_runner.py": {
+      "sha256": "a51ae8c1c66305c7fa0934869abeb844375499c67cce4b7f4f5e52de0616b9e0",
+      "size": 2702,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/trajectory_extrema.py": {
+      "sha256": "23055c3c22e1d2d599d7ad8b1d998600aea21de2548fc1e302d4e6c2d87fe8ac",
+      "size": 1260,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/trajectory_preload.py": {
+      "sha256": "01f7e6ce5a9786a1709a58bc54f8f0d907e75f3582a2e947ba03bda26b1c5666",
+      "size": 844,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/unregistered.py": {
+      "sha256": "67f1f7bb1377091f43595eda55b68e47b6b2ab46c9cd32cab1cedbf72846837c",
+      "size": 20457,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/vendor_grasp_planning.py": {
+      "sha256": "6dea7bc1b2cf6962ce4af57c57b117565aa87aef01a7fef546ccbc3ade1e38a0",
+      "size": 21777,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/vendor_grasp_trajectory.py": {
+      "sha256": "c5790ee4dfa6016e8e472c4379ce65fcea582ec58d6aad6711b6b8ac4481b85e",
+      "size": 11791,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/vendor_ik_process.py": {
+      "sha256": "bcabcd02eacdce6cca70fa362342f646598c8064bc5c09cb9c7d0e1ffcc6a6b1",
+      "size": 8173,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/vendor_place_planning.py": {
+      "sha256": "30fd97dd03da1207a3a9869ed830f4ff97fc4517594ab6aebb5a4d2475ed1f9f",
+      "size": 4580,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/vendor_place_trajectory.py": {
+      "sha256": "65c2780d998f7fc1212a6dd57b88e45af9b5596949ee743fa2beaed5756f6ed9",
+      "size": 7334,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_action_client.py": {
+      "sha256": "9be3c44d069567045b62b04e3e10bd0e1171c5296d784a027acf7c205af4cc1d",
+      "size": 3770,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_action_panel.py": {
+      "sha256": "66ac18e608f0f58e264b8637a1f96e8326fea15c7ca8a5a8dd5d449a5d763a77",
+      "size": 14288,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_action_worker.py": {
+      "sha256": "426a796913ff78585119da6685d4abdb003025ef31e885da663987ded9367d12",
+      "size": 20577,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_bound_registration.py": {
+      "sha256": "a7b6c8c03db6efece35b9da4ccce637a27b6b415c7ba971b5adf4e62afb74f62",
+      "size": 7860,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_box_selection.py": {
+      "sha256": "612ae9b5c0b065811a7ebfe333702d6e6c3a1a4df822eca9de5fdd961230cd8c",
+      "size": 4079,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_box_view.py": {
+      "sha256": "a53e4468345e9a41f2108156554815ea397f4decb82125f1f1f9221c24c8d6ae",
+      "size": 1724,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_depth_surface.py": {
+      "sha256": "a15562911eadcab9826ef210dc1aad73a7902368e2c5f21e35ac434f7f19eeed",
+      "size": 3993,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_model.py": {
+      "sha256": "67906e7ee4705de059ab9d09a60cfe245fcaeb15d6e922d6e80ca7c381617003",
+      "size": 1344,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_multiview.py": {
+      "sha256": "17a79c2174e4d838bbc9fcf0ec98673ddb557a824d6aa91b4a50a861a27b3c1f",
+      "size": 3071,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_object_memory.py": {
+      "sha256": "fa94d2d01d67e9f45971a6ceb84683f60f4a9118ab0777a5e2c8a9e11511fe4a",
+      "size": 11977,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_path_sampling.py": {
+      "sha256": "d1d8ab4d0be39aaa59a04db8212cd7a5312fad07afdd5916d3c970f883155e05",
+      "size": 696,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_reference.py": {
+      "sha256": "099bf4bba6f4043bfcbeb041c3f5859ed38b99c6a8fbefdb43467e96a25d2b3e",
+      "size": 7559,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_reference_gallery.py": {
+      "sha256": "b9ed347625011a57e47360ec4a71cd8a98e88e5cd5a7ed66de7dec8b7f321af7",
+      "size": 8487,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_registration.py": {
+      "sha256": "daeb63729af6c7fa47d863f719c3cd064ba25bb85da574ec2d5a2da415777956",
+      "size": 9264,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/visual_shape_position.py": {
+      "sha256": "d099f1de0f5561f9804d8cf500d2cd50212d5ea7f231e75d8ec83f0e89e065f9",
+      "size": 10412,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/voice_settings.py": {
+      "sha256": "b0c53c39ff1514fb835cd8e0c7a6158bb3f15e8756538d592b2cf91c1be0ecf0",
+      "size": 343,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/worker.py": {
+      "sha256": "d2967ff7afc9e31e8fa5567960fd0968cf194b56270ab086417248027ccbfe7f",
+      "size": 69441,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/workspace_reset.py": {
+      "sha256": "9217e314a0aa67ebbcd188ed45c5a073d75905db4c15750452e292aef32f0033",
+      "size": 5349,
+      "mode": "644",
+      "source": "installed"
+    },
+    "autolife_shelf_grasp_306/workspace_reset_bridge.py": {
+      "sha256": "09becb84b6c247aa3bce3c960809ee76b3fd162217a57ea710dda86485170e07",
+      "size": 1081,
+      "mode": "644",
+      "source": "installed"
+    },
+    "config/grasp.yaml": {
+      "sha256": "6148690a75d841c9997f1e14923f9dbc94799b65020c0287d493b3401ad82630",
+      "size": 3382,
+      "mode": "644",
+      "source": "installed"
+    },
+    "config/gripper_width.json": {
+      "sha256": "fc9fe89210b82f4cc440659330f10941e2725b3db753a7abfd198d4ca28a6dd5",
+      "size": 782,
+      "mode": "644",
+      "source": "installed"
+    },
+    "launch/grasp.launch.py": {
+      "sha256": "79a682f32f528210a6a55fad825b2abde1de43a2538c7894d0e5d1957e765a92",
+      "size": 225,
+      "mode": "644",
+      "source": "installed"
+    },
+    "package.xml": {
+      "sha256": "ec99a5f3edc8f236b33f9b57df2c73768b803ff54f302eae9a258f63979c225d",
+      "size": 1318,
+      "mode": "644",
+      "source": "installed"
+    },
+    "previous-launcher": {
+      "sha256": "15e7613722140a9fdbc1fc4cebd1fed8a482deb34fede14ee8cdd550e3cb05bd",
+      "size": 477,
+      "mode": "755",
+      "source": "installed"
+    },
+    "resource/autolife_shelf_grasp_306": {
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "size": 1,
+      "mode": "644",
+      "source": "installed"
+    },
+    "rollback": {
+      "sha256": "ce523f307490ba7569541fcf922b3dc0e8fb267910eef679d3504e8b3c2d70f5",
+      "size": 530,
+      "mode": "755",
+      "source": "installed"
+    },
+    "setup.cfg": {
+      "sha256": "944796272a5c38cd9485af39ff2a94232f63f637ae4254b9690911c3856fd206",
+      "size": 117,
+      "mode": "644",
+      "source": "installed"
+    },
+    "setup.py": {
+      "sha256": "b7d5df342b45660ed7b7adee11c587ae1b7bce3da680edcc1d8e4845ca098881",
+      "size": 799,
+      "mode": "644",
+      "source": "installed"
+    },
+    "start": {
+      "sha256": "fffb9a14068d0a9fb349561d0bf24b614541a07e587952ddc14ea0944d063f92",
+      "size": 477,
+      "mode": "755",
+      "source": "installed"
+    },
+    "test/benchmark_follower.py": {
+      "sha256": "21e06ba1a47ae7fe69eb8c03fd4d4526d5f1f606556127f567779f3fab0f36be",
+      "size": 1270,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/capture_scene_readonly.py": {
+      "sha256": "1fade7f5d69b9ab7901a8ed8cd24c642ec6b99e7854f5b027a7cf7169f4e356e",
+      "size": 2063,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/enable_recovery_trace.py": {
+      "sha256": "3f64c8a4286fabe9fabe008eda095f7d175cc5aa61976955d0e36f5d258819b4",
+      "size": 39405,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/fixtures/garbage_jaw_20261111.json": {
+      "sha256": "90b357231dcaf64e60df19fc9f4618490dd09141d58c16defde4814381725267",
+      "size": 17484,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/integration_native_readonly.py": {
+      "sha256": "4e25901881b176796a8f1cda99290af747b912db4760427c3770cce5f872303f",
+      "size": 7158,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_bottle_depth.py": {
+      "sha256": "14427081ae49cfc643e5803d97b8e32714692d5ca38cbbd6b395b08fc5a434ef",
+      "size": 2388,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_catalog_readonly.py": {
+      "sha256": "29ed35613b1ea2c5e97dbe7f3f758a26f8e2e84db077ea0e38eda0f76af53d06",
+      "size": 4072,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_chassis_idle.py": {
+      "sha256": "e66a0216d7aa6b4a0dad495c5b25fdb6152e8291e2a0d3ac0cc4bc5fbab80f89",
+      "size": 985,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_flexible_ik.py": {
+      "sha256": "4660ee862454480f9d6d21fc9f85c6bc47d82e6039f983586ff27bb0914aee2a",
+      "size": 2038,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_multi_readonly.py": {
+      "sha256": "c4f0bb6915a0ae0ffc3b75e1dfbe992964b011378f135c40f681186ebd5cb21a",
+      "size": 2788,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_navigation_readonly.py": {
+      "sha256": "3935c7d104d65ab6312e8d9c8804675e988fdc2baba74c654538a672b35a62e6",
+      "size": 1402,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_objects_readonly.py": {
+      "sha256": "ea7e1f71d7a92bd9a869b1819cf84de418b34b5119ed4631764dcd9c05d50e14",
+      "size": 1480,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_planner.py": {
+      "sha256": "b56e6e1721c53593518a5f32e29bdf827007b31a786bb1fefad7545e36cd5111",
+      "size": 2158,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_readonly.py": {
+      "sha256": "a39ddd3ef8d221d152f338e4ff5d0aef687bd1d238605d4e9919f70760e99573",
+      "size": 2499,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/probe_workspace.py": {
+      "sha256": "c3e62f081ca47dc4616f48622f08140ce5e1f5c3695147ddf9642d6116c845f8",
+      "size": 1754,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/render_navigation_ui.py": {
+      "sha256": "08fe66b6d4b3f4f58bce0b5f65454642195029c876ce83e57ca43d778298ed15",
+      "size": 1304,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/render_teaching.py": {
+      "sha256": "665567d45178bc7cda7fb2329f7c6b58cacfe1a7023bb8c191166e988f850c7c",
+      "size": 2252,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/render_teaching_modes.py": {
+      "sha256": "a4a55df6a59fcba26c81ffa27f288fc4bc1e98da56ca339737d7c3d5d61f7357",
+      "size": 2644,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/replay_approach_readonly.py": {
+      "sha256": "3d42b55d67ff3d8063327730b86ba2ccaff61d140e9d7de292c3622545f8572f",
+      "size": 1390,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/replay_bottle.py": {
+      "sha256": "9babe893d1a9a560d11d9793f17e493b7249eff23dc1f4f78dd1a505cdc10450",
+      "size": 1551,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/replay_endpoint_readonly.py": {
+      "sha256": "a29f39a18716a50f2c70056000700b90573680dd0f8b1691dace9a448ca7aa27",
+      "size": 1016,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_action_receipts.py": {
+      "sha256": "2623779a155feed01274d38bd89645ff7b433cd4611c54310790a668d2e2c959",
+      "size": 2704,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_chassis_ui.py": {
+      "sha256": "c154f25f00d153e13ffefe9bf703bc765f7e3fb1e9adf66102b4e1c3bfac0c59",
+      "size": 2191,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_demo_ui.py": {
+      "sha256": "3aab27cee64dcf7a2cbbc989a33355cc3bb69c02f5328d347ac070da48e80ff5",
+      "size": 2456,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_full_readonly.py": {
+      "sha256": "2017caa609e2f6ca959b082df038c6abd5a42413d7946cdc05b67ea9c9befbcd",
+      "size": 1469,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_mask_ui.py": {
+      "sha256": "4a45a2f87f76a97e564fe07cae4feb57faa2b912b94fb5fd4518bd2c699bcb5b",
+      "size": 1842,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_navigation_isolated.py": {
+      "sha256": "e7e701fa3ba8be4f72e488b3a734941c769c42f02611594f7b9d26eef66181df",
+      "size": 5104,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_pause_localization_isolated.py": {
+      "sha256": "6fc33b57032cb215a482e16b03b4c8faf8dc0b6ca5ca8d6995bb896b2786bfec",
+      "size": 7273,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_plan_readonly.py": {
+      "sha256": "68db0d459b949a2fcf72c9f50b049420e1c82143a7f1766b789434aa2781b8ed",
+      "size": 2033,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_semantic_ui.py": {
+      "sha256": "0fca52ad6f7a1412560475121b086bc688d6bfbdc64cb0f0e338606fe488248d",
+      "size": 1513,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_standalone_place.py": {
+      "sha256": "81d6256ce05976fdafe76a51a289ab5ffe99f4bce57f3fae50810d2e67a61bd3",
+      "size": 2986,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_teaching_executor.py": {
+      "sha256": "742c0972b94444fccf3d8843e003c2d51c94c0942e7910e7b2055e81161b1885",
+      "size": 6580,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_teaching_runtime.py": {
+      "sha256": "48c61eef7c0dead44ec798c806d8591c7d763ca74a8d7be84c06ba3c73ff413c",
+      "size": 1505,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_teaching_service.py": {
+      "sha256": "6d95ad353b84ce698df2e4302eca543ed13b143636e6387c90b808643c6c0410",
+      "size": 3414,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_ui.py": {
+      "sha256": "0a9db8ce57c3b3f7c99acaac333f67ec4ac972ac5f9d87d02f602af3fa2f5c44",
+      "size": 4525,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_unregistered.py": {
+      "sha256": "c339b377769be268a306fcf13859ad91e4037100a0a903feeea890295a19a2e0",
+      "size": 1296,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/smoke_workflow_ui.py": {
+      "sha256": "cf23ac7da69f44c439cd35beed455cd83b21c9790c40659f74f278c5b80ec229",
+      "size": 3421,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_action_speed.py": {
+      "sha256": "3807db40d98e55da1c2de0b50312274b11944927fab4b74256b6ed4faf784098",
+      "size": 6493,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_adaptive_tissue_contact.py": {
+      "sha256": "fd8be8fe80dcd2c8f0203dece3c04e2375e23dca87311ccb5143513d3a0c401e",
+      "size": 3204,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_asymmetric_arm_budget.py": {
+      "sha256": "9e6bee64a3e21f2b5b5eaf6fe7f5f32de01280a4b75b449be50289c98cd1681c",
+      "size": 866,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_auto_grasp.py": {
+      "sha256": "8a13f95bf414ed6e62a413bbfdf250667fd9f3d231b56e113ac6ffebda7a663a",
+      "size": 6798,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_auto_task_ui.py": {
+      "sha256": "acb21d2f66f506893ca41ebe70a2c95b9545d998d9a3ae856a9525319020146a",
+      "size": 8538,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_base_editor_interaction.py": {
+      "sha256": "1daf26f0a5a85b22ed27c3f8d8e072d552e85c2631ea09ca5e6035d94c17498c",
+      "size": 2268,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_base_feedback.py": {
+      "sha256": "7851e9d1a1596c39eff8d35f1ca05c2cea4270087239a78977dc1ab0a554bc51",
+      "size": 4392,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_base_motion.py": {
+      "sha256": "eb121d5f7629f54b73bc0484e94bc69d0b10eba293ee1e2353899c6b8156c518",
+      "size": 4027,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_base_runtime.py": {
+      "sha256": "63e23adc924007668677c5dc061804f4d468609260f0f9390f97036c8d67f0d6",
+      "size": 691,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_base_self_returns.py": {
+      "sha256": "2763cb0ee5871020b3ac0bc8fe665bd8f94ce25079b5406b7231708050fb2e42",
+      "size": 982,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_bottle.py": {
+      "sha256": "a107fd612bd506e53fe741280aab54acb751a58d00b6457b14f387dbc9e1e147",
+      "size": 4799,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_bound_reference.py": {
+      "sha256": "f88165d48d169cb10e6c6297df3d3fb158b43a742f7d7eea5fee2b5d113ed1d6",
+      "size": 4616,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_bounded_grasp_ik.py": {
+      "sha256": "69783ad9242b61e02284e4601a61a1b607ad714dda8c3e4a97f137072c4fb043",
+      "size": 7143,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_bridge.py": {
+      "sha256": "aa7821a959c0e5dd249172247ae72c290ba9291c95f13aaf480f2b7681f5f4b5",
+      "size": 3764,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_calibration_profiles.py": {
+      "sha256": "6dc7007267f23eef0bdf39a02fb62bd6ac5b0a510f96abd7a485b2da9293c23b",
+      "size": 10543,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_catalog.py": {
+      "sha256": "241e26f0cad14d3e5cefba8960abb272cd6abacc3d948488062765a7ee29f0d7",
+      "size": 4950,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_chassis.py": {
+      "sha256": "73c8836dd479b9253b6bd1c624aad2d47512baa236dde5ff10c09093a8615c47",
+      "size": 1174,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_cleanup_identity.py": {
+      "sha256": "294f60483ea822f646f2b9389979b0e361267669304a497b0cf9c8ce3592da4b",
+      "size": 3599,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_cleanup_reobserve.py": {
+      "sha256": "a69c81ee3f963dedd9c81f2302738d0c5f2b0972fd5f906d785d79550df59ffe",
+      "size": 2179,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_cold_arm_decision.py": {
+      "sha256": "a7b651c7a36a07cb8932be7fa58742520fc4a09e800cbe515c78b0c60543728d",
+      "size": 691,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_complete_gripper.py": {
+      "sha256": "5dddd6087e018fe4644c399be87b3505377cd905e36c7c63f7f95633db4a9189",
+      "size": 4007,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_contact_search_fallback.py": {
+      "sha256": "a7a15fbaed470803f3ea9172d18434e8866335806f0c0cba9ff363c89cbaf103",
+      "size": 1922,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_continuous_return.py": {
+      "sha256": "ee4cd3f163c04667baef3d10fcd069fa2a1742b4b50d73037907be37ff3edc51",
+      "size": 3747,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_core.py": {
+      "sha256": "00e9205f6b10163821f9682458c055e3a06d262ac6e0547c3dee414866cb615d",
+      "size": 3104,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_cuda_optional.py": {
+      "sha256": "c661880547da51a91abc74d572fabbbf77933d239d9235d9b6039d522e74c1ab",
+      "size": 8493,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_current_pose_grasp.py": {
+      "sha256": "a41b93008416caf0481d42f565cbddbf6bf7b76ae0d39901bb61665a61496459",
+      "size": 2670,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_curvature_follow.py": {
+      "sha256": "bcbbab37e1cf91cce7f8d95f8abf0be5c67ee845517702835f0d096fa5e62f9c",
+      "size": 1724,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_demo.py": {
+      "sha256": "7947840138e1642a41b54e502e8190768ed57dc1eaab46bfb0f41b0db0f30c1e",
+      "size": 4197,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_direct_contact.py": {
+      "sha256": "019344133c4372c57466d14fe7cbce81b0929b4ef44b822ed7471b7ee2c733f4",
+      "size": 1490,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_docking_candidates.py": {
+      "sha256": "001d841f54912fece14109f68058e0396e01be313bf7d393df9146eeb97488a6",
+      "size": 6953,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_dual_arm.py": {
+      "sha256": "17fd807ec762538867b57455443c5be8ae2d10857266b084dd3d6192bc2e8d11",
+      "size": 5934,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_early_dock_review.py": {
+      "sha256": "3a813cdb0e99ed5d516a8d2ed745d714f385ca84d183779b79afed0aa0cf6496",
+      "size": 1386,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_enable_recovery_settling.py": {
+      "sha256": "882bb707801c6e8e8948467fc44fe65c4843d212aa02d38fcbbbfc0f9b057ff5",
+      "size": 3651,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_execution.py": {
+      "sha256": "349008cb2b439c9965857526a9fa33ee503b2ee6eba07668da1fd68c1bbfa492",
+      "size": 23743,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_fast_planning.py": {
+      "sha256": "1f8977a8d37e3f142290977830249adece5e572a2828edb271662cce022fcfe4",
+      "size": 6023,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_fast_reach_loop.py": {
+      "sha256": "d174cd781f7e7e34ae1da60147929b67e6d41a4c841d36a90c8ddc650c191740",
+      "size": 5482,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_feedback_transition.py": {
+      "sha256": "9c933a81eafb71b44db207ab885036a5a66ab9f4b910dbc1ed4dd1186f893bd2",
+      "size": 4270,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_fixed_carry.py": {
+      "sha256": "f8126723c9e2c0fd0bbfb0defa7fba788e0d90c7ec87bcb8463c04c5b99ec2c5",
+      "size": 3003,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_flow_efficiency.py": {
+      "sha256": "f84dc2b29ba86229437b9f1d0404097c0efdbc4ad0a98765e4940f7fb1dc12f4",
+      "size": 7038,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_foreground_cylinder.py": {
+      "sha256": "1637e7c87696419ec18d5410279a1b841b2cb7f75e706079fd9e614e48c0517a",
+      "size": 2608,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_full_open_arrival.py": {
+      "sha256": "7de6d762033fe8e089467cd8f8fb43d2ef987c0b9409b32c7d5cb12080a98f61",
+      "size": 5766,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_geometry_memory.py": {
+      "sha256": "12004e6a62448b3f67999339e98d4562f1230bd5e59905e82242e06c3ccda76e",
+      "size": 4054,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_grasp_candidate_hint.py": {
+      "sha256": "a0b3ab1ff91a6b71493f6d1d34be7582c86ae247bb79ba7feb8bef86de9cba09",
+      "size": 5710,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_grasp_gripper_execution.py": {
+      "sha256": "2fff08a365c48a18886a1a832938e42fa99baa1697af0caefddbc10e5216864c",
+      "size": 3164,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_grasp_speed_foreground.py": {
+      "sha256": "292ea41ce20a116a3523739d299b307ee3151b2056505208076a41ad46a995cc",
+      "size": 1996,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_grasp_start_settling.py": {
+      "sha256": "434770b38a92b34ff87c9aefed369453a7a0149e59769189646e7f1704e4a05d",
+      "size": 4213,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_gripper_reference.py": {
+      "sha256": "8bfe58c8627f64807d6bfddf01d82ec9c22bcbd808e550a9afcafc0089580b60",
+      "size": 3327,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_gripper_timed_completion.py": {
+      "sha256": "658388bcada1adfbc976cfa72f6bc83d814d495fbfb271b430292ada5a5de5d1",
+      "size": 3831,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_grounded_sam2.py": {
+      "sha256": "15f987081512206501b06feb488f95f716cb2c06ee9eef78073cd247a8273f66",
+      "size": 4358,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_handoff_speed.py": {
+      "sha256": "6b1ce31696ae3367f4295af2ff8a53a18652e1e4c6b77a9322bc34386a837689",
+      "size": 4633,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_held_task_boundary.py": {
+      "sha256": "5ee6e33e9623cd007c1bdc480e468bfd174ece5bde0046c01d4dc1578def0e20",
+      "size": 2926,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_independent_grasp.py": {
+      "sha256": "d4ca7732b4cf118c069d0a1ee6ba2dd0fbf05498a1321c3c1e531cd31bda03bb",
+      "size": 3848,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_interactive_decision.py": {
+      "sha256": "5aaa1240636076f41dd3644e3478c98f9f12a3463c21ba82de2eb319c90bff8e",
+      "size": 1759,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_joint_limits.py": {
+      "sha256": "ade5740a748d7766989af78419c3e9d11243a72a0c66d6ffd96a93ea8d49ea43",
+      "size": 3175,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_landing_prefilter.py": {
+      "sha256": "0338658ca9524cdce2a3950f557919d1c632f4fbaafd0d960935dd80192aa9c6",
+      "size": 1922,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_live_overlay.py": {
+      "sha256": "e166c4edd474f846d94f65d913206d97148ed37e12a6ad95fe6617f1d051d37c",
+      "size": 3996,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_live_ui.py": {
+      "sha256": "9c7885e85c5607adc9ee64275b674dfeb1e7153db0737cbf06ab1973aa9f627d",
+      "size": 1441,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_loaded_jaw_settling.py": {
+      "sha256": "8d3fa9536535dbf0037445b511cf5410e227db9b22ce20becf8af209bb9979f5",
+      "size": 2296,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_local_contact.py": {
+      "sha256": "1aeae6f3d549a23edc0f9ea2e3582287f4738acb4c42eb2cabf8dee320f41b82",
+      "size": 4398,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_localization_display.py": {
+      "sha256": "3c6e39cd7d44c8d39dc51e6c69c0dfd75deb0ed72ac14f0f35033214dc25cccf",
+      "size": 2039,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_low_object_grasp.py": {
+      "sha256": "ab37a1845ad7e66d7928438592a59e1b774d690489adb8beddf50fdfabc4db97",
+      "size": 5066,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_margin30_ui.py": {
+      "sha256": "44306e043e027a3af1738570ffedd1d9754915bce57cd7164e89c6f201cb7ae4",
+      "size": 747,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_memory_occlusion_search.py": {
+      "sha256": "5ca3bb1418642aa7fe9f87e308ad623a40ea373f92d9a3e5a98c75dfbe35f9d0",
+      "size": 5141,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_mobile_omni.py": {
+      "sha256": "2c7b52ac2333385cb92cf212e7fba7efad28c8a1f17d02ca1e6e932567ffe4ec",
+      "size": 8213,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_mobile_reach.py": {
+      "sha256": "3709c924b262e88fc8a1fcc1d4f9b1c2815a5281d8ba87229a259bd9536ada1d",
+      "size": 13109,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_motion.py": {
+      "sha256": "f448d984d39354b74b2891af2a7be47f0e6d1d70e8a2b04d2c1eac05725c451b",
+      "size": 5122,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_motion_supervision.py": {
+      "sha256": "019155be5c5fbf446db07adaf0daceda5b6facd8c045bf3dbfdebaf38d73bc99",
+      "size": 8080,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_navigation_demo.py": {
+      "sha256": "3a60631ae4a58802db2eedd735e26c98008dc2dc55d10d8ebd83638d66a76bb7",
+      "size": 2494,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_navigation_heartbeat.py": {
+      "sha256": "25e014e301dc6cfc8d49de55bc3bc347e47c868f36562331b3b0ba96bfbca8ea",
+      "size": 7327,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_navigation_map.py": {
+      "sha256": "62fcbbf77ebc03b4dec6fd19159572560000761216f122e2bbc2ab4fa06ae7f2",
+      "size": 1422,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_navigation_pause_resume.py": {
+      "sha256": "5887fd1281c3eac61e94ec5639a17219e691178644ee1f89175408a40c527a37",
+      "size": 2527,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_navigation_receipt_race.py": {
+      "sha256": "17f3c36891d75705c8a9fca666c2494573b0a1e380168837363d1574824e0e6d",
+      "size": 2106,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_navigation_runtime.py": {
+      "sha256": "3b3f3981580f042c3374e6f589860e5174407b02452c5c84a4a08ddcc8f18aca",
+      "size": 2857,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_new_settings.py": {
+      "sha256": "59b30a7b151f71279e0d570f9822ed12ad0b8f919d543e2d544cef65969e398d",
+      "size": 4073,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_new_ui.py": {
+      "sha256": "66ab12951c8bdb5e2f64081d4611c6179ce4340a924a8e7540c0d550a55fab70",
+      "size": 2175,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_object_extent.py": {
+      "sha256": "04cd2b6d3a43d88b79ec32f43257f79a28b64156544b0c7c9640e7991f4b2468",
+      "size": 5796,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_objects.py": {
+      "sha256": "24e0f69b5969a851583dbb10709d902a032eaeb4314fda98dbd61ec122101b30",
+      "size": 1893,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_observation.py": {
+      "sha256": "568bf08dc6e718c32300c21cbcea2864bf258a66efb5999c9dcc14648024fbff",
+      "size": 2607,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_open_endpoint_contract.py": {
+      "sha256": "076d299c707b297f44a2ae05a8f6cad9e9a5d02b9b4cf7a4c16c6c9bd7394d8f",
+      "size": 3778,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_opening_continuation.py": {
+      "sha256": "f446c60f1cf0ff2f072ca134d6fc34e57d7265c0969672f5e07899e43e453f59",
+      "size": 3107,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_opening_endpoint.py": {
+      "sha256": "c699b1329b61f6cb2f7c7757e9424abababfb1ea6544f7af60061c2daf1ca780",
+      "size": 3900,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_opening_residual.py": {
+      "sha256": "4ad2ecdeaa6430d2cb395f6d468987208a4c0c511245880f9659bb5062b1b5c2",
+      "size": 4756,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_operation_docking.py": {
+      "sha256": "95bd436dc9dab084a9cc619e3f62838abbd6a829591b0f22c71c4a148c15afee",
+      "size": 5172,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_outline_width.py": {
+      "sha256": "0f52a48407cfecaab4faf7015b15e030c7d3b5e3dcaf4d5e705319f1bc63d534",
+      "size": 747,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_parallel_fixed_joints.py": {
+      "sha256": "23c51d3f9963908b6d6f43b68df3500ef7021bc79c0bd37ccbcc3ef4c3cbfe97",
+      "size": 5035,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_parallel_prepare.py": {
+      "sha256": "8219656f8b35cc5e853caab169f2f8aec688ed7c9317ae79cdba68eede1654cf",
+      "size": 12524,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_parallel_prepare_lifecycle.py": {
+      "sha256": "bab775a09f3fb1de34c7ac934197f7ffab9691116e08da8485e8544c03198343",
+      "size": 4320,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_pause_execution.py": {
+      "sha256": "93104dde1346386f0341b0e5b3e7cc192c2c08025a268f94afb27f4576be24fc",
+      "size": 1513,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_payload_and_feedback.py": {
+      "sha256": "d4c086705ed9766fcbaa918cb024120f4e6fcc11483043850577fd2ea89504e9",
+      "size": 3096,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_pending_map_icon.py": {
+      "sha256": "9cef2873ae609ca4f98c9d37c177f702f05b47ca21ec79830ec847ec65c0bc69",
+      "size": 827,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_perception_filters.py": {
+      "sha256": "60d29ee59e1f5aff7c735b22f02b1a9432a4b791dc3b3e1da5daa86b49877934",
+      "size": 478,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_batch_bounds.py": {
+      "sha256": "0050187c23920646dd7906eb25242f10ad03e445298028521a165ef6b5e85a35",
+      "size": 885,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_broadphase.py": {
+      "sha256": "326ff73c7e282394c4b4fcfba81c4fcbe3f5c888ad45c2892dceb9c913ea34dc",
+      "size": 2037,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_candidate_coverage.py": {
+      "sha256": "6c6dff87b4f2bb450d22e1d5857ae83761be2a1cbe55a962069fabcc4f33cbf4",
+      "size": 2157,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_exhibition.py": {
+      "sha256": "c1b030e144ca3edca1ec30b515c07d2fa6907793e1723fa64022e96d8bad8ae2",
+      "size": 3111,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_exit_geometry.py": {
+      "sha256": "4bc5b785684fbb97ae1f0618064c5982fddc9f176992c793bddecd2ad15b4dc5",
+      "size": 3282,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_handoff_refresh.py": {
+      "sha256": "c17e176393b73e48839155f5751fb7bbb521180d9cb1055d850da7b1c2b43b91",
+      "size": 1864,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_opening_contract.py": {
+      "sha256": "255b1db63be9faea290c85608f66f32639edf2289c46e0e862be3ad2f82cac5a",
+      "size": 2520,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_release.py": {
+      "sha256": "c7e76772f11a028d3eae664206cd759c8035d7294f84a6d2b5609b2bab657fdc",
+      "size": 5436,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_reobservation.py": {
+      "sha256": "5fbbcf5a84d073a962c67528965ead223f9292cdbc0600c29f904859e283da6f",
+      "size": 2134,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_search_fallback.py": {
+      "sha256": "e267c5c7daaa82291ac58d334a287df568bda87ac79317a338f977e364223667",
+      "size": 2308,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_speed_ui.py": {
+      "sha256": "bf3afe6da66e3bee8fd3fd5756a01143e03b70d6db8181dfa2d0e895d20d4980",
+      "size": 4580,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_speed_v2.py": {
+      "sha256": "af0aa277ffaa1259daeb1aff16d686549e2a6096bd20ce4046dd99e05147e47b",
+      "size": 3474,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_place_transfer_search.py": {
+      "sha256": "09dacf96bba233a96404215299c4481c4fe5526962061469eea742519dd47aad",
+      "size": 3699,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_placement_footprint.py": {
+      "sha256": "21867b35b7da29f0910429317d441c4f3d7472723aeb73ad85c718f758e69c6f",
+      "size": 2262,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_placement_interior.py": {
+      "sha256": "96a5734a17784c8277323c7ed45796724918c8d507fdaf095188689adf3d0be6",
+      "size": 2663,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_planning.py": {
+      "sha256": "cb2de9d377057563702608cd988a04e39657fe78d5f449f2ea29a1412261bd1a",
+      "size": 10942,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_pose_arrival.py": {
+      "sha256": "713ac5025090b62fb209b55141ad05ded1e7b9b7617dee058ccc7834772309ac",
+      "size": 8101,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_pose_handoff.py": {
+      "sha256": "966daa3cb51bc20f8a5c86e0c0e1936404b5a9a78bd4c95e136d2c184f238f05",
+      "size": 3163,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_pose_jaw_timing.py": {
+      "sha256": "0f339b16fad970c649db26a57a0a8e7b8119662c0b9c0d157da67313f02d18d2",
+      "size": 7077,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_pose_reliability.py": {
+      "sha256": "39a1a68c436101ec49b993e097049e6eeaa9eaa51aa9ce0a060754129fa697af",
+      "size": 7911,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_prepare.py": {
+      "sha256": "538e70059b38a1843e4fc9fa964685a93192aed4d1fe52bb25e98b26d63226f9",
+      "size": 1120,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_prepared_return.py": {
+      "sha256": "2b6fac526699d94093a36da437cedd21c64aa55fb7de89c41874620680573c1b",
+      "size": 1057,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_reach_consistent.py": {
+      "sha256": "cb7c8324d42a20baba47c1cee2e3055ed8eab2200fccbdf326a468b6c976938f",
+      "size": 3285,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_reach_precheck.py": {
+      "sha256": "b79f437938e5c7e8d63a31c4a539834c6dfe6e2c197b5baeeec26f61c65e1ddb",
+      "size": 5904,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_reach_screen_budget.py": {
+      "sha256": "e25b5f2de45358d2973d1be7fb4f7e13b9ed3c9e162a28fc642e8cbb2e68a84a",
+      "size": 4261,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_recorded_jaw_advisory.py": {
+      "sha256": "ed570791f14f4a820440da22f1a160e03c367c57672a3e6400a3585183b0e0b4",
+      "size": 3778,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_recorded_timing.py": {
+      "sha256": "7b8daac976aefb4ec98067ad1643053834a9265bf2877caada3b35268436eed2",
+      "size": 6256,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_reobserve_task.py": {
+      "sha256": "57f2495af8a40b91fd1725cbebb49b8d8a904cc26bc028c3677d76dbd4fe3759",
+      "size": 2416,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_reset_recovery.py": {
+      "sha256": "508419d9ccbfd4c1374e3fb463d72f86848cee0407f4280aaad86339914d8ea8",
+      "size": 7802,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_reset_scope.py": {
+      "sha256": "2dbc87dba17df2d0270ec635806597b91a227e061e26f014a5ecb6e2e6f26c60",
+      "size": 2045,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_resource_resolution.py": {
+      "sha256": "7fd505ab189a0221deb89e00c24edc15f8fb894fbd103c4e5d54170987ab8193",
+      "size": 2168,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_right_execution.py": {
+      "sha256": "cabff6d10e76bb5c0d1b054cc50b7bebb91567916cdfce97e5488fe472b366b5",
+      "size": 19090,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_runtime_config.py": {
+      "sha256": "ec0a348e7de41ac5b00eeb305910c44efc99a2eb25cdfe62386fa3b6d9ee3f19",
+      "size": 2504,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_runtime_identity.py": {
+      "sha256": "417cdf6e4cbfae758b03ea6c9df47a5e752c2fd0820bd51cb11b5d251f48e0b1",
+      "size": 1144,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_segmentation_display.py": {
+      "sha256": "8341285d8e18038c88af793fc8a061d953dfc8473637a642d5f97db840c1d466",
+      "size": 985,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_selected_arm_budget.py": {
+      "sha256": "857ccad963b5d84bb295700e12a3ec5e6e3febb5f7d03f3b9b6c7f2551259fcd",
+      "size": 14291,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_selection.py": {
+      "sha256": "7ded9b4349aee7be1d45d3529403fbe2d5cef315ab113cacb003a4044e0a6b08",
+      "size": 2544,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_semantic_everyday.py": {
+      "sha256": "e777448cacc7fe27a56af69bdb9a9acc42b04193a94c1d31fc71d4c4bf5e0f70",
+      "size": 3040,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_semantic_placement.py": {
+      "sha256": "dc0199f4c24135144e0959c5120fe6ecbdbfca55e1a9157811cbcd422cc71234",
+      "size": 4032,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_sequence_continuity.py": {
+      "sha256": "9b13cc0b645afe62371f410b1153b054b05825680ace23ae07be01f8fef57440",
+      "size": 8194,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_short_solid.py": {
+      "sha256": "234d99208f280fb3c5f3acac80cd90f28d1bcaaae55ae8daf04b1f05aedb0487",
+      "size": 4856,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_smooth_following.py": {
+      "sha256": "ff60acdba518dbcd35520e47602f1f45a73e9efb3136587b0a53bac497a8bacf",
+      "size": 750,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_smooth_runtime.py": {
+      "sha256": "be05c8bb1fd6904028d38408db048b97860b4787c0e27a042d98d02200e39521",
+      "size": 4578,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_solver_ownership.py": {
+      "sha256": "0520d9f3ac23913228e811b68c15b85bd6f80b7323468d3a87f82fe06fe3d2a3",
+      "size": 1235,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_speed_profile.py": {
+      "sha256": "f4dc98b4c15746d0a72416e352635e325fbba1048917b875f9fff0c1304b39cb",
+      "size": 4037,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_standalone_place.py": {
+      "sha256": "a6f8407fff595acf49005ab0a14f2d1945c97a47e7e21cb82fda8544e424b498",
+      "size": 3840,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_stationary_workspace.py": {
+      "sha256": "1c1effde696d72ab4d7529c7aba94f7ca374992d2c1b0aed309a09b142569240",
+      "size": 3257,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_step_posture.py": {
+      "sha256": "a455e133766c08fc90ad6928738ad440779167c1b0df40d7f612b6a6a30faf44",
+      "size": 1957,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_supported_outline.py": {
+      "sha256": "e99b3442812b4e05b49f38cdfba31d41c625ed26874e5ec6b93bfe32ef1685b7",
+      "size": 3922,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_surface_patches.py": {
+      "sha256": "ebf1de12143606dd8e0192664e54e96a6e6551cb0bd0848b9a736851689949ec",
+      "size": 1818,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_surface_support.py": {
+      "sha256": "cae9d01082cbbc188e66d145563f3dbb7fb8ca3173c1fbc849887e743c9386a0",
+      "size": 3552,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_sync_session.py": {
+      "sha256": "a7f7288b22a30f1576a2449491abf1f2e3184591ca09e4b509675225038a82e2",
+      "size": 3156,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_table_cleanup.py": {
+      "sha256": "8568f3feb69f86231018bd72d43aa2674955c4071242e3b48812552d4f2924e9",
+      "size": 12419,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_tabletop_pitch.py": {
+      "sha256": "3310fbbeafcc7ca97ed8026470b532027fadb9317963c4b97f73b8e26c7093ff",
+      "size": 1360,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_target_offsets.py": {
+      "sha256": "15255cf2072cf8ee923afb1804fd9af5cfe15f737bc210b88256514712a7462f",
+      "size": 3985,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_combinations.py": {
+      "sha256": "c2a89898172a689ce8aacf13b7fc00fb0b540180959569a59c7663a8488493ca",
+      "size": 16764,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_flow.py": {
+      "sha256": "6d98f3a4be5700228bb7c263532b7786bfa654c068e3d85a96cd7db5613deea6",
+      "size": 3415,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_lifecycle_ui.py": {
+      "sha256": "44343383e330ce570ac2f83e6f2437c545e8f7ae2f7f2035ed318bb51c758ff4",
+      "size": 8778,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_pause.py": {
+      "sha256": "03f85139f2443660e00c8508a278ad4d167e5c100fc5c3993aa658163108ca7a",
+      "size": 10360,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_recognition.py": {
+      "sha256": "fe24ce6c47934ce6b60719c83c783308774cabf75c9374fd03cc66fad6d67bf8",
+      "size": 3941,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_runtime.py": {
+      "sha256": "fdddd8fd4a0a9f5ff62f5a26d743f6e7822c287031a420a41f22356e25e53ded",
+      "size": 6363,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_session.py": {
+      "sha256": "0f71523247c178034dcb277fa22fe99d577a2302b16ed573725ada6887e469d1",
+      "size": 6253,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_transition_occlusion.py": {
+      "sha256": "4cee3bbe9aae9bf4d396f9d35d4e3882de8a7f32233515f47c0023383dadf9bd",
+      "size": 5499,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_tts_audio.py": {
+      "sha256": "ae4273abae2cbed0ad98e7071e9fc38a805933c90ab39509923ff753c95da2c4",
+      "size": 5741,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_tts_environment.py": {
+      "sha256": "269cfe6ba180efe0a4af99ddd1e362c69f9ff79d8b49767be52366533185611f",
+      "size": 5581,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_task_voice_retarget.py": {
+      "sha256": "9164df3cc17cdc6beeaa58470560daf5089f334774f7008f8f80f45db9667a10",
+      "size": 6205,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_teaching.py": {
+      "sha256": "4f95bf95892efffc99e8334de0ea9deaf467106bd112942dbcf1a8aaf6229484",
+      "size": 6101,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_teaching_enable.py": {
+      "sha256": "16ad254c4ed909d9c622edf25a62e2d6a46344690a53056d5794c758b195e657",
+      "size": 4884,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_teaching_gripper_follow.py": {
+      "sha256": "4a23217d3e648c85d2914f05759190fe62c4a6be2e80409be677e29d74d4dd3c",
+      "size": 1873,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_teaching_output.py": {
+      "sha256": "f47f223414931e7d92e7c4fb830542149a2fe3c19eb03cb9ae1f7e9ac965afd1",
+      "size": 4050,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_teaching_sync.py": {
+      "sha256": "9d2b69d439999013e40e6de42129d94b8b91f5455bf93279ef4488606f1b896b",
+      "size": 2911,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_teaching_sync_executor.py": {
+      "sha256": "40b7d6e059c916c9d0cb588925493311824be220fa5f1e1eaa8b9b5ed7b3bfe4",
+      "size": 3403,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_teaching_tracks.py": {
+      "sha256": "5e59fa4f71006d82363955679161a4c267edb4325e1ab8bf7b29c2bc4f7b50e4",
+      "size": 9263,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_transfer_speed.py": {
+      "sha256": "11d1d1dfdb744dca5c8fe56a5bf60c23be769fc628209bcf59aaefec2b1f9e89",
+      "size": 2765,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_transition_session.py": {
+      "sha256": "4e46e201757385a16e674f3f7d2d7bc75800cd3fd0d0d5e5dc5f24305cced9b8",
+      "size": 11341,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_unregistered.py": {
+      "sha256": "7ef714ed391a8e01d5598b38dab509fd8ecd99e497f6164d6bcf20a13d7ecbb3",
+      "size": 5192,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_usability.py": {
+      "sha256": "98aba81f5971c8e9dd51e8110b0986a0446cf392071e0e6cb5f7cca65180e68e",
+      "size": 3074,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_usability_ui.py": {
+      "sha256": "b1ee006522ac53577653f6ab5cdbd6cca47fe6a8b25e5fe23454c7aa3814c996",
+      "size": 2426,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_vendor_heading_order.py": {
+      "sha256": "0b7c0767cf194bfd782502492b80fb837684be687c32561c9f35db2817b1b0b9",
+      "size": 3298,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_vendor_place.py": {
+      "sha256": "7c2d003fb765ad189facac64e73955e22d26ae322b9fb9d27b3917ce0d0e6158",
+      "size": 4615,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_vendor_resources.py": {
+      "sha256": "ba4fc6c82b3afd76faf21e327558d8cf63d75d6a34a90bdde56d9aedb923b2f8",
+      "size": 5964,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visible_docking.py": {
+      "sha256": "29719beee4a9a63c28c1eea52a59d658ea6e95f99334ee0442e67b9839b9fb6b",
+      "size": 3425,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visible_surface.py": {
+      "sha256": "aa54971d0b45a4799c845967e2348f18d8e2e1da1d58b6c4223ee024d055691b",
+      "size": 3999,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_actions.py": {
+      "sha256": "06d78e7464111b01aa17b741f8da4d05744987c67823182ba3d6e6127f49d63a",
+      "size": 11039,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_binding_offline.py": {
+      "sha256": "5a95bdf261b9f24c3a48e465b16db8aebcd8497236d0b101d4fbf778863b29e0",
+      "size": 5145,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_box.py": {
+      "sha256": "4731cb471477e6d2c2a82617c68857a6bbd9a559a28b51b409b75f6ebb25f291",
+      "size": 4390,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_client_lifecycle.py": {
+      "sha256": "ccc214767b1dad1b2d1390004579cd0b33cb165742a1bbd8006c4df98c13f7b8",
+      "size": 4261,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_depth_surface.py": {
+      "sha256": "d8e35805d2a754f54081233c94ca6ae7406f9ec924db7e6abd1e0a17108ed1e2",
+      "size": 3598,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_followup.py": {
+      "sha256": "3efccb491724e1ba55801dfd800d2fe576e76a3c19b39998e8e5768ca8840bad",
+      "size": 7553,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_gallery.py": {
+      "sha256": "8a7837b616e0e5f38b504863b54cf22c941db7f87500fbb36eb7d301dceb16f6",
+      "size": 5713,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_model.py": {
+      "sha256": "68da8caa8f2549f147d4e569b7c33948f4c942647fa9dfbf32cbdb935c5aa504",
+      "size": 1851,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_object_memory.py": {
+      "sha256": "5fb2c719f5ead5b2a0ff7c14b5a4728b646baf8cd5915afb4a7b37ad28456732",
+      "size": 3668,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_outline_candidates.py": {
+      "sha256": "43439bc6920544fca0b8d21ef4ad15d1914cf142f31136424756d8e34bda9ba6",
+      "size": 2683,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_perspective.py": {
+      "sha256": "22ca058c0f08d3d06e236c1859aecddb56cd4bab8fb2a6cc052dd506e19bf49a",
+      "size": 4725,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_safety_v2.py": {
+      "sha256": "5d7ee7ac5e594ce9944a616ad9eeffa7e1b33672afacae21b00dac01a9adc5a7",
+      "size": 5369,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_shape_position.py": {
+      "sha256": "fb1c6fb349148e88d0d7e187a3b6a2bedcc1e6f371e3e30955268cd1470fe775",
+      "size": 8516,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_visual_sparse_depth.py": {
+      "sha256": "889c3b7c1d3da8b32825fc0183b5abb633d9c277b0b35e30a8e0540d456c4902",
+      "size": 5088,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_warmup_configuration.py": {
+      "sha256": "6d50d6897aa4dd333f3f713dfc833c327ddb26f7456364715346dd29ed38ddcb",
+      "size": 709,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_waypoint_picker.py": {
+      "sha256": "6efa2655eade917245b66922d73c0a094078fe5c00aecf409007d0d18ca24299",
+      "size": 2907,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_worker_reposition_handoff.py": {
+      "sha256": "57fa495d757fbb4059de247b39341b6fbafa39ee516f7e24289e0bd65dcddd9e",
+      "size": 5170,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_workflow_independence.py": {
+      "sha256": "2008ea40a69e41b654c8050cf14cdf7654b26fd98402f511d61ae577458749e4",
+      "size": 3393,
+      "mode": "644",
+      "source": "installed"
+    },
+    "test/test_wrist_envelope_boundary.py": {
+      "sha256": "a3e33e33bdea0e6a19735aa2923f49cccdd379a9825f017f8deac03450966b25",
+      "size": 2621,
+      "mode": "644",
+      "source": "installed"
+    },
+    "urdf/reference_models/dd0315fd48cb0d3ba7a866399570ab1d600779823c916184d2b216a0017674b1.urdf": {
+      "sha256": "dd0315fd48cb0d3ba7a866399570ab1d600779823c916184d2b216a0017674b1",
+      "size": 58001,
+      "mode": "644",
+      "source": "installed"
+    },
+    "urdf/robot_v3_1.srdf": {
+      "sha256": "a8c0acc66bdbb16914bd685b51734f2744b644c1d9fbb01d0adf983be0f6c3a9",
+      "size": 5043,
+      "mode": "644",
+      "source": "installed"
+    },
+    "urdf/robot_v3_1.urdf": {
+      "sha256": "a50ff4309facee30e5cf887d4e3e694aca27161aa9e6616da0e4f2af5bb5e85b",
+      "size": 46674,
+      "mode": "644",
+      "source": "installed"
+    },
+    "urdf/robot_v3_1_simplified.urdf": {
+      "sha256": "18bc869a98ede3e8cf9a5f8f26f3db11a861f2e86d35c7a31a249df5d47a364e",
+      "size": 26530,
+      "mode": "644",
+      "source": "installed"
+    },
+    "data/cleanup_types.json": {
+      "sha256": "f4008af696e0b22e73941c96711edde1f7e8dc380ac464488bf04b8073d3fb39",
+      "size": 370650,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/manual_pose_settings.json": {
+      "sha256": "4022587a42903aef7846a842c10da67d8c38b4892768259e50d25534cce590b1",
+      "size": 43,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/manual_poses.json": {
+      "sha256": "9abe021f2163986215484168122fd9ca2d05602e2b253fb0fa4cfe7c4072bdd5",
+      "size": 15645,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/manual_reset_pose.json": {
+      "sha256": "067d96e091530e9f7f6cca8fb3e5b34a14558933554eac15fe8bda777574766a",
+      "size": 1637,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/saved_joint_actions.yaml": {
+      "sha256": "a7c14f96b2ab0d737e91fd2a06f70a8e9d0011a89e78eb71e802240e06e2d5fd",
+      "size": 63554,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/saved_joint_poses.yaml": {
+      "sha256": "eb65534b06f55ee9809bc7c12dc55fef955d4102ea418d0b1b0b724341c3b5a4",
+      "size": 21,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/trajectories/519d79e3c6858349cf0c6d3d0c851d3af6878af09949d1a9ea3325d26be3d449.npz": {
+      "sha256": "519d79e3c6858349cf0c6d3d0c851d3af6878af09949d1a9ea3325d26be3d449",
+      "size": 14532,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/trajectories/5e32801148ba2187947d10fedeb4e70517c82e22d2b88e58d9269b17061e0fd1.npz": {
+      "sha256": "5e32801148ba2187947d10fedeb4e70517c82e22d2b88e58d9269b17061e0fd1",
+      "size": 9308,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/trajectories/85b3ee1faf4e90949892109c7d11e834aecf4a90e27905fef1b725be00c52c9a.npz": {
+      "sha256": "85b3ee1faf4e90949892109c7d11e834aecf4a90e27905fef1b725be00c52c9a",
+      "size": 11886,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/trajectories/c4c5256d0fa183c838b393a97bc37f231e16c0778d7bfab2829b8113ed7baffe.npz": {
+      "sha256": "c4c5256d0fa183c838b393a97bc37f231e16c0778d7bfab2829b8113ed7baffe",
+      "size": 14833,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/15057a729d62656c9c593e99eb96591300f021180e485822544d6314d5173f62.npz": {
+      "sha256": "15057a729d62656c9c593e99eb96591300f021180e485822544d6314d5173f62",
+      "size": 778211,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/195a88f3320147000bf491c884a356f495d1408cc0f567c89702099aeaf08a3a.npz": {
+      "sha256": "195a88f3320147000bf491c884a356f495d1408cc0f567c89702099aeaf08a3a",
+      "size": 746947,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/1bb30758248605ea3da8bfeb3123da9d33a18f14d74a096d178f9c711c30ed0e.npz": {
+      "sha256": "1bb30758248605ea3da8bfeb3123da9d33a18f14d74a096d178f9c711c30ed0e",
+      "size": 697901,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/1fd9b9e13add2a99e2954081a4969c0db6f172ba5b95ed5105ed324a1530c847.npz": {
+      "sha256": "1fd9b9e13add2a99e2954081a4969c0db6f172ba5b95ed5105ed324a1530c847",
+      "size": 656818,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/26a0c846a3c5741800db1d267f88175163d070f0851ec6ccd9c7db61c9ceb303.npz": {
+      "sha256": "26a0c846a3c5741800db1d267f88175163d070f0851ec6ccd9c7db61c9ceb303",
+      "size": 725464,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/40867634425540e39494feeb77f6d67355db9e41d288b3eed009505860c1bfec.npz": {
+      "sha256": "40867634425540e39494feeb77f6d67355db9e41d288b3eed009505860c1bfec",
+      "size": 730599,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/49c3d536b22dc80e554670cc05e7b9d08046346946e7c1d873ad8ab71f4a0519.npz": {
+      "sha256": "49c3d536b22dc80e554670cc05e7b9d08046346946e7c1d873ad8ab71f4a0519",
+      "size": 810227,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/5374f782ec4eb9c4c390db04e704907a09ea6684252b982748a3387d0cfeaa88.npz": {
+      "sha256": "5374f782ec4eb9c4c390db04e704907a09ea6684252b982748a3387d0cfeaa88",
+      "size": 739494,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/578142f172ab4831a6ccc2eadc7da8fc5fc2eb93de21cd970cfd16beeee7a681.npz": {
+      "sha256": "578142f172ab4831a6ccc2eadc7da8fc5fc2eb93de21cd970cfd16beeee7a681",
+      "size": 746345,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/63038f55eeedbb321ea98037219ea657d940d58795377020656373081210d323.npz": {
+      "sha256": "63038f55eeedbb321ea98037219ea657d940d58795377020656373081210d323",
+      "size": 715195,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/6690030baa89d8fb10d60bcef1a90cbbcde14b01a12398c7b1f3eeee0063499f.npz": {
+      "sha256": "6690030baa89d8fb10d60bcef1a90cbbcde14b01a12398c7b1f3eeee0063499f",
+      "size": 727660,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/6f6a9b199a7b059e1eef8a16e9e72f616f441807a568bb3b72f25ff16c48a558.npz": {
+      "sha256": "6f6a9b199a7b059e1eef8a16e9e72f616f441807a568bb3b72f25ff16c48a558",
+      "size": 739189,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/73a46f160db1e04635ecd99ebd936d1a9467da133d9198823ecb1b970b40842a.npz": {
+      "sha256": "73a46f160db1e04635ecd99ebd936d1a9467da133d9198823ecb1b970b40842a",
+      "size": 856959,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/8376d8e8b90d686c05f1dad80e9e922c25cd3418ba63bbd4d4ea491dd27444d1.npz": {
+      "sha256": "8376d8e8b90d686c05f1dad80e9e922c25cd3418ba63bbd4d4ea491dd27444d1",
+      "size": 720489,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/8a19251afcdce1a91be67be8b3f204e3bdbe5b30ba170b4a321f82b95d8dc383.npz": {
+      "sha256": "8a19251afcdce1a91be67be8b3f204e3bdbe5b30ba170b4a321f82b95d8dc383",
+      "size": 696682,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/8ae4b49a497267ceeb1ccf80a1473a3d2e48c85dff0237a49477c9968c7e6844.npz": {
+      "sha256": "8ae4b49a497267ceeb1ccf80a1473a3d2e48c85dff0237a49477c9968c7e6844",
+      "size": 746651,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/96106eaed51619831dcf061f4f1eca72c48bc9b1799b4dd9360da4a158adf2b1.npz": {
+      "sha256": "96106eaed51619831dcf061f4f1eca72c48bc9b1799b4dd9360da4a158adf2b1",
+      "size": 701587,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/a9d961cffb9aea2613f2da209b670e9caccff6dbf3d11391c0568ca2bd91cdbf.npz": {
+      "sha256": "a9d961cffb9aea2613f2da209b670e9caccff6dbf3d11391c0568ca2bd91cdbf",
+      "size": 667864,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/b3b6262cc1eb9e91a275b861692ed1633d7161d7fac89b2021bf552c3bb9a4f2.npz": {
+      "sha256": "b3b6262cc1eb9e91a275b861692ed1633d7161d7fac89b2021bf552c3bb9a4f2",
+      "size": 741790,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/c5fdc9b8136c3b8b71ddacc2bb8e6042c27bce940c362821ffcfb16e2527ea1f.npz": {
+      "sha256": "c5fdc9b8136c3b8b71ddacc2bb8e6042c27bce940c362821ffcfb16e2527ea1f",
+      "size": 677567,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/d0c72a20c77dc8fe9127750802519a3330ca3406624e3fff0a93789664778259.npz": {
+      "sha256": "d0c72a20c77dc8fe9127750802519a3330ca3406624e3fff0a93789664778259",
+      "size": 736786,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/fixed_actions/visual_references/index.json": {
+      "sha256": "070649c2200bac213bb7cbd4a33f9212f98a424fc7cdbd7d5cdc8e70e1ab819b",
+      "size": 1826,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/grip_settings.json": {
+      "sha256": "5bd530f9d5e92929e02d40f8404a08bc6b36e0c209eeda9d7095034be041fa4c",
+      "size": 27,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/observed_geometry.json": {
+      "sha256": "ccff579015b859bb5338cd5c7278c7de86ad61c19730ee91d2dc2f90fb3b04de",
+      "size": 515670,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/settings.json": {
+      "sha256": "8cf8b1afdaf3a34e4173693d6a5a2cdeef5d47c3edbf2108299ab75d5ffb4b92",
+      "size": 74,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/target_offsets.json": {
+      "sha256": "da5f06544f0c17e398d40aac0b27d5627c6873778ce6c0e95a9442c305c156fa",
+      "size": 191,
+      "mode": "644",
+      "source": "active-data"
+    },
+    "data/task_flows.json": {
+      "sha256": "dc04ea6ae2d2a362ca6f7eb30d6cbc997e9031f270554eee3f3f51ff218c70ca",
+      "size": 2088,
+      "mode": "644",
+      "source": "active-data"
+    },
+    ".gitignore": {
+      "sha256": "3baf6fcf494f0b8d7fc01829dd483c1632b619f0311fadaf08c912526b1326bf",
+      "size": 152,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "CHASSIS_ZH.md": {
+      "sha256": "cfd80f9606a47e0f584654eb5efbe649c29e6a58fac9aced97e73a5b74c1b32e",
+      "size": 1095,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "DEPENDENCIES_20261117.json": {
+      "sha256": "660a76c1ca3b4cf1dbcb590efea2c817d9f2693cf1ff8f9ebf6278028e3973a3",
+      "size": 547,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "NAVIGATION_DEMO.md": {
+      "sha256": "7f9d555daae19663f209c987296102e9b6c80337a4fbc464d674ebf527b5fac4",
+      "size": 1905,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "PREPARE_AND_CATALOG_ZH.md": {
+      "sha256": "2edf5771900dc40836b07bf196d1e8f610c43d7034fc2062011c7e0f8c4b1b12",
+      "size": 1703,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "README.md": {
+      "sha256": "5b5d356e4b903e5543ff5fede65e9cfd3168252c0b9a2d79ff5a8a109c7d4b67",
+      "size": 2659,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "README_pose_visual_followup.md": {
+      "sha256": "06e72c1c4ec35942405d7df44fb5ed1c0a908c1b9c31feaef5df30972afcfc20",
+      "size": 2928,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "README_pose_visual_v2.md": {
+      "sha256": "8ab84cc62d443775da0752b124d6535e32fc21aba682b1012254ce75b103cf0e",
+      "size": 1568,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "README_visual_actions.md": {
+      "sha256": "3f8044d6090b20c247b3f943afdf8a83059673b24756773a3d9a912100806edf",
+      "size": 5842,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "README_visual_gallery.md": {
+      "sha256": "b9e883b2497d040bd7b92c670a0555c0d63968d6da7484f7b51224754b0d2387",
+      "size": 1676,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "README_visual_position.md": {
+      "sha256": "09c20cdc71ec331bb9f87f55956a175c831ad22ea0713a7a218de2b8730d4891",
+      "size": 1961,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "RELEASE_20261117.md": {
+      "sha256": "e6368026c108d122cd407aff706372599a8856ffb981be3e32e5f67e9b370ca8",
+      "size": 3891,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "RESET_RECOVERY_ZH.md": {
+      "sha256": "f65936d1efbd32355164968ecc84723f7e595dafa4ca7c6ad570efd07eb1dc14",
+      "size": 1464,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "SOURCE_SNAPSHOT_20261117.json": {
+      "sha256": "a68837973445e2d6db7a7f04f7d51a95bbe18f668a8d4401555300f32ae74732",
+      "size": 76502,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "VALIDATION_ZH.md": {
+      "sha256": "e984dec350a58f6272f00cfa14c1bdb98b7094f88ff94c848b1d31283d711eea",
+      "size": 23493,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "VISIBLE_TARGET_ZH.md": {
+      "sha256": "d711acea9bfe716d24176ec01b81dda64d5336a18925eb325e79ec25007d9ff4",
+      "size": 1149,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "WORKFLOWS_ZH.txt": {
+      "sha256": "8f9e3bbc1d5c76c22fd118be8799012fa2122409211f3a2835e7c0e5bc300a65",
+      "size": 2514,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/DEPLOYMENT_345.md": {
+      "sha256": "623fd891d00dd5490ac08252ffa458275a5ab52d7d46de421986c013f255c8f9",
+      "size": 2804,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/MOTION_HANDOFF_20261116.txt": {
+      "sha256": "f826db71246939cf993dd404178d2d565fd2a8cd4a4ac44641f78212aa69c75b",
+      "size": 4111,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/README_robot306_20261013.md": {
+      "sha256": "5b5d356e4b903e5543ff5fede65e9cfd3168252c0b9a2d79ff5a8a109c7d4b67",
+      "size": 2659,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/RELEASE_20261116.md": {
+      "sha256": "214fca9471085193d2ce1be6bed26409851ea0c5365e3d375cfb5ee04c7641a8",
+      "size": 2042,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/action-sequence-continuity.md": {
+      "sha256": "3a635130a8d9c4ea0f6923d610f884f4aee1618d401e535a72a9d3b3ba07a7d4",
+      "size": 1875,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/arm-mirror-and-reset.md": {
+      "sha256": "d2f512ed80ed9a90e15a5e797b06b375e69d471275df68b24c892f4cfd22199d",
+      "size": 1224,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/pose-ik-collision-scope.md": {
+      "sha256": "b8a26d2501665469e758c6bea7c1388fd7ff61c88292cac00c7e1fec9808f05f",
+      "size": 1382,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/pose-reset-speed.md": {
+      "sha256": "4a0d5713cc2eadb102fe31a0489267df1e96670653fbcc50363cc8f7751c8e7c",
+      "size": 1723,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/stationary-neck-scope.md": {
+      "sha256": "f742c6b34a8d8d1faa299f6b035c2f6ad8526a07ecad7e0c91e82253a483c1d1",
+      "size": 1064,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/task-handoff-profile-20261112.md": {
+      "sha256": "4d230e842bee83f195862d3284a1ea71fd64891ccf8f5e20e921f66ad27a838d",
+      "size": 2338,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/task-transition-20261112.md": {
+      "sha256": "bfe1537e96e5cae8c00ac196b6d3ec8c76fd8b96361ceeb3df212b9be3154022",
+      "size": 2146,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/urdf-grasp-geometry.md": {
+      "sha256": "06e218be9b364a23440a3e906e85a79c44a5a73d44caeee3fa51f9fa401e5c60",
+      "size": 1458,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/visual-object-memory.md": {
+      "sha256": "8bf7f455b1b277f7de3b420101bc69751f5f615af9fce78f6395be1379ab5873",
+      "size": 3907,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/原厂IK与整段抓取轨迹.md": {
+      "sha256": "e1ebeeea75f620c4f971fd2f4c8cb3d0b2790cf500daae1660d388fd29f8d33c",
+      "size": 4259,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "docs/姿态与动作使用说明.md": {
+      "sha256": "0894e3aca6bcee53faec860f68fc1d90cf8d2b555a89f64649fb2bf6f5cbb170",
+      "size": 6681,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "integration/vendor_20261109/README.md": {
+      "sha256": "ef1660193ae14231b7b0f32d3313cd1358619c4fc0642601b38ef4d191601f7b",
+      "size": 1703,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "integration/vendor_20261109/grasp_feedback_refresh.py": {
+      "sha256": "bf825a242ac12de90b18ab968e88714f92a603605d4b64d235945c8e3a949a76",
+      "size": 6118,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "integration/vendor_20261109/main.py.patch": {
+      "sha256": "179b0a667ff8a04ef2caad70b146d716d79f2aa9a7c8607ae3ed2e2a24c747d5",
+      "size": 9566,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "integration/vendor_20261109/process_worker.py.patch": {
+      "sha256": "16f54b1f1edfa1e57ba8ea5ddaa313962430740040d76a709606fc5749d0469a",
+      "size": 497,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "integration/vendor_20261109/versions.json": {
+      "sha256": "556bdb1517f642d9dc2f4f3cb4585db7e1d80190d6591921070093f95da7853d",
+      "size": 848,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "scripts/fix_gum_dimensions.py": {
+      "sha256": "7dfcc23eff40635f5c5ee20aac9870c7619e3790e5c88713bfdef7bc2c5b09f9",
+      "size": 724,
+      "mode": "644",
+      "source": "package-support"
+    },
+    "scripts/grasp306": {
+      "sha256": "92faea2a1de0f52a63a1da0d6bfe2430f826fb930f63eef68dd6947e8792ba00",
+      "size": 163,
+      "mode": "755",
+      "source": "package-support"
+    },
+    "deployment/367/environment.sh": {
+      "sha256": "44c065b24399e76bf0bed144f5019823c7d73002ee49e035b4ad0d6ad1601942",
+      "size": 3756,
+      "mode": "644",
+      "source": "startup-dependency"
+    },
+    "deployment/367/control-center/environment.sh": {
+      "sha256": "9633bc7f98d57b7628d02779093c02c0f1d4f200c7945a64053cc14126a498b0",
+      "size": 151,
+      "mode": "644",
+      "source": "startup-dependency"
+    },
+    "deployment/367/control-center/overlay.sh": {
+      "sha256": "30884fa70eb14ee3778281a8c8cc4ef9f5813e87acfb2034b89e0329f9dbd474",
+      "size": 889,
+      "mode": "644",
+      "source": "startup-dependency"
+    },
+    "deployment/367/bin/prepare_control_session": {
+      "sha256": "8fb2ae4b69c15cfc1b3315eeed259cbb4a8d7e65f469ebe8ad09b773302eacf2",
+      "size": 295,
+      "mode": "755",
+      "source": "startup-dependency"
+    },
+    "models/dinov2/.github/workflows/lint.yaml": {
+      "size": 796,
+      "sha256": "843ad6a49b4b9d5c852ac97c2261038424bc14dc3ccee1f5cdbdc4f79a4fbbaf",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/.gitignore": {
+      "size": 106,
+      "sha256": "ec0cbea6dd54b7483520390b354ae720b9f3c2c44f68571afc86d0b25fd130b2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/CODE_OF_CONDUCT.md": {
+      "size": 3537,
+      "sha256": "b161b3e2ec4712ebf69efc38ef796d2c701a323aac51cf11759d38e9c56c39bd",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/CONTRIBUTING.md": {
+      "size": 1239,
+      "sha256": "4732808845ea471137308b5fbaa7e35c1f3c96113f2fbdf8a0ec6b00d91559b6",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/LICENSE": {
+      "size": 11359,
+      "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/LICENSE_CELL_DINO_CODE": {
+      "size": 18655,
+      "sha256": "fe7b4ce83b8381cc5b216bbb4af73c570688d1b819c73bbaed8ca401f4677cd6",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/LICENSE_CELL_DINO_MODELS": {
+      "size": 11487,
+      "sha256": "d779b47a4ef8bbfc6c90d14768fe6a0a2c1c08bbc3712084496058bfd83cef4f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/LICENSE_XRAY_DINO_MODEL": {
+      "size": 9878,
+      "sha256": "ce9efad90c86b5697e1783e56e3c936f6bd23c568c1166ecf07805b65d0891ad",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/MODEL_CARD.md": {
+      "size": 9152,
+      "sha256": "70ca59606bee0a5fbb1baec80e7e29a93cd7cfbe26ca1910c52a852c4aab09d0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/README.md": {
+      "size": 32799,
+      "sha256": "d1bc2e9686522bbd66ed6123dc81eb36b3a98e8ea9a2ca97778f54a1c641c9e1",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/conda-extras.yaml": {
+      "size": 495,
+      "sha256": "14b710eedcad4c36d480cf8852bf8862d77aed8038de21dec538704953205394",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/conda.yaml": {
+      "size": 436,
+      "sha256": "4806691bed328df4460ba60b4f2be549529a414bd9137867a7c1cc600b218f21",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/__init__.py": {
+      "size": 218,
+      "sha256": "0d2b87b7e71c7f7279ccc4b4f8b541d26071425284a0ea01a5a435fac4511cfe",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/__init__.py": {
+      "size": 681,
+      "sha256": "be6503fea5e43bf81c504247a35f731f12541e567b18607152eff102137f8dc0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/cell_dino/vitl16_channel_adaptive_pretrain.yaml": {
+      "size": 664,
+      "sha256": "6afb61e965344ea240675bd38517c36a64022670dd52bfea7c0fd193ee17bef3",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/cell_dino/vitl16_pretrain.yaml": {
+      "size": 260,
+      "sha256": "69328d10d124e7ca785d34d92eb252196543b5c033b7eff77b3e77e9490c2ad4",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vitb14_pretrain.yaml": {
+      "size": 151,
+      "sha256": "03d40aabe4f9bc261a9a78c1e25970943c9675a7fe76eeb2c6068a6f98d6ac2e",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vitb14_reg4_pretrain.yaml": {
+      "size": 232,
+      "sha256": "682d34d1c90c1533e32dc5afa26cc51541d6e4308d4a11b793c6e702e5823c7e",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vitg14_pretrain.yaml": {
+      "size": 178,
+      "sha256": "9723c21852aa1ccf6eb822636f39221bc803e666f325a6837271a99ef1dbf95c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vitg14_reg4_pretrain.yaml": {
+      "size": 259,
+      "sha256": "3da0e06003ee5d6320d66ab9d3a189cd3f088e726ab751d544838e967b767742",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vitl14_pretrain.yaml": {
+      "size": 152,
+      "sha256": "3ac4306146a1ecdd172cc40a957129cfbbc39e4151f189dfaab2ece539b7d46f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vitl14_reg4_pretrain.yaml": {
+      "size": 233,
+      "sha256": "b9fedf1dc4b0d1c3a16cf74cafd7962fd8960d5944de7077291e862555861c60",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vits14_pretrain.yaml": {
+      "size": 152,
+      "sha256": "d9479987edb86fc9c65091133a377a9b06d90603a7649f4d89fd355f50be351f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/eval/vits14_reg4_pretrain.yaml": {
+      "size": 233,
+      "sha256": "91e1df34dc74d7ead96be9b0d0087fea0e9b5d687782964e192e8fa44919254c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/ssl_default_config.yaml": {
+      "size": 2757,
+      "sha256": "96c66043a1113bee3de8e59fa4bde6a7bd4c117c740056c65c6d29a4c709c30f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/train/cell_dino/vitl16_boc_hpafov.yaml": {
+      "size": 538,
+      "sha256": "ff5b224d4fff05b4138ff2e6c4546adade2a02a8d096e51bc4a7cdd5156f1a93",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/train/cell_dino/vitl16_hpafov.yaml": {
+      "size": 546,
+      "sha256": "6d1afbfda85f5a94b433a0197f015ce0417ac15891373bdfb5040881a9005c3a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/train/cell_dino/vitl16_hpaone.yaml": {
+      "size": 540,
+      "sha256": "b5d333b1c0f4a6d7e443c3999b2dff63ef28bcfc22de3afb00fec889e86e6e94",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/train/vitg14.yaml": {
+      "size": 528,
+      "sha256": "55dc02f08ecc75e6b92da3b60f90cd7ebcb43f37ee5bfd8bb009c7d05eeff213",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/train/vitl14.yaml": {
+      "size": 527,
+      "sha256": "825c11b9a9bfbfe327b0adcd21838e7a1aafa621e3a0b9e4e4787fe260b0378b",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/configs/train/vitl16_short.yaml": {
+      "size": 137,
+      "sha256": "ad77b37189f2def02b1aba4b75c23dfce57c612394830689de69d10b58891e8f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/__init__.py": {
+      "size": 561,
+      "sha256": "a3d422bc188029270a69b231306eed8482093c0317b0ba406867a115f2e67f01",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/accumulators.py": {
+      "size": 5173,
+      "sha256": "f7b8677699afbaaef17bb42573db0d45e1bc9a5e6f7da16573672a35f1f9a06f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/adapters.py": {
+      "size": 2066,
+      "sha256": "1d24004ce6ead1e35408f590867d0b1c09a4a3a65278771f574f1a3ba0d7ccba",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/augmentations.py": {
+      "size": 3977,
+      "sha256": "10e949f266c7cffa57ffc8c5cf9dc094a8e701cdc74f1a3fefd2e02f78f8cdf7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/cell_dino/augmentations.py": {
+      "size": 3140,
+      "sha256": "b87c8283f717945c8429f220a769aeb0278604a38ded1c75b8adadfa1d2f3ddf",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/cell_dino/transforms.py": {
+      "size": 4786,
+      "sha256": "18f435ff0a346d972a95c66d8b20bb1fee2fa275740e0fcc99253d982f5e3cd8",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/collate.py": {
+      "size": 1998,
+      "sha256": "0d2bb0060094b8c86838ad5af2572a9ff0e66c73660b61be70d60f64b9508570",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/__init__.py": {
+      "size": 474,
+      "sha256": "00057731a94738bf3fdbc15af2bcc64f8c21e954e7ff79c0e48dae38b79202f2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/cell_dino/chammi_cp.py": {
+      "size": 3099,
+      "sha256": "bd35d07dec62ab3b5f99c78d97cdfa3fad8a617db5b844e81ded17142ef90361",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/cell_dino/chammi_hpa.py": {
+      "size": 3075,
+      "sha256": "dc40cfc28ae02d2275b896189520c85c0c5d8aa9ad1d06f0ed3cd4a760ef488a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/cell_dino/chammi_wtc.py": {
+      "size": 2900,
+      "sha256": "e90ddea42e9273495f294ef584c467667bb8002758707cb154da55d37a24dc37",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/cell_dino/hpafov.py": {
+      "size": 8719,
+      "sha256": "065108a515651ef21411e6951fa64197646e2887c8b772185673d3df65c4a779",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/cell_dino/hpaone.py": {
+      "size": 6388,
+      "sha256": "16b080fd09d61c8241409d0e444d0b23464f7590f11df612e45efd354526ffe2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/decoders.py": {
+      "size": 2939,
+      "sha256": "a43ca26d46b973943ff17c5e6d0d4115cd07e01851e4fc9d46e4b13738da17f8",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/extended.py": {
+      "size": 1561,
+      "sha256": "4f042450ff939a13d284df30a859a16f8c13ac8e3ece48e3437b8bca473980f0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/image_net.py": {
+      "size": 10831,
+      "sha256": "748a6d9f39b1ca9e94a2bdd61a78c40d1655508fcfae40057057fe8c74bb611b",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/datasets/image_net_22k.py": {
+      "size": 10241,
+      "sha256": "e94c0bffc3f1aa78d770c871ecb72fbbf66a5dfcd0703f8319b263708698e351",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/loaders.py": {
+      "size": 7059,
+      "sha256": "1f6c2f709f880c8b94717fc3ee2531f18e034ff98986c0a7e90096dc42b82b6e",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/masking.py": {
+      "size": 2945,
+      "sha256": "4fcbc5aa4cfa069a32200b3eb39f86e09de3ac476afa7a12a2fbdfb160a892c3",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/samplers.py": {
+      "size": 7645,
+      "sha256": "5f19029f6da99de6c81ec5e8d313d85739c66020cf8447b5b35e7f80c9071ebb",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/data/transforms.py": {
+      "size": 3056,
+      "sha256": "725823be317c6a549810740c6566a2a448ba1eba85eea87769c10b986dda2e5b",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/distributed/__init__.py": {
+      "size": 8576,
+      "sha256": "b6aaa4151999c88a4ff031e786dc66bb2ecbc8b5421ffe72169c9c305c1414e5",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/__init__.py": {
+      "size": 195,
+      "sha256": "2932e94a2d67be87b717c49468214c1127be7864aedf37f5891d26be7bc1437f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/cell_dino/knn.py": {
+      "size": 16788,
+      "sha256": "1360aaaf72fa561315e269e1c714d431aa6e5aa0ec64abe4d1c26be14b4c1750",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/cell_dino/linear.py": {
+      "size": 37587,
+      "sha256": "0f103e6a5578138c614a445fc36c8555a74751cc5b6a90218fe0a417baf43df8",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/cell_dino/utils.py": {
+      "size": 23142,
+      "sha256": "4117190b6b216f0ad48b2dab91cea55a09a861d27cb8d8993677274b01a76fd6",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/__init__.py": {
+      "size": 195,
+      "sha256": "2932e94a2d67be87b717c49468214c1127be7864aedf37f5891d26be7bc1437f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/__init__.py": {
+      "size": 460,
+      "sha256": "6d2d9aa7396eafa2c3d04d5609b39c068b210a5ca8368d2f7cd47f5fc3e7d152",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/backbones/__init__.py": {
+      "size": 250,
+      "sha256": "e6e25365ad291aad30d8bce4c9f9b906580f204c141d62be4bcc3699e563d901",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/backbones/vision_transformer.py": {
+      "size": 435,
+      "sha256": "9aa72220970247ccb8399e5a95d82721679c479e0f0c0096c4ef0bdff4fe6735",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/builder.py": {
+      "size": 1420,
+      "sha256": "0b1dcd672ba5a6b5acec2fa70cfea70ee280aba264a3236e7c1139976b2d02dc",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/decode_heads/__init__.py": {
+      "size": 258,
+      "sha256": "38268a3d08272273b7a1cf03b88b1eff6604cbef519637476e9652dcef4f43bc",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/decode_heads/decode_head.py": {
+      "size": 8653,
+      "sha256": "4d163967518b4ef251dbd400792a295033983a7c3eb9ce2b362df32f1bc57046",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/decode_heads/dpt_head.py": {
+      "size": 10434,
+      "sha256": "4de04fd7fd8681d0bb5977f250be89d76314f97d626f717d1d09eeff14e059f7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/decode_heads/linear_head.py": {
+      "size": 3233,
+      "sha256": "bf6c448f2635a5db0eb0423bf7854899c1e36f0e0897107c14dfb2bf064d0160",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/depther/__init__.py": {
+      "size": 275,
+      "sha256": "a00bcccdea87b79d23b0085ad3db9728169103c236749dfda09184dc0fefa8aa",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/depther/base.py": {
+      "size": 7697,
+      "sha256": "59233aeb2bdf0266937213d5d1f12628835bc5a204f11a7b6982838f61adf28f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/depther/encoder_decoder.py": {
+      "size": 8925,
+      "sha256": "96d0d2ff321707888191b52ee9180ef6f38d6b7212f5d604891c764b4b46d248",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/losses/__init__.py": {
+      "size": 264,
+      "sha256": "5dacc4c02607b64ee63906bbda9de9158d59d50fc2d1e4cf360455f6f749bee0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/losses/gradientloss.py": {
+      "size": 2540,
+      "sha256": "61d625dd618ca3fb2443d1e831949f1e79c2bc4081d72355ff932a41c8b47f89",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/models/losses/sigloss.py": {
+      "size": 2286,
+      "sha256": "97ff67edf57ebfd6570be45859545580171cfbca489803429005529ccc0e4135",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/ops/__init__.py": {
+      "size": 225,
+      "sha256": "1640dd76d0d09a1db46df8a1c767ff04d2a0d6004d9c9b6134d80a0f53f6c4e7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/depth/ops/wrappers.py": {
+      "size": 1229,
+      "sha256": "85d58e303eff9a0a306d97101c8b35c24196bfe55e8da019df1e4817411a4dc7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/knn.py": {
+      "size": 14455,
+      "sha256": "5f59977c5d697579d64b1acb19244d819c54a253cdcf1b023b818418bdf841e1",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/linear.py": {
+      "size": 21426,
+      "sha256": "cd6cb057561ab180557711b20d2f5f4916393a848375b0cefae11ff61d339865",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/log_regression.py": {
+      "size": 15138,
+      "sha256": "273648c0937183af4b2f516b8009e7ef4ffda91b599e8512422e2c3b51829615",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/metrics.py": {
+      "size": 4422,
+      "sha256": "2f436b2a67949955bddce0b6b58d73fe338ba362a3de4834290593f7a134e9aa",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/__init__.py": {
+      "size": 195,
+      "sha256": "2932e94a2d67be87b717c49468214c1127be7864aedf37f5891d26be7bc1437f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/hooks/__init__.py": {
+      "size": 237,
+      "sha256": "590638a03129a24077f4dff2477b3d9326e234f23590d5c5715c37dff26b5638",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/hooks/optimizer.py": {
+      "size": 1415,
+      "sha256": "1c116c35dfad8fa9abdfa5738c7e621e75c9277304fd009f48c2592571204ab1",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/models/__init__.py": {
+      "size": 277,
+      "sha256": "8d3601782bc10c5477243d1d6760c94e78a8ef8e7028476c70ee4781a693fd36",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/models/backbones/__init__.py": {
+      "size": 250,
+      "sha256": "e6e25365ad291aad30d8bce4c9f9b906580f204c141d62be4bcc3699e563d901",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/models/backbones/vision_transformer.py": {
+      "size": 476,
+      "sha256": "ed687476a2381bc708c6035b5f77e7b2560baaee36313c55f5e26aa5253adbb7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/models/decode_heads/__init__.py": {
+      "size": 228,
+      "sha256": "f440e7a342f485db7c5766359f5b747f0ed810172e89521b218e50057a94c5e4",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/models/decode_heads/linear_head.py": {
+      "size": 3292,
+      "sha256": "14500d7aa301797f77774348bd6912ee2ee3e68909c9f511a2730ff340349340",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/utils/__init__.py": {
+      "size": 195,
+      "sha256": "2932e94a2d67be87b717c49468214c1127be7864aedf37f5891d26be7bc1437f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation/utils/colormaps.py": {
+      "size": 7685,
+      "sha256": "5c421de6f63e74b098fa9bd75f5410d816336bb3bcee0194e483682766aa4036",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/__init__.py": {
+      "size": 299,
+      "sha256": "7fb45f0041dd007542578ecf31414a883a9e028a591f9570eec0d25afd928e9d",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/__init__.py": {
+      "size": 394,
+      "sha256": "99e3920edbb8635012e51b583c4264556f540f098a80dee90534a454c34b4c68",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/anchor/__init__.py": {
+      "size": 258,
+      "sha256": "cd269c97e28579d99706f3f31241173b22210429249742005b8a00bc8528d366",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/anchor/builder.py": {
+      "size": 714,
+      "sha256": "fa8456a4f2941fb3b6bc88d210c6ce43298d0b081d00af9ac0ea9050edf6d16e",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/anchor/point_generator.py": {
+      "size": 8814,
+      "sha256": "23ff9cf80fef4472cf8a361d2df8f211fab4092925d6bb9cce18bb68a60cd6f0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/box/__init__.py": {
+      "size": 287,
+      "sha256": "7b0b68761110103819b5e8ef0733327021bcca5ac78168e8f27a5a721b1bfa43",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/box/builder.py": {
+      "size": 594,
+      "sha256": "93ad53a18707547dc53c28c52ae616da19e43064d7e4f30240d08ea50dfb955f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/__init__.py": {
+      "size": 261,
+      "sha256": "b3383233672410d9f13fdfb9dc47ae4543a98c45ee2361a0cc825afc5dd00e32",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/base_sampler.py": {
+      "size": 3819,
+      "sha256": "91fd7bc656e0519b6f732a55a0f00457ba339bd98c6d3393d7ba35280442a1ed",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/mask_pseudo_sampler.py": {
+      "size": 1647,
+      "sha256": "3ac44707526239d782a1653ad641d447ecb1003eea399e0a718790a92a476305",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/mask_sampling_result.py": {
+      "size": 2163,
+      "sha256": "527d952b5001c86ca285a3f7895d804d12dd47b9d3c07535b6494a8b35e21d39",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/sampling_result.py": {
+      "size": 5415,
+      "sha256": "c4b34191ab9589a098b0e46116ca9a53eedeae3adda515b8078f635096b1d492",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/utils/__init__.py": {
+      "size": 274,
+      "sha256": "17ecc2ee748e92194c272e63a0db74dae0bb2ef921cecedc9cffe5c23b86dea9",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/utils/dist_utils.py": {
+      "size": 519,
+      "sha256": "a3747a307397dbc10c09838d44fa90438f758977254ed305647ce96bd16bd045",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/core/utils/misc.py": {
+      "size": 1324,
+      "sha256": "97409a32ac290d34da2bb7d28a3f6ecbc975537a3aa76060fd16ab5924de400f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/__init__.py": {
+      "size": 485,
+      "sha256": "2c8e40b6362d507e4d1ad18700feb53897ec7403e32033065d7927dae6ccf818",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/backbones/__init__.py": {
+      "size": 232,
+      "sha256": "f35535dbddb96f998a9bd1a7734cbc02abb652c18a5c6df7a47e7548ac33440c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/backbones/adapter_modules.py": {
+      "size": 14983,
+      "sha256": "e103c8bdff5c3427a59a0bf84dc70677d5fef5ac9d43445815da16537944ccbe",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/backbones/drop_path.py": {
+      "size": 1145,
+      "sha256": "068b166f953c0939f5479ef1735736116d91bc9942990472b60d104d95f9c83a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/backbones/vit.py": {
+      "size": 20135,
+      "sha256": "7ad30e14310c5bee54743459f128b076195554760eefd60e1593fbfde2234021",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/backbones/vit_adapter.py": {
+      "size": 7938,
+      "sha256": "cb89b1d4943049c0ee3e3993738fb56806239221dce72345ea054fc7fa8785b0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/builder.py": {
+      "size": 619,
+      "sha256": "e96e68e45a5139d16e3238c7f5690d72d4e7838c9fe9fc85273215a3b7a0115f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/decode_heads/__init__.py": {
+      "size": 242,
+      "sha256": "8bea632762d84b954373d0fb2e35a224786eb4692f2bf6acf4b61b0c5fc89c06",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/decode_heads/mask2former_head.py": {
+      "size": 25331,
+      "sha256": "c7b5d0d307da7737ac087b368de5d8160053d2e7fb9c705e805e7930ad9446ad",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/losses/__init__.py": {
+      "size": 410,
+      "sha256": "ca75161c95771d281968c329697642f7f84e0deaa6ec780262f4fe2c4a33fd4c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/losses/cross_entropy_loss.py": {
+      "size": 11292,
+      "sha256": "b5cf193e70a20c9a0936222dab0546918940b9dee714cac2c4836197ed6bf940",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/losses/dice_loss.py": {
+      "size": 6339,
+      "sha256": "d6dc52a33494d569b98dc165f176c1444060d2f6bd8c8f458aabcea72d2edeee",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/losses/match_costs.py": {
+      "size": 5348,
+      "sha256": "4cccb76ea151a0c38581f73d4da727ecb1d95a4b92ac294680adb588e6534046",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/plugins/__init__.py": {
+      "size": 261,
+      "sha256": "80ed4eab0a7f3c8a03c96a328a94cd972fb804cff30ccfc68e87b066ffb08fb5",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/plugins/msdeformattn_pixel_decoder.py": {
+      "size": 10706,
+      "sha256": "66fc2f5a58638747576492250ce43e076bb119fe54a5e82569f4e6bd88a5a95b",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/segmentors/__init__.py": {
+      "size": 263,
+      "sha256": "02bc4c748360de2f9b4fe61b112fbd49cfcd943265f0c6f78afc2802b0d11a96",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/segmentors/encoder_decoder_mask2former.py": {
+      "size": 10632,
+      "sha256": "06fdad9b0f24a0a3af4e4213bc1beb288fca7ad9010b24b3284103f2b9ea4e04",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/utils/__init__.py": {
+      "size": 495,
+      "sha256": "091931518ac32103e9ef30be7a7b57839c1970bb4a8658f5bce0643735c73bb2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/utils/assigner.py": {
+      "size": 6368,
+      "sha256": "47d015ce3a022c720fa5c8d37260c1bd39b19f77808b51dae25a0a9c7fdd70f3",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/utils/point_sample.py": {
+      "size": 3889,
+      "sha256": "e4f2dc0a1a4d5db984a590a85a0fb4ef224cfbfa013c1a212ee9cbcb8b49a9ae",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/utils/positional_encoding.py": {
+      "size": 6424,
+      "sha256": "3b07f2b2127f03048dcd10266e3d14818334becb56970a8cfe9ac680ec0b8753",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/models/utils/transformer.py": {
+      "size": 41364,
+      "sha256": "6bc659898dd0d4e75bbb941bb1720f696eb840667cda52fbac46feab1eac20ab",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/ops/modules/__init__.py": {
+      "size": 425,
+      "sha256": "2b1c15f2a30741376faebf09ac22e3fdf672b768c1717a3b7bbffaa844c0f111",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/segmentation_m2f/ops/modules/ms_deform_attn.py": {
+      "size": 8296,
+      "sha256": "ef8d800b0e3139b6ec2dbe22de3a39da653dcc88129bc246239fc47abf6524ec",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/setup.py": {
+      "size": 2069,
+      "sha256": "629eea62ca20ad2694b4979a91fb85e644cda429049580360a3a86be4bbe477c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/eval/utils.py": {
+      "size": 5205,
+      "sha256": "3eb42fa16c97b21c8e69c229e71388b2db04923097912e42c29676c82f03ed44",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/fsdp/__init__.py": {
+      "size": 5115,
+      "sha256": "672fc23d385c86530e439c42f8c73abb585a5bb96ce87c6ad5e8fb004e631efa",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/__init__.py": {
+      "size": 195,
+      "sha256": "2932e94a2d67be87b717c49468214c1127be7864aedf37f5891d26be7bc1437f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/backbones.py": {
+      "size": 5586,
+      "sha256": "871fca671b12a9ff02e810654baf509e97ccf461bf8196ce5ddeefff2fd87d3e",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/cell_dino/backbones.py": {
+      "size": 5082,
+      "sha256": "5e2be2a84f04bab20050f8e9c6e14870d5a2d3e7894631dd8747e00f3b5299d2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/classifiers.py": {
+      "size": 8223,
+      "sha256": "e2dcf8c2aaec1c695bb20dae8f808811e28f27032338f3450f2ac17e309e0e1d",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/depth/__init__.py": {
+      "size": 287,
+      "sha256": "de8f3fbecabae6552ebb8f3d7dee27987b1dbc11e94143c95137c438e86a9123",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/depth/decode_heads.py": {
+      "size": 29268,
+      "sha256": "04eb9639a4441409b80651c3d019a6e850c32b7e709236ceb6dbbaeb9fa17713",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/depth/encoder_decoder.py": {
+      "size": 13909,
+      "sha256": "1baf6f59269fb99faf274900f12910a22e038a3bb6d81c6fc712c0c482041a57",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/depth/ops.py": {
+      "size": 1229,
+      "sha256": "85d58e303eff9a0a306d97101c8b35c24196bfe55e8da019df1e4817411a4dc7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/depthers.py": {
+      "size": 8159,
+      "sha256": "098e10859c1e8188d5245318911025eef1c5f37331d01e6014167027b25cd5b7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/dinotxt.py": {
+      "size": 2997,
+      "sha256": "9124df0f7f8f21995f33a86a4e6545c11e25591f7bafcbe96a299ae6bd070677",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/text/dinotxt_model.py": {
+      "size": 5657,
+      "sha256": "7ef7bfceaacfd1566a3984038a691edeaf9b9f42910583e5de62a00e3cf852d0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/text/dinov2_wrapper.py": {
+      "size": 2600,
+      "sha256": "834423f869038ce7c2b1794564018e0d3ca8194faa6d4c17f0d208b1625d0c64",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/text/text_tower.py": {
+      "size": 3513,
+      "sha256": "fa591e45ad0e7400290e716ff0ddca102fd646edc2da448807c1006a5b94744f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/text/text_transformer.py": {
+      "size": 2424,
+      "sha256": "7138271bc95251d33a172cead1392434b9f8f7b1401fe1e0b4c37e64ff2bf354",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/text/tokenizer.py": {
+      "size": 1662,
+      "sha256": "85078188841107932343123f29104288615b41ca4e5d1eb2d8623e02a8ac749a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/text/vision_tower.py": {
+      "size": 6844,
+      "sha256": "2496418c885c01ba7b7b9172d72906911ad950211c08a6e085ef2ee574405ebb",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/utils.py": {
+      "size": 1598,
+      "sha256": "579613e3d7b82c2a387eddc215ad9f076b8740f9618229628395fe5755dbd131",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/hub/xray_dino/backbones.py": {
+      "size": 838,
+      "sha256": "23c4513ac900815772d6076d2dd8c6e8564cd85ec11873c8ebe62e5de0647d03",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/__init__.py": {
+      "size": 498,
+      "sha256": "1b55deed39d5ab0b589bef421bbfe06f24a10cd590a0f8403234c9ee4e34109d",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/attention.py": {
+      "size": 3298,
+      "sha256": "79c7be7a452b3aad96698ec38d5d5150b9f4d8ac084fa93324510dc9f624775d",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/block.py": {
+      "size": 11609,
+      "sha256": "60c0ac7dfa4474be313fabfa5a23d82faf6f0cecd4e720a88be35de9788cb636",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/dino_head.py": {
+      "size": 2007,
+      "sha256": "9fdb1fa61c0609dc0876f711f9d0d828c33bf9fd972aab3d9c968d44e16b98d1",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/drop_path.py": {
+      "size": 1157,
+      "sha256": "b9f8236e86054b9d9a71275efcad2a9ecaa1f86b529d4b8d6109ddb5e806f67a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/layer_scale.py": {
+      "size": 1097,
+      "sha256": "dadd5aafe178f1bf72a205a02a6645c7e635cacbad585d4a7369c200c6e89135",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/mlp.py": {
+      "size": 1269,
+      "sha256": "255825c73b60a916dd00eb1e38aacbcdbf316e40d6a005efb46e245b7edb43aa",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/patch_embed.py": {
+      "size": 2829,
+      "sha256": "40da6add3d811198ea3e17cb99cdd4e5cda59e369efbbe3d18d89308618cf142",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/layers/swiglu_ffn.py": {
+      "size": 3200,
+      "sha256": "e46d2948fb97e497cf991ff82ce30cb59b59fdf2e12a19568417113716b4f119",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/logging/__init__.py": {
+      "size": 3284,
+      "sha256": "fff00c7e5d5381b55d8f820ba3a1f8f0902af15dacb3159fe5c6e3b542771c40",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/logging/helpers.py": {
+      "size": 6220,
+      "sha256": "5c2ee4b35f6c160836c7f5e7f3db1246662499ecc6ec8e53d06f14fef71504ae",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/loss/__init__.py": {
+      "size": 314,
+      "sha256": "e5ae2143dd98108f81d26c276e2048fa339cde5f5fe369e2d6797acea09912bf",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/loss/dino_clstoken_loss.py": {
+      "size": 3647,
+      "sha256": "49f0b2b75c2feba83b3fc9dfb40ef5eb4e3db350ab1e12a63d75d3060a88f7df",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/loss/ibot_patch_loss.py": {
+      "size": 5718,
+      "sha256": "19c0ffc85c8af01657ad2e6cffc2d4d311415b10807f63c2d6341195c7a62ddb",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/loss/koleo_loss.py": {
+      "size": 1608,
+      "sha256": "ddccd75b7985d5e584f0fe6f3fb1ac474b9cbd9a6fd6fb6c6ae471ca479085d1",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/models/__init__.py": {
+      "size": 1574,
+      "sha256": "b93329ce676f3eb0c9a7790d1b3b2b114a0855ea8dc76e32e262d1a7dc6c55ae",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/models/vision_transformer.py": {
+      "size": 16438,
+      "sha256": "7799a260f2d7d0fe197331d08502fb8c542f9b7424723650f6a39b64fa2639ea",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/__init__.py": {
+      "size": 195,
+      "sha256": "2932e94a2d67be87b717c49468214c1127be7864aedf37f5891d26be7bc1437f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/eval/cell_dino/knn.py": {
+      "size": 1724,
+      "sha256": "944113cdf344910011150a52e7874dce69640e0afb8e438a4c7e582349bbe1ff",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/eval/cell_dino/linear.py": {
+      "size": 1760,
+      "sha256": "efb20708485a41bacd8db2a6a274988fac3e1e7cfec5290050293a8b587e7601",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/eval/knn.py": {
+      "size": 1660,
+      "sha256": "21d1ed25bc9206b412e2d17bac150549f69929f5d0c924b7400a72d1bd295c31",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/eval/linear.py": {
+      "size": 1689,
+      "sha256": "f89eb0a2eccdd2f35e27f7a5ca91ded95e4a5699f57e8e568c58547625f87ac5",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/eval/log_regression.py": {
+      "size": 1755,
+      "sha256": "b4c4ddd086408c681b8b5642a26858b6c9e1a798c483a5283a983f2cd2b44c46",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/submit.py": {
+      "size": 3304,
+      "sha256": "64597db2041e9c16a7640eeac00a299cb2761329af980f33f26a6dd025ffb541",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/run/train/train.py": {
+      "size": 1665,
+      "sha256": "b469e29aaa460e509d52f19c787aad50963265d242200cad5f9ee3ce85938ba5",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/thirdparty/CLIP/LICENSE": {
+      "size": 1063,
+      "sha256": "893951b3bf94db8df1b13e05da5cdeb499400960e4d44a3962a8b33ed0b4f28e",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/thirdparty/CLIP/clip/simple_tokenizer.py": {
+      "size": 4900,
+      "sha256": "47b4a3678fed8a7a8b9ca614e7728c33c6ccda5aea3bd2acebf24c081cb25b64",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/train/__init__.py": {
+      "size": 276,
+      "sha256": "64dde70804b782a876524b529b00b9775559314a88d738cf4aee914bd4dbb9c4",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/train/ssl_meta_arch.py": {
+      "size": 18616,
+      "sha256": "a97cdcc721e9312f5e088f78257dbbeb98cb3af40e3e3b975aefbd6bfd1996c4",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/train/train.py": {
+      "size": 11075,
+      "sha256": "04c4829d6cb428df546536cba4b2a313fae38bac084abf82758bf69483b03e89",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/utils/__init__.py": {
+      "size": 195,
+      "sha256": "2932e94a2d67be87b717c49468214c1127be7864aedf37f5891d26be7bc1437f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/utils/checkpoint.py": {
+      "size": 2597,
+      "sha256": "36335648d4574417c41e0fe82ddb8cc23653bbbc251b580541167b73a83b8eff",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/utils/cluster.py": {
+      "size": 3014,
+      "sha256": "be49f48f01edbc7d209941e1078be309bef7d06631da851cafcfdec7112d269f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/utils/config.py": {
+      "size": 2211,
+      "sha256": "588574a78951ccfe7ffaad9ef7cab53d37e837e3ae98cfc1b6a976189073d87c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/utils/dtype.py": {
+      "size": 1104,
+      "sha256": "610251537bcf55de8961a17dd625560eae5cfa5082e9382bbd9ded86db92e1c6",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/utils/param_groups.py": {
+      "size": 3761,
+      "sha256": "ec1daae9eb7c50492091504f97087e3179d46a080d7b7f131967c07cb15cf6d4",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/dinov2/utils/utils.py": {
+      "size": 3437,
+      "sha256": "4e1419e8dd4a24d48689357ca48d304d1f895fa49f5dbf42d400ac941216e9f7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/docs/Cell-DINO.png": {
+      "size": 1101690,
+      "sha256": "709d2fba153499262d190e22126b10337a4f76c137849d9f65cd0ade8f8d91aa",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/docs/ChannelAdaptiveDINO.png": {
+      "size": 665674,
+      "sha256": "29e92f5853abbd9126eab3956022b0e969b83aaaba7e4397d6679f5b279153d2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/docs/README_CELL_DINO.md": {
+      "size": 6745,
+      "sha256": "b9ec5771aaa41d571f5c2b54300a7f8bf7ab5d75f7679d2a80f260247a71d42f",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/docs/README_CHANNEL_ADAPTIVE_DINO.md": {
+      "size": 6648,
+      "sha256": "d15b88dbf5be7c1e4ec0a5062e33e4ad9c654f7256ec3fb02246a077d74b32ee",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/hubconf.py": {
+      "size": 1126,
+      "sha256": "c1f5090e78ff940b72c076d2bf9c0310d1707c946b3d10e2d6f2b0bdf56a6f64",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/notebooks/cell_dino/inference.ipynb": {
+      "size": 6163,
+      "sha256": "bc64c2a45bd869b78d1ef968117f5550e6303c26dd91368ae50bd9f777f8c541",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/notebooks/depth_estimation.ipynb": {
+      "size": 671818,
+      "sha256": "6e11d2fba89cf4c4ad10d4a63097ca11ecda1e0c345c6e168936495f688eab18",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/notebooks/dinotxt.ipynb": {
+      "size": 30329,
+      "sha256": "ed63fa225501984935b7a8f9ee125f0d27d24319598946bbd371e5eed74d7a77",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/notebooks/semantic_segmentation.ipynb": {
+      "size": 598694,
+      "sha256": "8ab867e5673d0daf6fa29e0fd231c572cba2c61c1347a786401f0469286a6888",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/pyproject.toml": {
+      "size": 417,
+      "sha256": "02704adaed03163d96bfb301c080fd80fddf35b3145093d404d4390a27e1992c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/requirements-dev.txt": {
+      "size": 43,
+      "sha256": "fe970368414b041da0776bacee267fd633a30b23d82052f9071c29cf936a041d",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/requirements-extras.txt": {
+      "size": 40,
+      "sha256": "1b3750ae8652a54863a2d6d7d0c708f6b7ced787f57c951aa11f1a9444feaacd",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/requirements.txt": {
+      "size": 213,
+      "sha256": "553faa42e1ad3975631e46df26bcfd76ec3add6beacb9ede3f8ef22393f5eefc",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/scripts/cell_dino/launcher_knn_eval_on_chammi.sh": {
+      "size": 1328,
+      "sha256": "e182474e774ad1601676eed7941a0d9a19160b5044d44c8ba715cd50d9ee1a58",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/scripts/cell_dino/launcher_linear_eval_on_chammi.sh": {
+      "size": 1430,
+      "sha256": "4274db201dff60e9f153c163867cbcecca7602030844f431790b60cba237dc1c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/scripts/lint.sh": {
+      "size": 303,
+      "sha256": "b75d302b0b33b8dffa2c5f054574efd6de79897fa6a9b2efc374a3abeebfdfff",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/setup.cfg": {
+      "size": 130,
+      "sha256": "b786579a6174d03c4616cc92b016673fefaa440f4556ba7ab961f7de193ed938",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2/setup.py": {
+      "size": 2751,
+      "sha256": "8ec72d3be027aee099a7b7b1c36c874be6d7ade4dd9eb69baff3975b586820ae",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/dinov2_vits14_pretrain.pth": {
+      "size": 88283115,
+      "sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/download_status.json": {
+      "size": 245,
+      "sha256": "e124925f575a585c793a0a93ed1140d9d771c9b55e95dfe1a316932dabc3b558",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/added_tokens.json": {
+      "size": 82,
+      "sha256": "909e96cb32d92ce728a01bc99850cbba26196d74115c17ebeb019275412588f2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/config.json": {
+      "size": 1644,
+      "sha256": "eec82c5ab66e16df12a9a212e68ac011779927c2536cf9078658e35d85f0c67a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/download_manifest.json": {
+      "size": 1382,
+      "sha256": "0422fe0364a2cb1b66820bf4230356fe8e4b9e05ff2204019cc536afee6d23d6",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/model.safetensors": {
+      "size": 689359096,
+      "sha256": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/preprocessor_config.json": {
+      "size": 457,
+      "sha256": "8454179ba95e2ad22947835aad7b45862a601fc0055ab88bf1ee70892d3aea60",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/special_tokens_map.json": {
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/tokenizer.json": {
+      "size": 711396,
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/tokenizer_config.json": {
+      "size": 1237,
+      "sha256": "d40ab645b68211910b9170d22433d43186a6ec8ee6fd10ba170524b25bf4fb56",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/grounding-dino-tiny/vocab.txt": {
+      "size": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/sam2.1-hiera-tiny/config.json": {
+      "size": 5695,
+      "sha256": "860aff9751b139d83a4ad7df1e5535416fded533e0ead02625edbefcb9953cce",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/sam2.1-hiera-tiny/download_manifest.json": {
+      "size": 921,
+      "sha256": "48c27888b687715412fd9a81e3150a3a67b2792dc7f5c42baa4fbdf2b7b4463a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/sam2.1-hiera-tiny/model.safetensors": {
+      "size": 155908064,
+      "sha256": "48c14467e5cf9e51870511feb72c89688e82dd74523142c0538b663e193ac2a7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/sam2.1-hiera-tiny/preprocessor_config.json": {
+      "size": 683,
+      "sha256": "6ebf229ee259368ce4a8d4f2fe893a72b053023710853e257253939e601f583d",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/sam2.1-hiera-tiny/processor_config.json": {
+      "size": 95,
+      "sha256": "f8a68e865cfad115c1c2763f3d93eca7b1c622da06da2a9273eb437fb2389b6d",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/sam2.1-hiera-tiny/video_preprocessor_config.json": {
+      "size": 705,
+      "sha256": "9fccfe5f464ec38c2f236d0e6a68e95511c80c22132fc2fa4b9f7b65f24fad95",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/hifigan_v2.onnx": {
+      "size": 3749714,
+      "sha256": "a41d404cce7924493540238da5b30a4bc14b6ddaf1a37f3c79fa4f59548c19f0",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/README.md": {
+      "size": 370,
+      "sha256": "d47ef70781df15845b6f28c6c071dee9e51b52c36797a8130a620c5c8895929c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/date.fst": {
+      "size": 59154,
+      "sha256": "eb8aa079ae3cb81d8f4404992f39d61a0cb990947512b5b8d1e54d1f6980e718",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/README.md": {
+      "size": 683,
+      "sha256": "8bcc7c2ed7dff082d9a99c09de0bfd72249bf3b5c4298a3af328da40cbd8cfd1",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/generate_user_dict.py": {
+      "size": 545,
+      "sha256": "24541017b4b60d8e1ad94a5165f7097d2fd107d4ceecbf13583dd37682fdd2a7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/hmm_model.utf8": {
+      "size": 519739,
+      "sha256": "f17790586ac86dd048c8adffed052c4bd2b28ed0682972c1275e59040c0589a7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/idf.utf8": {
+      "size": 5998717,
+      "sha256": "dbd1e03d72b2263cc8d84a4304ed77677eed9e7deaf43a1a5133bbba9733b535",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/jieba.dict.utf8": {
+      "size": 5071204,
+      "sha256": "3043b77068e09c9904f27cad82f12b6ebe9dbdb5aeff3b25e45ab7f9c1122b55",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/pos_dict/char_state_tab.utf8": {
+      "size": 327139,
+      "sha256": "28b7be1dd7369766a51445af4d42e9a2ba4bf374c13be5bc1ca7721e27271dbb",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/pos_dict/prob_emit.utf8": {
+      "size": 1687686,
+      "sha256": "c33c4cb7edf3b3a5947df7209b6e9f267eae1f21335d9e2bd2521ea07105457a",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/pos_dict/prob_start.utf8": {
+      "size": 4347,
+      "sha256": "13623ea0e9300bdb597cb2da28770b7b385d6c0098d66e516083fb01b6bd5d96",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/pos_dict/prob_trans.utf8": {
+      "size": 124159,
+      "sha256": "f22363e2307408293d180c6f9f6b5cb75879d52f722f7764fa2d3d0ae2400236",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/stop_words.utf8": {
+      "size": 8974,
+      "sha256": "b788b8a939d2e2fe079abd579ea98f12f9fb84370bfd0dddd81bb9381f7ab42c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/dict/user.dict.utf8": {
+      "size": 829194,
+      "sha256": "5faabcd0c52adf512de77fd7eee3d556da8c98b50f493b47c66a981b3a24959c",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/lexicon.txt": {
+      "size": 1363705,
+      "sha256": "38b886d46aefa50da6322a64d72fd595d5f4fae1051adb160d647541b1e0a4a2",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/model-steps-3.onnx": {
+      "size": 75624611,
+      "sha256": "ef7ebdf5987e16a5836136a51d6f3560ca997ffd33d06a40daab5af92b4b86e5",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/number.fst": {
+      "size": 64482,
+      "sha256": "743f402181fcfebf76cc2f0546b71fa26476e626fbe4e460fb7b4c3a7a8bd5bd",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/phone.fst": {
+      "size": 88630,
+      "sha256": "1ac2b6fa56b1442320c4de7db08353bab8963a2b57f365eebcdd3a2d3562f8d7",
+      "mode": "644",
+      "source": "installed-model"
+    },
+    "models/task_tts/models/matcha-icefall-zh-baker/tokens.txt": {
+      "size": 19591,
+      "sha256": "56209b2bf609d5ac1d66ede6dae7bf5254bd3f8aa24c4a6823713d5b884d87ba",
+      "mode": "644",
+      "source": "installed-model"
+    }
+  }
+}

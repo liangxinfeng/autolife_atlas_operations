@@ -1,0 +1,102 @@
+{
+  "_source": "Synthetic public regression fixture; no robot recording.",
+  "plans": [
+    {
+      "request_id": 2,
+      "instance_id": 1,
+      "plan_id": "replay-2"
+    },
+    {
+      "request_id": 8,
+      "instance_id": 2,
+      "plan_id": "replay-8"
+    },
+    {
+      "request_id": 12,
+      "instance_id": 3,
+      "plan_id": "replay-12"
+    },
+    {
+      "request_id": 16,
+      "instance_id": 4,
+      "plan_id": "replay-16"
+    },
+    {
+      "request_id": 18,
+      "instance_id": 5,
+      "plan_id": "replay-18"
+    },
+    {
+      "request_id": 23,
+      "instance_id": 6,
+      "plan_id": "replay-23"
+    }
+  ],
+  "sites": {
+    "replay-map": {
+      "餐桌1停靠区": {
+        "targets": [
+          {
+            "return_target": {
+              "map": "replay-map",
+              "fingerprint": "public-example",
+              "chain": "餐桌1停靠区",
+              "point": [
+                9.6,
+                -12.7,
+                0.7
+              ]
+            }
+          },
+          {
+            "return_target": {
+              "map": "replay-map",
+              "fingerprint": "public-example",
+              "chain": "餐桌1停靠区",
+              "point": [
+                9.77,
+                -12.63,
+                0.7
+              ]
+            }
+          }
+        ]
+      },
+      "餐桌2停靠区": {
+        "targets": [
+          {
+            "return_target": {
+              "map": "replay-map",
+              "fingerprint": "public-example",
+              "chain": "餐桌2停靠区",
+              "point": [
+                8.55,
+                -14.2,
+                0.67
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "return_point": [
+    9.77,
+    -12.63,
+    0.7
+  ],
+  "dock": {
+    "chain_index": 31,
+    "selected_arm": "left",
+    "source_map_pose": [
+      0,
+      0,
+      0
+    ],
+    "selected_pose": [
+      0.4,
+      0.2,
+      0.3
+    ]
+  }
+}

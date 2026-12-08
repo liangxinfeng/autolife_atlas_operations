@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Atlas 作业中枢
+Comment=双臂抓取与多桌任务编排
+Exec="@START@"
+Icon=applications-engineering
+Terminal=false

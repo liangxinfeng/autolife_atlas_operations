@@ -1,0 +1,125 @@
+--- a/hold_session_adapter.py
++++ b/hold_session_adapter.py
+@@ -69,6 +69,21 @@
+             snapshot.append(q)
+         return tuple(snapshot)
+ 
++    loaded = False
++    settings = PROGRAM_SETTINGS['app_settings']
++    jaw_limits = [(float(settings[side+'_min_gripper_position']), float(settings[side+'_max_gripper_position']))
++                  for side in ('left', 'right')]
++
++    def with_jaw_targets(snapshot, closing_only=False):
++        jaws = []
++        for (state, _), actual, (lo, hi) in zip(groups[-2:], snapshot[-2:], jaw_limits):
++            target = tuple(float(v) for v in state.get_target_joint_positions())
++            if len(target) != 1 or not math.isfinite(target[0]) or not lo <= target[0] <= hi:
++                raise ValueError('invalid live gripper target during hold handoff')
++            value = max(target[0], min(hi, max(lo, actual[0]))) if closing_only else target[0]
++            jaws.append((value,))
++        return snapshot[:-2] + tuple(jaws)
++
+     def hold(snapshot):
+         for (state, _size), q in zip(groups, snapshot):
+             state.set_control_mode(ControlMode.POSITION)
+@@ -78,26 +93,38 @@
+         handler.previous_timestamp = handler.realtime_clock.now()
+         handler.last_received_vr_command_time = 0
+ 
+-    def exit_session(reason='operator release'):
++    def exit_session(reason='operator release', closing_only=False):
++        nonlocal loaded
+         with lock:
+             if not active.is_set():
+                 return
+             # 退出使用当前位置，不调用 reset/clear_error，不张开夹爪。
+-            hold(measured(require_online=False))
++            snapshot = measured(require_online=False)
++            if loaded or closing_only:
++                try:
++                    snapshot = with_jaw_targets(snapshot, closing_only=closing_only and not loaded)
++                except ValueError:
++                    # An invalid controller target cannot prevent the stock measured-hold exit.
++                    print(f'[{suffix}] invalid gripper target; releasing at measured position', flush=True)
++            hold(snapshot)
+             current = manager.get_control_state()
+             if current in (ControlState.HOME, ControlState.SYNC):
+                 manager.set_control_state(ControlState.ASYNC)
+             elif current != ControlState.ASYNC:
+                 raise RuntimeError('unexpected vendor state on release')
+             active.clear()
++            loaded = False
+             heartbeat['time'] = 0.0
+             print(f'[{suffix}] control-center hold released: {reason}', flush=True)
+ 
+-    def request_session(request, response):
++    def request_session(request, response, preserve=False):
++        nonlocal loaded
+         with lock:
+             touched = False
+             try:
+                 if not request.data:
++                    if active.is_set() and loaded != preserve:
++                        raise RuntimeError('hold release mode differs from active session')
+                     exit_session()
+                     response.success, response.message = True, 'measured pose held; ASYNC'
+                     return response
+@@ -117,6 +144,8 @@
+                 if manager.is_protected() or manager.get_control_state() != ControlState.ASYNC:
+                     raise RuntimeError('vendor state changed while waiting for controller')
+                 snapshot = measured()
++                retained = with_jaw_targets(snapshot)[-2:] if preserve else None
++                loaded = preserve
+                 active.set()
+                 # 只停止原厂启动后的持续停用循环，不触发原厂复位。
+                 handler.keep_disabling_joints = False
+@@ -127,7 +156,7 @@
+                         raise RuntimeError('vendor disable worker is still running')
+                 snapshot = measured()
+                 refresh_timeout()
+-                hold(snapshot)
++                hold(snapshot[:-2] + retained if preserve else snapshot)
+                 touched = True
+                 manager.set_arm_joints_pid_loop_state(True)
+                 handler.pub_arm_joints_set_enable_state.publish(String(data=json.dumps(
+@@ -162,7 +191,8 @@
+                     raise RuntimeError('hold entry did not stabilize')
+                 if time.monotonic() - heartbeat['time'] > 1.5:
+                     raise RuntimeError('controller heartbeat missing during hold entry')
+-                hold(measured())
++                end = measured()
++                hold(end[:-2] + retained if preserve else end)
+                 manager.set_control_state(ControlState.SYNC)
+                 response.success = True
+                 response.message = 'measured pose held; legal ASYNC-HOME-SYNC transition complete'
+@@ -179,6 +209,17 @@
+                 response.success, response.message = False, str(exc)
+                 return response
+ 
++    def finish_session(request, response):
++        if request.data:
++            response.success, response.message = False, 'finish only accepts release'
++            return response
++        try:
++            exit_session('grasp handoff', closing_only=True)
++            response.success, response.message = True, 'gripper targets retained; ASYNC'
++        except (ValueError, RuntimeError) as exc:
++            response.success, response.message = False, str(exc)
++        return response
++
+     def on_heartbeat(message):
+         try:
+             if json.loads(message.data).get('active') is True:
+@@ -214,7 +255,11 @@
+         return response
+ 
+     node.create_service(SetBool, '/control_independent_sync_hold_session_' + suffix,
+-                        request_session, callback_group=transition)
++                        lambda req, res: request_session(req, res), callback_group=transition)
++    node.create_service(SetBool, '/control_independent_sync_loaded_session_' + suffix,
++                        lambda req, res: request_session(req, res, preserve=True), callback_group=transition)
++    node.create_service(SetBool, '/control_independent_sync_grasp_finish_' + suffix,
++                        finish_session, callback_group=transition)
+     node.create_service(Trigger, '/control_vendor_reset_profile_' + suffix, reset_profile)
+     node.create_subscription(String, '/control_independent_sync_heartbeat_' + suffix, on_heartbeat, 10)
+     node.create_subscription(String, '/control_independent_sync_session_command_' + suffix,

@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+data/
+build/
+install/
+log/
+*.gguf
+/assets/runtime/
+/assets/models/dinov2_vits14_pretrain.pth
+/assets/models/grounding-dino-tiny/model.safetensors
+/assets/models/sam2.1-hiera-tiny/model.safetensors
+/assets/models/task_tts/models/hifigan_v2.onnx
+/assets/models/task_tts/models/matcha-icefall-zh-baker/model-steps-3.onnx

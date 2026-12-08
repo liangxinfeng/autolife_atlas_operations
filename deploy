@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Install Atlas from a checkout on a provisioned S3 workstation.
+set -eo pipefail
+
+usage() {
+    echo "用法：./deploy [--data-from /备份/data]"
+    echo "完整 343 模板直接运行 ./deploy。公开源码首次安装可用 --data-from 提供模板的 machine 和 library。"
+    echo "默认在当前 ROS 工作区构建。可通过 ATLAS_WORKSPACE 指定工作区。"
+}
+fail() { echo "Atlas 部署失败：$*" >&2; exit 1; }
+backup=${ATLAS_DATA_FROM:-}
+case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --data-from) [[ $# == 2 && -n "$2" ]] || { usage; exit 2; }; backup=$2 ;;
+    "") [[ $# == 0 ]] || { usage; exit 2; } ;;
+    *) usage; exit 2 ;;
+esac
+
+root=$(cd "$(dirname "$0")" && pwd -P)
+[[ -z "$backup" ]] || backup=$(cd "$backup" && pwd -P) || fail "找不到资料备份"
+export ATLAS_ROOT="$root"
+cd "$root"
+source deployment/environment.sh
+export ATLAS_WORKSPACE="$workspace"
+package=autolife_atlas_operations
+prefix="$workspace/install/$package"
+for tool in flock python3 colcon ros2 sha256sum; do
+    command -v "$tool" >/dev/null || fail "缺少 $tool"
+done
+mkdir -p "$workspace/build" data
+exec 9>"$workspace/build/.atlas-deploy.lock"
+flock -n 9 || fail "同一工作区已有部署进程"
+temp=$(mktemp -d "$root/data/.deploy-XXXXXXXX")
+desktop_tmp=
+model_tmp=
+trap 'rm -rf -- "$temp"; rm -f -- "$desktop_tmp" "$model_tmp"' EXIT
+
+# Stage complete groups first. A populated group always belongs to the target.
+for group in machine library; do
+    target="data/$group"
+    required=hardware.yaml
+    [[ $group == machine ]] || required=task_flows.json
+    if [[ -f "$target/$required" ]]; then continue; fi
+    if [[ -d "$target" && -n "$(find "$target" -mindepth 1 -maxdepth 1 ! -name .gitkeep -print -quit)" ]]; then
+        fail "$target 内已有资料但缺少 $required，请核对本机资料。"
+    fi
+    [[ -n "$backup" && -f "$backup/$group/$required" ]] ||
+        fail "缺少 $target/$required。请用 ./deploy --data-from /备份/data 指定完整的 Atlas 模板资料。"
+    cp -RL --preserve=mode,timestamps -- "$backup/$group" "$temp/$group"
+    if [[ -f "$target/.gitkeep" ]]; then touch "$temp/$group/.gitkeep"; fi
+done
+
+echo "正在验证并恢复模型…"
+if ! sha256sum --check --status deployment/lfs-models.sha256; then
+    command -v curl >/dev/null || fail "权重缺失，在线恢复需要 curl"
+    model_source='https://media.githubusercontent.com/media/liangxinfeng/autolife_shelf_grasp/61c4969564ab183768a7e240dd651860e4252cec'
+    while read -r digest path; do
+        if echo "$digest  $path" | sha256sum --check --status; then continue; fi
+        mkdir -p "$(dirname "$path")"
+        model_tmp=$(mktemp "$(dirname "$path")/.atlas-model-XXXXXXXX")
+        curl --fail --location --retry 2 --proto "=https" --proto-redir "=https" "$model_source/$path" --output "$model_tmp" || fail "模型下载失败：$path"
+        echo "$digest  $model_tmp" | sha256sum --check --status || fail "模型校验失败：$path"
+        chmod 644 "$model_tmp"
+        mv -f -- "$model_tmp" "$path"
+        model_tmp=
+    done < deployment/lfs-models.sha256
+fi
+python3 assets/models/qwen3-vl-4b/restore_weights.py
+
+for group in machine library; do
+    if [[ -d "$temp/$group" ]]; then
+        # rename(2) atomically replaces an empty destination directory.
+        rm -f -- "data/$group/.gitkeep"
+        python3 -c 'import os,sys; os.replace(sys.argv[1],sys.argv[2])' "$temp/$group" "data/$group"
+    fi
+done
+./start --check
+echo "正在核对本机机械臂保持接口和里程计坐标链…"
+python3 deployment/hardware_compat.py
+echo "正在注册 Atlas 的 ROS 入口…"
+# Use the ROS distribution's setuptools for colcon, even when the runtime SDK
+# supplies a newer setuptools without the editable-uninstall command.
+PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}" colcon --log-base "$workspace/log/atlas-deploy" build --base-paths "$root" \
+    --build-base "$workspace/build" --merge-install --install-base "$prefix" \
+    --symlink-install --packages-select "$package"
+ln -sfnT -- "$root" "$prefix/share/$package/.atlas-source"
+(
+    source "$prefix/local_setup.bash"
+    [[ "$(realpath "$(ros2 pkg prefix "$package")")" == "$(realpath "$prefix")" ]] || fail "ROS 入口指向其他安装"
+    env -u ATLAS_ROOT ros2 run "$package" atlas_operations --check
+)
+
+desktop=$(xdg-user-dir DESKTOP 2>/dev/null || true)
+desktop=${desktop:-$HOME/Desktop}
+mkdir -p "$desktop"
+desktop_tmp=$(mktemp "$desktop/.atlas-desktop-XXXXXXXX")
+python3 - "$root" "$workspace" "$desktop_tmp" <<'PY'
+from pathlib import Path
+import sys
+root, workspace, target = map(Path, sys.argv[1:])
+def quoted(text):
+    if any(c in text for c in '\n\r'):
+        raise ValueError('桌面路径不能含换行')
+    # Desktop Entry first decodes escapes, then parses Exec double quotes.
+    text = ''.join('\\' + c if c in ('\\', '"', '$', chr(96)) else c for c in text)
+    return '"' + text.replace('\\', '\\\\').replace('%', '%%') + '"'
+template = (root / 'deployment/Atlas.desktop.in').read_text()
+entry = '/usr/bin/env ' + quoted('ATLAS_WORKSPACE=' + str(workspace)) + ' ' + quoted(str(root/'start'))
+target.write_text(template.replace('Exec="@START@"','Exec=' + entry))
+PY
+chmod 755 "$desktop_tmp"
+mv -f -- "$desktop_tmp" "$desktop/Atlas作业中枢.desktop"
+desktop_tmp=
+if command -v gio >/dev/null; then gio set "$desktop/Atlas作业中枢.desktop" metadata::trusted true 2>/dev/null || true; fi
+echo "Atlas 部署完成，可使用桌面「Atlas 作业中枢」启动。"

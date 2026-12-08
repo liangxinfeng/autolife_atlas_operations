@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -e
+export ATLAS_ROOT="$(cd "$(dirname "$(readlink -f "$0")")" && pwd -P)"
+source "$ATLAS_ROOT/deployment/environment.sh"
+if [[ "$1" == "--check" ]]; then exec python -m autolife_atlas_operations.bundle_check; fi
+exec 7>>"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/autolife-vr${ROBOT_ID}-8448-desktop.lock"
+flock -sn 7 || { echo "VR 测试版正在使用控制资源" >&2; exit 3; }
+exec python -m control_center_module_lease run grasp bash "$ATLAS_ROOT/deployment/launch_gui.sh" "$@"

@@ -1,0 +1,15 @@
+acoustic_model: ${TTS_ACOUSTIC_MODEL:-model-steps-3.onnx}
+lexicon_file: ${TTS_LEXICON_FILE:-lexicon.txt}
+mode: ${TTS_MODE:-local}
+model_path: ${ATLAS_TTS_MODELS:-../models/task_tts/models}/matcha-icefall-zh-baker
+num_threads: 2
+output_device: ${TTS_OUTPUT_DEVICE:-null}
+provider: cpu
+reload_interval_sec: ${TTS_RELOAD_INTERVAL_SEC:-10.0}
+rule_fsts: ${TTS_RULE_FSTS:-phone.fst,date.fst,number.fst}
+sid: ${TTS_SID:-0}
+silence_scale: ${TTS_SILENCE_SCALE:-0.2}
+speed: 1.0
+tokens_file: ${TTS_TOKENS_FILE:-tokens.txt}
+vocoder_path: ${ATLAS_TTS_MODELS:-../models/task_tts/models}/hifigan_v2.onnx
+volume: 1.0
