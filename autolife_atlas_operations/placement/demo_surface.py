@@ -46,7 +46,7 @@ def surface_obstacles(points,coef):
     return p[raised&((above>=.04)|repeated[ids])]
 
 
-def surfaces(points,settings,radius,diagnostics=None,support_points=None,support_outline=None,support_offset=(0.,0.)):
+def surfaces(points,settings,radius,diagnostics=None,support_points=None,support_outline=None,support_offset=(0.,0.),support_headings=range(-40,41,5)):
     diagnostics=diagnostics if diagnostics is not None else {}
     p=np.asarray(points,float);p=p[np.isfinite(p).all(axis=1)]
     ref=settings['table_height_m'];band=settings['height_search_m']
@@ -86,7 +86,7 @@ def surfaces(points,settings,radius,diagnostics=None,support_points=None,support
     size=np.ceil((plane[:,:2].max(axis=0)-origin)/res).astype(int)+3
     if np.any(size>900):raise ValueError('桌面候选范围过大')
     grid=np.zeros((size[1],size[0]),np.uint8)
-    xy=np.floor((plane[:,:2]-origin)/res).astype(int);grid[xy[:,1],xy[:,0]]=1
+    xy=np.floor((plane[:,:2]-origin)/res+1e-9).astype(int);grid[xy[:,1],xy[:,0]]=1
     # Reconnect only small depth holes (20 mm kernel span); never use a hull
     # or extend the plane across the large unseen tabletop interior.
     if not semantic:
@@ -94,7 +94,7 @@ def surfaces(points,settings,radius,diagnostics=None,support_points=None,support
                               borderType=cv2.BORDER_CONSTANT,borderValue=0)
     obstacle=surface_obstacles(p,coef)
     blocked=np.zeros_like(grid)
-    ij=np.floor((obstacle[:,:2]-origin)/res).astype(int)
+    ij=np.floor((obstacle[:,:2]-origin)/res+1e-9).astype(int)
     valid=(ij[:,0]>=0)&(ij[:,0]<size[0])&(ij[:,1]>=0)&(ij[:,1]<size[1]);ij=ij[valid]
     blocked[ij[:,1],ij[:,0]]=1
     # Prefer a broad supported patch, then reduce ONLY its extra edge margin.
@@ -129,7 +129,7 @@ def surfaces(points,settings,radius,diagnostics=None,support_points=None,support
         # Occupied and unobserved cells remain unavailable. Fit the measured
         # footprint at possible headings instead of requiring its outer circle.
         free=grid.copy();free[blocked!=0]=0
-        safe=support_candidates(free,support_outline,res,support_offset)
+        safe=support_candidates(free,support_outline,res,support_offset,support_headings)
         diagnostics.update(support_policy='actual_oriented_footprint',support_candidates=int(safe.sum()))
     diagnostics.update(obstacle_points=len(obstacle),blocked_cells=int(blocked.sum()),final_candidates=int(safe.sum()),
                        semantic_support=semantic,unknown_is_free=False)

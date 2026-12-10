@@ -28,6 +28,47 @@ def occupied(run, receipt, previous):
     return [dict(arm=arm, plan_id=receipt['plan_id'], q={jaw:receipt['q'][jaw]})]
 
 
+def inventory(run):
+    from .disposal import current_receipt
+    receipt=current_receipt(run)
+    if receipt.get('status')=='completed':
+        return {p['arm']:p['plan_id'] for p in occupied(run,receipt,{})}
+    return {}
+
+
+def clear_manual_hands(run,expected,sides):
+    """Reconcile only operator-confirmed empty hands, while all motion is idle."""
+    import json
+    from .core import atomic_json
+    from .disposal import current_receipt
+    from .task_pause import archive_held
+    if not sides or not set(sides)<=expected.keys() or inventory(run)!=expected:
+        raise ValueError('手臂记录已变化，请重新核对')
+    held=current_receipt(run)
+    picks=occupied(run,held,{})
+    keep=[p for p in picks if p['arm'] not in sides]
+    ledger=run/'cleanup_carry.json'
+    if not keep:
+        archive_held(run)
+        ledger.unlink(missing_ok=True)
+        return
+    survivor=keep[0]
+    if held['arm'] in sides:
+        # Older two-hand ledgers retain the verified jaw sample and originating plan.
+        pid=survivor['plan_id']
+        if not isinstance(pid,str) or len(pid)!=32 or any(c not in '0123456789abcdef' for c in pid):
+            raise ValueError('原抓取记录编号无效')
+        plan=json.loads((run/f'plan_{pid}.json').read_text())
+        if (plan.get('arm')!=survivor['arm'] or plan.get('plan_id')!=pid or plan.get('run_id')!=run.name):
+            raise ValueError('另一只手的原始抓取记录不一致')
+        saved=survivor.get('receipt')
+        if not saved or saved.get('plan_id')!=pid or saved.get('arm')!=survivor['arm']:
+            saved=dict(status='completed',arm=survivor['arm'],plan_id=pid,q=survivor['q'],
+                       product=plan['product']['name'],restored_from='confirmed_dual_pick')
+        atomic_json(run/'held_object.json',saved)
+    save_carry(run,dict(picks=keep))
+
+
 def save_carry(run, group):
     from .core import atomic_json
     atomic_json(run/'cleanup_carry.json', {k:group[k] for k in ('picks','released') if k in group})

@@ -220,7 +220,7 @@ def test_local_pad_miss_can_switch_contact_without_sending_base_goal(monkeypatch
         with pytest.raises(CandidateUnavailable) as exc:run()
         assert not isinstance(exc.value,StationaryPathsExhausted)
     assert {side for side,_ in calls}=={'left','right'}
-    assert all(deadline==3.5 for _,deadline in calls)
+    assert all(deadline==5.0 for _,deadline in calls)
 
 
 @pytest.mark.parametrize('yaw',[-80.,-30.,0.,35.,75.])

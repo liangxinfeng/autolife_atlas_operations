@@ -5,7 +5,7 @@ from pathlib import Path
 PACKAGE = 'autolife_atlas_operations'
 MACHINE = {'settings.json','grip_settings.json','target_offsets.json','tactile_grip.json',
            'grasp_speed.json','navigation_ab.json'}
-LIBRARY = {'fixed_actions','task_flows.json','auto_task_settings.json','cleanup_types.json',
+LIBRARY = {'interaction_prompts.json','fixed_actions','task_flows.json','auto_task_settings.json','cleanup_types.json',
            'voices','voice_settings.json','products.json','examples','history','demo_settings.json'}
 
 def bundle_root():

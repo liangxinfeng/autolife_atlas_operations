@@ -89,7 +89,31 @@ class VendorGraspPlanner(Planner):
         if self.solver is not None:self.solver.close();self.solver=None
 
     def candidates(self, yaws=None):
+        if getattr(self,'_source_container_grasp',False):
+            direction=1 if self.cfg['arm']=='right' else -1
+            angles=(0.,20.*direction,-20.*direction,45.*direction,-45.*direction)
+            if yaws is not None:
+                angles=tuple(yaws)
+            profiles=('container_vertical','container_vertical_shallow')
+            self.total_candidates=len(angles)*len(profiles)
+            for index,(profile,yaw) in enumerate(((profile,yaw) for profile in profiles for yaw in angles),1):
+                self.current_candidate=index
+                yield yaw,False,profile
+            return
         from .object_extent import coarse_yaws
+        if getattr(self,'_named_contact',False) and yaws is None:
+            inward=20. if self.cfg['arm']=='right' else -20.
+            headings=(0.,inward,-inward,180.,180.+inward,180.-inward)
+            profiles=('joint_level_entry','joint_direct','joint_elbow_positive','joint_elbow_negative')
+            self.total_candidates=len(headings)*len(profiles)
+            self.current_candidate=0
+            for profile in profiles:
+                for yaw in headings:
+                    self.current_candidate+=1
+                    self.context.set_stage('候选路径',arm=self.cfg['arm'],
+                        candidate=self.current_candidate,total_candidates=self.total_candidates)
+                    yield yaw,False,profile
+            return
         if yaws is None:
             yaws=[0.,-10.,10.,-20.,20.,-35.,35.,-50.,50.,-60.,60.]
             if getattr(self,'_inward_entry_yaw',None) is not None:
@@ -226,6 +250,27 @@ class VendorGraspPlanner(Planner):
         goal.update({n: self.source[n] for n in BODY})
         return goal
 
+    def level_carry_point(self, previous, tcp, point, rotation, start, goal, fraction):
+        # Return the waist continuously while the arm keeps the payload level.
+        waist={n:float((1-fraction)*start[n]+fraction*goal[n]) for n in BODY[2:]}
+        from .bounded_grasp_ik import entry_seed,level_carry_seed
+        source={**previous,**waist}
+        # Bias the redundant elbow towards its carry posture before the wrist reaches the torso.
+        weight=.1*fraction
+        for name in self.arm_names:
+            source[name]+=weight*(goal[name]-previous[name])
+        seed=np.deg2rad([source[n] for n in self.names])
+        hint=entry_seed(self,source,tcp,point,rotation,seed,*self.bounds,iterations=18)
+        if hint is None:
+            level=level_carry_seed(self,source,tcp,point,rotation,seed,*self.bounds)
+            if level is None:raise IKFailure('保持准备腰角时载物收回位置不可达')
+            hint,rotation=level
+        source.update(zip(self.names,np.rad2deg(hint)))
+        q=self.solve(source,tcp,point,rotation,global_goal=True)
+        if any(abs(q[n]-value)>1e-6 for n,value in waist.items()):
+            raise IKFailure('载物收回逆解偏离本段腰部目标')
+        return q
+
     def _carry_segment(self, source, tcp, product, grasp_rotation, started, clearance_waypoints=None):
         """先保持瓶身朝向抬离并退出物品原占地，再连续衔接收回姿态。
 
@@ -238,6 +283,8 @@ class VendorGraspPlanner(Planner):
         try:
             return super()._carry_segment(source,tcp,product,grasp_rotation,started,clearance_waypoints)
         except (IKFailure,CollisionFailure):
+            if product.get('payload_frame_wrist') is not None and 'part_axis' in product:
+                raise  # This path already generates and checks its own clearance curve.
             pass  # 短斜退不可行时才扩展退离距离。
         up=np.asarray(self.cfg['up_torso'],float)
         start,rotation=self.pose(source,tcp)
@@ -349,6 +396,8 @@ class VendorGraspPlanner(Planner):
     def plan(self, source, tcp, center, product):
         from .low_object_grasp import enabled
         from .reach_precheck import inward_entry_yaw
+        self._named_contact='part_axis' in product
+        self._source_container_grasp=bool(product.get('source_container'))
         self._allow_steep_entry = enabled(product,self.cfg)
         self._inward_entry_yaw = inward_entry_yaw(self.fk,source,tcp,center,self.cfg['arm']) if self._allow_steep_entry else None
         self._raised_entry = (not self._allow_steep_entry and 'bbox_axes_torso' in product
@@ -368,7 +417,7 @@ class VendorGraspPlanner(Planner):
         # geometry. Keep separate entries for low-cost screening and full IK.
         cache=getattr(self,'_route_geometry_cache',None)
         if cache is None:return super().route_geometry(source,tcp,center,product,flexible,yaw_offset)
-        key=(id(product),tuple(tcp),tuple(center),flexible,yaw_offset,type(self),tuple(self.entry_direction_torso),
+        key=(id(product),tuple(tcp),tuple(center),flexible,yaw_offset,type(self),tuple(self.entry_direction_torso),getattr(self,'_container_pitch',34.),
              getattr(self,'_reach_quick_probe',False),getattr(self,'_native_seed_only',False),getattr(self,'_level_hand',False),getattr(self,'_contact_rise',0.),getattr(self,'_frontal_pad_entry',False))
         if key not in cache:
             try:result=super().route_geometry(source,tcp,center,product,flexible,yaw_offset)
@@ -397,6 +446,7 @@ class VendorGraspPlanner(Planner):
             # More vertical entry keeps the folded forearm farther from the waist.
             slope = 1.2 if profile=='joint_steep' or (contact_profile and self._allow_steep_entry) else .8
             self.entry_direction_torso = (self.anchor[0,:3]-slope*self.anchor[2,:3])/np.hypot(1.,slope)
+        self._container_pitch=34. if profile=='container_vertical' else 20.
         try:
             route_profile={'joint_frontal_pads':'joint_direct','joint_level_high':'joint_traced_entry','joint_level_entry':'joint_traced_entry','joint_contact_entry':'joint_traced_entry','joint_raised':'joint_direct',
                            'joint_steep':'joint_direct'}.get(profile,profile)
@@ -405,6 +455,8 @@ class VendorGraspPlanner(Planner):
                 from .dock_arrival import contact_seed
                 self._dock_pregrasp_seed=contact_seed(arrival,self.cfg['arm'],self.names,key='pregrasp_seed')
                 self._dock_contact_seed=contact_seed(arrival,self.cfg['arm'],self.names)
+            if product.get('source_container'):
+                route_profile='joint_traced_entry'
             plan=super()._route(source,tcp,center,product,flexible,started,yaw_offset,route_profile)
             plan['pregrasp_profile']=profile
         finally:
@@ -413,12 +465,13 @@ class VendorGraspPlanner(Planner):
             self._level_hand=previous_level
             self._contact_rise=0.
             self._frontal_pad_entry=False
+            self._container_pitch=34.
         # Reject this candidate inside the search so the next stationary
         # approach can still succeed if native interpolation changes clearance.
         self._candidate_stage=0
         # 与原有持物、界面协议兼容：这里只登记7轴复位臂形。
         if 'carry_pose_deg' in plan:
-            plan['carry_pose_deg'] = [self.carry_target(source)[n] for n in self.arm_names]
+            plan['carry_pose_deg'] = [plan['segments'][-1]['waypoints'][-1][n] for n in self.arm_names]
         plan.update(execution_backend='vendor_trajectory_v1',
                     ik_backend='autolife_robot_sdk.KdlSolver.nr_jl',
                     controlled_joints=list(self.names),
@@ -431,7 +484,10 @@ class VendorGraspPlanner(Planner):
         # Cutting across this knot moved the actual pregrasp after calibration.
         from .pregrasp_clearance import shape_descent
         pre,entry=plan['segments'][:2]
-        descent=shape_descent(self,pre,entry,plan)
+        # An overhead pinch must be allowed to rise while travelling to the rim.
+        # The full open-jaw transit is still checked against the offset object below.
+        overhead='part_axis' in plan['product'] or bool(plan['product'].get('source_container'))
+        descent=None if overhead else shape_descent(self,pre,entry,plan)
         # A delayed joint changes the contact point transversely when the waist
         # and arm contribute opposing Cartesian velocities. Slow only those
         # portions of the checked approach which magnify that lag.
@@ -455,6 +511,11 @@ class VendorGraspPlanner(Planner):
         direct_return=plan['segments'][-1].get('return_strategy')=='direct'
         gain=(None if direct_return else departure_gain(product,grasp_position,grasp_rotation,up,approach_guard.vertices))
         requested_grasp=np.asarray(plan['center'])
+        container_check=None
+        if product.get('source_container'):
+            from .interaction.source_container import SourceClearance
+            container_check=SourceClearance(self,plan['tcp'],product['source_container'])
+            plan['source_container_checked']=True
         entry=np.asarray(pre['tcp_goal'])-requested_grasp
         tool=Rotation.from_quat(self.cfg['T_wrist_tool_quat_xyzw']).as_matrix()
         tool_side=tool[:,1]
@@ -466,6 +527,7 @@ class VendorGraspPlanner(Planner):
             raise IKFailure('低于8厘米的目标需指尖向下，尝试其他进爪姿态')
         max_line_error=max_lateral=max_pad_error=0.
         length_sq=max(float(entry@entry),1e-12)
+        lowest_entry=float('inf')
         for block in plan['vendor_blocks']:
             for interval,(a,b) in enumerate(zip(block['waypoints'],block['waypoints'][1:])):
                 count = max(2, int(np.ceil(max(abs(b[n]-a[n]) for n in self.names)/.5))+1)
@@ -476,12 +538,22 @@ class VendorGraspPlanner(Planner):
                 for t in times:
                     q={**source,**{n:(b[n] if t==1 else a[n] if t==0 else a[n]+t*(b[n]-a[n])) for n in self.names}}
                     self.check(q, np.asarray(plan['tcp']), block['carrying'], product)
+                    if container_check is not None:
+                        try:
+                            point,rotation=self.pose(q,np.asarray(plan['tcp']))
+                            container_check.check(point,rotation)
+                        except ValueError as exc:
+                            raise CollisionFailure(str(exc)) from exc
                     if not block['carrying'] and descent is not None and interval+t<=boundary[0]:
                         descent(q)
                     if not block['carrying'] and interval+t<=boundary[0]:
                         approach_guard.check(q)
                     if not block['carrying'] and interval+t>=boundary[0]:
                         point,rotation=self.pose(q,np.asarray(plan['tcp']))
+                        if overhead:
+                            height=float(point@up)
+                            if height>lowest_entry+.001:raise IKFailure('上方进爪中途回升')
+                            lowest_entry=min(lowest_entry,height)
                         delta=point-requested_grasp
                         fraction=np.clip(float(delta@entry)/length_sq,0.,1.)
                         max_line_error=max(max_line_error,float(np.linalg.norm(delta-fraction*entry)))
@@ -499,7 +571,9 @@ class VendorGraspPlanner(Planner):
                                 float(delta@up)<-.002 or gain(position,rotation)<departure_clearance(np.linalg.norm(horizontal))-.002):
                             raise IKFailure('原厂插值在起瓶范围内使物品底部下降')
                         tilt=np.rad2deg(np.arccos(np.clip(np.dot(rotation.T@up,grasp_rotation.T@up),-1.,1.)))
-                        if tilt>float(self.cfg.get('carry_max_tilt_deg',45.)):
+                        limit=float(self.cfg.get('carry_max_tilt_deg',45.))
+                        if plan['segments'][-1].get('return_strategy')=='level_payload':limit=min(limit,4.)
+                        if tilt>limit:
                             raise IKFailure('原厂插值持物倾角超出配置')
                     checks += 1
         plan['entry_line_check_mm']=dict(line=1000*max_line_error,chassis_lateral=1000*max_lateral,

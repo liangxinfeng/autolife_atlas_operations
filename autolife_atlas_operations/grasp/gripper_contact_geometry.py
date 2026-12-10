@@ -7,6 +7,27 @@ from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
 
+def overhead_standoff(cfg):
+    """Keep the open pads above a named pinch site before the vertical insertion."""
+    return min(.075, float(cfg['pregrasp_m']))
+
+
+def overhead_attitude(axis, up, yaw, offset=0.):
+    """Point tips down along the edge, with the horizontal jaws closing across it."""
+    from .bottle import horizontal_basis
+    heading,_,up=horizontal_basis(up,yaw)
+    tangent=np.asarray(axis,float)
+    tangent=tangent-up*(tangent@up)
+    length=np.linalg.norm(tangent)
+    forward=heading if length<.2 else tangent/length
+    if forward@heading<0:forward=-forward
+    forward=Rotation.from_rotvec(up*offset).apply(forward)
+    side=np.cross(up,forward)
+    pitch=np.deg2rad(35.)
+    tips=forward*np.cos(pitch)-up*np.sin(pitch)
+    return np.column_stack((tips,side,np.cross(tips,side)))
+
+
 @lru_cache(maxsize=4)
 def _parts(path, stamp, side):
     import pinocchio as pin

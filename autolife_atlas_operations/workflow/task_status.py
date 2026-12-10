@@ -19,16 +19,23 @@ def hand(state='unknown', name=None):
     return {'state':state, 'item_name':name if state=='holding' else None}
 
 
+def product_name(receipt):
+    product=receipt.get('product')
+    if isinstance(product,dict):product=product.get('name')
+    return product if isinstance(product,str) and product else None
+
+
 def initial_hands(run, previous=None):
     hands=deepcopy(previous) if previous else {side:hand() for side in SIDES}
+    for side in SIDES:
+        if hands[side]['state']=='holding':hands[side]=hand()
     path=run/'held_object.json'
     if path.exists():
         try:
             receipt=json.loads(path.read_text())
             side=receipt.get('arm')
             if side in SIDES:
-                product=receipt.get('product') or {}
-                hands[side]=hand('holding',product.get('name')) if receipt.get('status')=='completed' else hand()
+                hands[side]=hand('holding',product_name(receipt)) if receipt.get('status')=='completed' else hand()
                 ledger=run/'cleanup_carry.json'
                 if ledger.is_file():
                     group=json.loads(ledger.read_text())
@@ -38,13 +45,9 @@ def initial_hands(run, previous=None):
                             arm=pick['arm']
                             if arm in SIDES:
                                 hands[arm]=(hand('empty') if arm in group.get('released',[]) else
-                                            hand('holding',hands[arm]['item_name']))
+                                            hand('holding',product_name(pick.get('receipt',{})) or hands[arm]['item_name'] or (previous or {}).get(arm,{}).get('item_name')))
         except (ValueError, OSError, KeyError, TypeError, AttributeError):
             return {side:hand() for side in SIDES}
-    elif previous:
-        # A manual placement or clearance can consume a receipt between tasks.
-        for side in SIDES:
-            if hands[side]['state']=='holding':hands[side]=hand()
     return hands
 
 
@@ -64,8 +67,7 @@ def pick(cursor, result, item):
     last=facts.setdefault('last_pick',{})
     if last.get(side)==receipt:return
     last[side]=receipt
-    product=result.get('product') or {}
-    name=item.get('name') or product.get('name') or None
+    name=item.get('name') or product_name(result)
     facts.setdefault('hands',{})[side]=hand('holding',name)
     if cursor.step['kind']=='cleanup':
         category=(item.get('cleanup') or {}).get('kind') or '未分类'

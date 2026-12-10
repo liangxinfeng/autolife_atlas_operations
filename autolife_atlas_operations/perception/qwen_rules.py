@@ -33,15 +33,22 @@ SCHEMA={
 }
 LISTS={'L':'remove','N':'items','B':'items','Q':None}
 
-def ask(endpoint,prompt,content,max_tokens=240,schema=None):
-    encoded=base64.b64encode(content).decode()
+def ask(endpoint,prompt,content,max_tokens=240,schema=None,*,timeout=(2,45),reference=None):
+    message=[]
+    for image in (reference,content):
+        if image is not None:
+            encoded=base64.b64encode(image).decode()
+            message.append(dict(type='image_url',image_url=dict(url='data:image/jpeg;base64,'+encoded)))
+    message.append(dict(type='text',text=prompt))
     req=dict(model='qwen-test',temperature=0,seed=42,max_tokens=max_tokens,cache_prompt=False,
-             messages=[dict(role='user',content=[
-                 dict(type='image_url',image_url=dict(url='data:image/jpeg;base64,'+encoded)),
-                 dict(type='text',text=prompt)])])
+             messages=[dict(role='user',content=message)])
     if schema is not None:
         req['response_format']={'type':'json_schema','json_schema':{'name':'visual_result','schema':schema,'strict':True}}
-    res=requests.post(endpoint.rstrip('/')+'/v1/chat/completions',json=req,timeout=(2,45))
+    from autolife_atlas_operations.interaction.inspection import active, traced_reply
+    ctx = active.get()
+    if ctx is not None:
+        return traced_reply(ctx,endpoint,prompt,content,req,timeout,reference,schema)
+    res=requests.post(endpoint.rstrip('/')+'/v1/chat/completions',json=req,timeout=timeout)
     res.raise_for_status()
     packet=res.json()
     choices=packet.get('choices') if isinstance(packet,dict) else None

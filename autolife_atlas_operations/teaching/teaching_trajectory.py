@@ -11,18 +11,39 @@ def coefficients(start,target,v0,v1,seconds):
     return np.array([a,x,np.zeros_like(a),10*d-6*x-4*y,-15*d+8*x+7*y,6*d-3*x-3*y])
 
 
-def evaluate(segment,progress,order=0):
-    if 'curve' in segment:
-        from .teaching_track import evaluate_curve
-        return evaluate_curve(segment,progress,order)
+def polynomial(segment, progress, order=0):
     c=segment['coefficients'];u=max(0.,min(1.,float(progress)))
-    # Evaluate positions from the nearer endpoint. Summing large terms
-    # around u=1 can round a legal endpoint past a strict joint limit.
+    # Evaluate positions from the nearer endpoint to avoid rounding at limits.
     if order==0 and u>.5:
         c=segment['reverse_coefficients']
         u=1.-u
     for _ in range(order):c=c[1:]*np.arange(1,len(c))[:,None]
-    value=sum(c[i]*u**i for i in range(len(c)))/(segment['seconds']**order)
+    return sum(c[i]*u**i for i in range(len(c)))
+
+
+def evaluate_path(segment, progress):
+    """Evaluate a geometric path fraction directly, independently of timing."""
+    return dict(zip(ALL_JOINTS,map(float,polynomial(segment,progress))))
+
+
+def evaluate(segment,progress,order=0):
+    if 'curve' in segment:
+        from .teaching_track import evaluate_curve
+        return evaluate_curve(segment,progress,order)
+    path_time=segment.get('path_time')
+    if not path_time:
+        value=polynomial(segment,progress,order)/segment['seconds']**order
+    else:
+        u,derivatives=path_time.at(max(0.,min(1.,float(progress))),order)
+        value=polynomial(segment,u,order)/path_time.span**order
+        if order:
+            rate,slope,curvature=derivatives
+            value=value/rate**order
+            if order==2:
+                value-=polynomial(segment,u,1)/path_time.span*slope/rate**3
+            elif order==3:
+                value-=3*(polynomial(segment,u,2)/path_time.span**2)*slope/rate**4
+                value+=polynomial(segment,u,1)/path_time.span*(3*slope**2/rate**5-curvature/rate**4)
     return dict(zip(ALL_JOINTS,map(float,value)))
 
 
@@ -74,7 +95,7 @@ def sample(record,segments,elapsed):
     return dict(segments[-1]['target']),len(segments)-1,True
 
 
-def plan(record,entry,directory):
+def plan(record,entry,directory,*,local_timing=True):
     if record.get('disposal_passive'):
         from .dual_cleanup import protect_passive
         record=protect_passive(record,entry,record['disposal_passive'])
@@ -84,7 +105,11 @@ def plan(record,entry,directory):
     from .teaching_motion import stage_action
     staged,phases=stage_action(record,entry)
     requested=float(record['speed_percent'])/100.
-    staged,segments=build(staged,entry,limit_scale=max(1.,min(1.5,requested)))
+    limit_scale=max(1.,min(1.5,requested))
+    staged,segments=build(staged,entry,limit_scale=limit_scale)
+    if local_timing and record.get('transfer_arm'):
+        from .transfer_timing import retime
+        retime(staged,segments,phases,limit_scale)
     # 身体段保持上一阶段夹持意图；不要把持物开口当作新的松爪目标。
     for segment,phase in zip(segments,phases):
         segment['hold_grippers']=phase[1]=='关节到位并停稳'

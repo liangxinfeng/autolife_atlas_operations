@@ -33,7 +33,18 @@ class PregraspClearance:
         if target is not None:
             from .bottle import horizontal_basis
             self.axes=np.column_stack(horizontal_basis(planner.cfg['up_torso']))
-            if 'bbox_axes_torso' in product:
+            if 'payload_offset' in product and 'payload_size' in product:
+                # A pinch site lies on the rim. The whole object occupies an offset box.
+                self.target=np.asarray(target)+product['payload_offset']
+                self.axes=np.eye(3)
+                extent=np.asarray(product['payload_size'])
+                if 'part_axis' in product and planner.cfg.get('target_offset_torso_mm') is not None:
+                    # The commanded pinch point includes the hand's empirical correction.
+                    # During transit cover BOTH the sensed and corrected object boxes.
+                    delta=np.asarray(planner.cfg['target_offset_torso_mm'],float)*.001
+                    self.target=self.target-.5*delta
+                    extent=extent+np.abs(delta)
+            elif 'bbox_axes_torso' in product:
                 from .object_extent import bbox
                 self.axes,extent=bbox(product)
             else:

@@ -233,6 +233,8 @@ def planning_product(product,geometry):
     it never moves the measured visible midpoint or blocks height mismatch.
     """
     result=dict(product)
+    if geometry.get('part_model'):
+        return dict(result,**geometry['part_model'])
     if geometry.get('measured_support'):
         result['low_object_support']=dict(geometry['measured_support'])
     if geometry.get('sparse_target'):
@@ -292,6 +294,9 @@ def combine(samples, indices=None):
     sources={stats.get('center_source') for _,stats in samples}
     if len(sources)==1 and None not in sources:
         sparse_stats['center_source']=sources.pop()
+    if samples[0][1].get('part_model'):
+        nearest=int(np.argmin(np.linalg.norm(points-center,axis=1)))
+        sparse_stats['part_model']=samples[nearest][1]['part_model']
     return center,{'source':'bottle_only_rgbd' if shape=='cylinder' else shape+'_rgbd','frames':len(samples),
                   'observed_frames':observed,'fusion_inlier_indices':indices,'center_spread_mm':spread*1000,
                   'observed_height_mm':float(np.median([s[1]['observed_height_mm'] for s in samples])),

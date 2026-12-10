@@ -5,6 +5,11 @@ from .bottle import DepthQualityError, SparseTargetDepth, horizontal_basis, imag
 
 
 def measure(frame,mask,T,up,product,cfg,*,temporary,reference=None,grasp_pixel=None):
+    if product.get('contact_segment_px') is not None:
+        from .bottle import object_points
+        from .interaction.contact_region import measure as measure_contact
+        points,pixels,_=object_points(frame,mask,T,cfg,dense=False)
+        return measure_contact(points,pixels,product['contact_segment_px'])
     from .bottle import estimate
     from .object_geometry import estimate_object
     from .unregistered import estimate_temporary

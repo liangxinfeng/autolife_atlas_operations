@@ -23,6 +23,17 @@ def rows(db):
         return [(json.loads(body),seq,pending) for body,seq,pending in conn.execute('select body,seq,pending from tasks order by task')]
 
 
+@pytest.mark.parametrize('product',['篮子',{'name':'篮子'}])
+def test_interaction_receipt_live_and_after_restart(tmp_path,product):
+    cursor=TaskRuntime({'steps':[{'kind':'interact','target':'夹住篮沿收回'}]})
+    result=dict(status='completed',arm='right',plan_id='basket',product=product)
+    for _ in range(2):state.pick(cursor,result,{})
+    (tmp_path/'held_object.json').write_text(json.dumps(result))
+    expected=state.hand('holding','篮子')
+    assert cursor.metadata['report_facts']['hands']['right']==expected
+    assert state.initial_hands(tmp_path)['right']==expected
+
+
 def test_counts_handoff_and_cycle():
     c=sample()
     c.metadata.update(report_arm='left',report_step=c.step_id)

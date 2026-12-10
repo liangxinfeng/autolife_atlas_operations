@@ -6,10 +6,10 @@ from autolife_atlas_operations.worker import plan_before_docking
 
 
 @pytest.mark.parametrize('chosen,rows,limit',[
-    ('left',[dict(arm='left',status='key_poses_passed',yaw_offset_deg=0.)],3.5),
-    ('right',[dict(arm='left',status='outside_workspace'),dict(arm='right',status='key_poses_passed',yaw_offset_deg=0.)],3.5),
-    ('right',[dict(arm='left',status='unresolved',key_pose_miss=True),dict(arm='right',status='unresolved',key_pose_budget_used=True)],3.5),
-    ('left',[dict(arm=side,status='unresolved',key_pose_miss=True) for side in ('left','right')],3.5)])
+    ('left',[dict(arm='left',status='key_poses_passed',yaw_offset_deg=0.)],5.0),
+    ('right',[dict(arm='left',status='outside_workspace'),dict(arm='right',status='key_poses_passed',yaw_offset_deg=0.)],5.0),
+    ('right',[dict(arm='left',status='unresolved',key_pose_miss=True),dict(arm='right',status='unresolved',key_pose_budget_used=True)],5.0),
+    ('left',[dict(arm=side,status='unresolved',key_pose_miss=True) for side in ('left','right')],5.0)])
 def test_interactive_uses_one_full_arm_and_a_shared_deadline(monkeypatch,chosen,rows,limit):
     pool,now,calls,contexts=make_pool(monkeypatch,rows)
     events=[]

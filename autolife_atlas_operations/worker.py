@@ -70,9 +70,15 @@ def reposition_proposal(suggestion,cfg,cmd,ident,camera_to_base):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--root',required=True);parser.add_argument('--run',required=True)
     args=parser.parse_args();root=Path(args.root);run=Path(args.run)
+    from .interaction.inspection import Inspection, active, handoff
     protocol=sys.stdout
     def emit(kind,**values):
         protocol.write(json.dumps({'event':kind,**values},ensure_ascii=False,allow_nan=False)+'\n');protocol.flush()
+        ctx = active.get()
+        if ctx is not None and kind != 'interaction_trace' and values.get('request_id') == ctx.request:
+            detail = handoff(kind,values)
+            if detail is not None:
+                ctx.event('handoff',title=kind,detail=detail)
     # Torch/vendor banners must not corrupt the JSON IPC channel.
     with contextlib.redirect_stdout(sys.stderr):
         camera=None;robot=None
@@ -220,8 +226,18 @@ def main():
                             print('规划预热诊断未保存：',exc,file=sys.stderr)
                     continue
                 ident=cmd.get('request_id',0)
+                has_second_contact=False
                 try:
                     action=cmd['action']
+                    perception.qwen.interaction = action=='plan_interaction' or (action=='plan' and bool(cmd.get('interaction_pick')))
+                    active.set(None)
+                    if perception.qwen.interaction:
+                        ctx = Inspection(root,ident,lambda data: emit('interaction_trace',trace=data),
+                                         model_name=lambda:getattr(perception.qwen,'model_name',''),
+                                         step=cmd.get('trace_step',''),phase=cmd.get('trace_phase',0))
+                        active.set(ctx)
+                        ctx.event('handoff',title='开始交互规划',detail={
+                            k:cmd[k] for k in ('instruction','transfer_phase','transfer_plan','interaction_pick','id') if k in cmd})
                     if cmd.get('_mobile_done'):
                         done=json.loads((run/'mobile_reach_result.json').read_text('utf8'))
                         if done.get('token')!=cmd['_mobile_done'] or done.get('status')!='completed':
@@ -623,6 +639,11 @@ def main():
                         emit('return_pick_ready',request_id=ident,step=cmd['cleanup_step'],dock=dock,reason=reason)
                     elif action in ('plan','plan_interaction'):
                         interaction = action == 'plan_interaction'
+                        if interaction:
+                            if not isinstance(cmd.get('available'),list) or not set(cmd['available']) <= {'left','right'}:
+                                raise ValueError('交互规划请求的手臂字段无效')
+                        if interaction:
+                            perception.qwen.start()
                         from .grasp_speed import checked_percent
                         cfg['grasp_speed_percent']=checked_percent(cmd.get('grasp_speed_percent',100.))
                         # Begin each request from the unchanged base (left) profile.
@@ -634,33 +655,174 @@ def main():
                         cfg['target_offsets_by_arm_torso_mm']=checked_profiles(cmd.get('target_offsets_by_arm_torso_mm',cmd.get('offsets',defaults(arm_pool.base))))
                         plan=None;request_started=time.monotonic()
                         (run/'depth_quality.json').unlink(missing_ok=True)
-                        store.reload();frame=snapshot(depth=True)
-                        # Pair the scan immediately, before inference can outlast joint history.
-                        try:first_pose=transform(frame)
-                        except (ValueError,TimeoutError):first_pose=None
+                        store.reload()
+                        def plan_transfer(q,ordinary_target=None):
+                            from .interaction.transfer_trajectory import basket_route
+                            from .interaction.basket_transfer import destination
+                            from .grasp_geometry import same_nominal_camera
+                            from .demo_protocol import check_base_anchor
+                            check_base_anchor(robot.base_sample(),interaction_anchor)
+                            destinations={};targets={}
+                            def interaction_target(side):
+                                if side not in targets:
+                                    arm_cfg,_=arm_pool.arm_config(side,cfg)
+                                    data,digest=profiles.resolve(arm_cfg)
+                                    key='reference' if digest==calibration_sha or same_nominal_camera(data,calibration) else digest
+                                    view=camera_base if key=='reference' else fk.fk('Link_Zero_Point',TORSO,observed_q)@camera_transform(data,fk,observed_q,interaction_frame)
+                                    surface_release=bool(candidate and candidate.get('surface_release'))
+                                    if key not in destinations:
+                                        table_geometry=None
+                                        if surface_release:
+                                            from .interaction.table_transfer import release_geometry
+                                            from .demo_config import load as place_settings
+                                            table_geometry=release_geometry(interaction_frame,view,cfg,layers[0]['mask'],layers[1]['mask'],
+                                                layers[0].get('origin_mask'),place_settings(root))
+                                        destinations[key]=destination(interaction_frame,view,cfg,layers[0]['mask'],layers[1]['mask'],material_grip,layers[0].get('body_mask'),layers[1].get('release_sites',()),
+                                            holder_contact=contact_camera if candidate and candidate.get('rim_pick') else None,table_geometry=table_geometry)
+                                        destinations[key]['vertical_departure']=bool(candidate and candidate.get('vertical_departure'))
+                                        if 'origin_mask' in layers[0]:
+                                            from .interaction.source_container import measure_source
+                                            measured=measure_source(interaction_frame,view,cfg,layers[0]['mask'],layers[0]['origin_mask'])
+                                            if measured is None:
+                                                raise ValueError('未从深度确认所指物品在来源容器内')
+                                            destinations[key]['source_container']=measured
+                                        if contact_model is not None:
+                                            destinations[key]['grip_site']=contact_model
+                                    if contact_camera is None:
+                                        point,_=ordinary_target(side,arm_cfg)
+                                    else:
+                                        pick_base=view[:3,:3]@contact_camera+view[:3,3]
+                                        torso=fk.fk('Link_Zero_Point',TORSO,q)
+                                        point=(pick_base-torso[:3,3])@torso[:3,:3]
+                                    targets[side]=point,destinations[key]
+                                return targets[side]
+                            arm,record,points=basket_route(q,resolve_workspace_reset(root,cfg),arm_pool,cmd['available'],
+                                interaction_target,cmd.get('grip_tightening_mm',5.),lambda:(run/'stop').exists())
+                            check_base_anchor(robot.base_sample(),interaction_anchor)
+                            camera.overlay.set_path(project_live_path(points,q,base_coordinates=True),ident)
+                            review={}
+                            if cmd.get('request_review') and candidate and candidate.get('surface_release'):
+                                from .interaction.basket_transfer import reference_photo
+                                review_phase={k:v for k,v in phase.items() if k!='bound_boxes'}
+                                review['review_goal']=dict(relation='on',phase=dict(review_phase,select=layers[0]['name'],count=1),
+                                    endpoint=perception.qwen.endpoint,reference_photo=reference_photo(layers[0]['crop']),
+                                    item=layers[0]['name'],container=layers[1]['name'],grip=material_grip,base_anchor=interaction_anchor)
+                            elif cmd.get('request_review'):
+                                try:
+                                    if 'reference' in destinations:
+                                        hull,mouth=destinations['reference']['hull'],destinations['reference']['mouth']
+                                    else:
+                                        from .interaction.basket_transfer import measured_rim,surface
+                                        _,cloud=surface(layers[1]['mask'],interaction_frame,camera_base,cfg)
+                                        hull,mouth=measured_rim(cloud)
+                                    from .interaction.basket_transfer import reference_photo
+                                    review['review_goal']=dict(relation='inside',endpoint=perception.qwen.endpoint,reference_photo=reference_photo(layers[0]['crop']),
+                                        item=layers[0]['name'],container=layers[1]['name'],grip=material_grip,
+                                        mouth=mouth.tolist(),rim=hull.reshape(-1,2).tolist(),base_anchor=interaction_anchor)
+                                except ValueError:
+                                    review['review_unavailable']=True
+                            if requested and review.get('review_goal'):
+                                review['review_goal']['requested_arm']=requested
+                            emit('interaction_planned',**review,model_name=getattr(perception.qwen,'model_name',''),request_id=ident,token=cmd['token'],base_anchor=interaction_anchor,
+                                 instruction=cmd['instruction'],transfer_source=cmd.get('_transfer_source'),source_container_checked='origin_mask' in layers[0],target_reference='semantic_part' if contact_model else ('measured_exterior_surface' if contact_camera is not None else 'ordinary_grasp'),item_name=layers[0]['name'],container_name=layers[1]['name'],
+                                 arm=arm,source=q,record=record,seconds=time.monotonic()-request_started)
                         if interaction:
+                            from .interaction.transfer_request import interpret,next_pickup,survey,remember,live_phase
+                            if 'transfer_phase' in cmd:
+                                steps=cmd.get('transfer_plan')
+                                if not steps:
+                                    steps=interpret(perception.qwen,cmd['instruction'])
+                                    emit('interaction_program', request_id=ident, token=cmd['token'], transfer_plan=steps)
+                            from .interaction.task_semantics import available_for
+                            phase=live_phase(steps,cmd['transfer_phase'],cmd.get('unfulfilled',())) if 'transfer_phase' in cmd else {}
+                            requested=phase.get('arm') or (cmd.get('repair_goal') or {}).get('requested_arm')
+                            cmd['available']=available_for(cmd['available'],requested)
+                            if not cmd['available']:
+                                emit('interaction_skipped',request_id=ident,token=cmd['token'],no_available_hand=True,requested_arm=requested)
+                                continue
+                            from .robot import interaction_observation
+                            frame,first_pose=interaction_observation(snapshot,transform,lambda:(run/'stop').exists())
                             from .interaction.basket_transfer import observe
-                            if not cmd.get('available') or not set(cmd['available']) <= {'left','right'}:
-                                raise ValueError('物体交互需要一只空闲手')
-                            if first_pose is None:
-                                first_pose=transform(frame)
                             interaction_frame=frame
                             observed_q,observed_camera=first_pose
                             camera_base=fk.fk('Link_Zero_Point',TORSO,observed_q)@observed_camera
                             interaction_anchor=robot.base_sample()
-                            from .interaction.transfer_request import survey
                             candidate = None
                             if 'transfer_phase' in cmd:
-                                candidate, anchor, note = survey(perception,frame,camera_base,cfg,cmd['instruction'],
-                                                                 cmd['transfer_phase'],cmd['visited'])
-                                if candidate is None:
-                                    emit('interaction_empty',request_id=ident,token=cmd['token'],text=note or '')
+                                phase['single_instruction']=len(steps)==1
+                                phase['broad_retry']=bool(cmd.get('broad_retry'))
+                                if phase.get('refs'):
+                                    from .interaction.instance_binding import bind_scene, UnresolvedReference
+                                    try:
+                                        phase=bind_scene(perception.qwen,phase,cmd.get('receivers',{}),frame,camera_base,interaction_anchor)
+                                    except UnresolvedReference as exc:
+                                        emit('interaction_empty',request_id=ident,token=cmd['token'],
+                                             reobserve=True,text=str(exc))
+                                        continue
+                                if phase.get('goal')=='held':
+                                    from .interaction.contact_region import locate
+                                    item=locate(perception,frame,phase,camera_base,cfg)
+                                    perception.counter+=1
+                                    item.update(id=perception.counter,interaction_goal={k:v for k,v in phase.items() if k!='bound_boxes'})
+                                    h,w=frame['depth'].shape
+                                    item['interaction_anchor']=dict(remember(np.asarray(item['box'])/[w,h,w,h],frame,camera_base,cfg),
+                                                                    base_anchor=interaction_anchor)
+                                    scene=frame;items=[item];task_recognition=None
+                                    cv2.imwrite(str(run/'scene.jpg'),scene['image'])
+                                    camera.overlay.set(scene,overlay_items(items),ident)
+                                    emit('scene',request_id=ident,token=cmd['token'],
+                                         held_goal=True,items=public_items(),shape=list(scene['image'].shape),
+                                         elapsed_ms=(time.monotonic()-request_started)*1000)
                                     continue
-                                cmd['_transfer_source'] = dict(**anchor,name=candidate['item_name'])
-                            layers,material_grip=observe(perception,frame,camera_base,cfg,cmd['instruction'],store,candidate)
+                                candidate, anchor, note = next_pickup(perception,frame,camera_base,cfg,cmd['instruction'],
+                                                                      phase,cmd['visited'],cmd.get('pending_items'))
+                                diagnostic_json(run/'interaction_decision.json',dict(request_id=ident,instruction=cmd['instruction'],
+                                    phase=cmd['transfer_phase'],plan=steps,reason=note or '',
+                                    item=candidate['item'].tolist() if candidate else None,
+                                    destination=candidate['container'].tolist() if candidate else None,
+                                    already_satisfied=bool(anchor and anchor.get('already_inside'))))
+                                if candidate is None:
+                                    emit('interaction_empty',request_id=ident,token=cmd['token'],
+                                         destination=dict(anchor['destination'],base_anchor=interaction_anchor) if anchor and anchor.get('destination') else None,
+                                         already_inside=bool(anchor and anchor.get('already_inside')),reobserve=bool(phase.get('reference_content') and not anchor),text=note or '')
+                                    continue
+                                cmd['_transfer_source'] = dict(**anchor,name=candidate['item_name'],
+                                    destination=dict(remember(candidate['container'],frame,camera_base,cfg),base_anchor=interaction_anchor))
+                            repair=cmd.get('repair_goal')
+                            if repair and repair.get('relation')=='on':
+                                from .demo_protocol import check_base_anchor
+                                check_base_anchor(interaction_anchor,repair['base_anchor'])
+                                phase=repair['phase']
+                                candidate,_,note=survey(perception,frame,camera_base,cfg,cmd['instruction'],phase,[])
+                                if candidate is None:raise ValueError(note or '新画面未确认需要纠正的物品')
+                                repair=None
+                            instruction=cmd['instruction']
+                            if repair:
+                                from .demo_protocol import check_base_anchor
+                                check_base_anchor(interaction_anchor,repair['base_anchor'])
+                                instruction='把'+repair['item']+'放入'+repair['container']
+                            layers,material_grip=observe(perception,frame,camera_base,cfg,instruction,store,candidate)
+                            contact_camera=None
+                            contact_model=None
+                            if repair:
+                                from .interaction.basket_transfer import exterior_patch
+                                contact_camera=exterior_patch(frame,camera_base,cfg,layers,dict(repair,grip=material_grip))
+                            elif candidate is not None and (phase.get('part') or candidate.get('rim_pick')):
+                                from .interaction.contact_region import choose_contact
+                                _,point,contact_model=choose_contact(perception.qwen,frame,layers[0],phase.get('part') or '露出的容器上沿',camera_base,cfg)
+                                contact_camera=camera_base[:3,:3].T@(point-camera_base[:3,3])
                             chosen=selected=layers[0]
                             camera.overlay.set(frame,overlay_items(layers),ident)
+                            if contact_camera is not None:
+                                diagnostic_json(run/'depth_quality.json',dict(request_id=ident,product=chosen['name'],
+                                    frame_id=int(frame['frame_id']),center_source='semantic_part' if contact_model else 'measured_exterior_surface',
+                                    contact_camera_m=contact_camera.tolist(),mask_pixels=int(chosen['mask'].sum())))
+                                plan_transfer(observed_q)
+                                continue
                         else:
+                            frame=snapshot(depth=True)
+                            try:first_pose=transform(frame)
+                            except (ValueError,TimeoutError):first_pose=None
                             chosen=next((v for v in items if v['id']==int(cmd['id'])),None)
                             if chosen is None:raise CandidateUnavailable('所选物品已离开本轮识别列表')
                             if task_recognition and task_recognition.get('cleanup'):
@@ -672,7 +834,25 @@ def main():
                             local_cleanup=bool(task_recognition and task_recognition.get('cleanup') and not cmd.get('_mobile_done'))
                             local_qwen=chosen.get('source')=='qwen_sam2' and not cmd.get('_mobile_done')
                             local_target=local_cleanup or local_qwen
-                            if local_target:
+                            if chosen.get('interaction_goal') and cmd.get('interaction_pick'):
+                                from .interaction.contact_region import locate
+                                from .interaction.contact_region import scene_changed
+                                if scene_changed(frame['image'],scene['image'],chosen):
+                                    live_q,live_T=first_pose or transform(frame)
+                                    view=fk.fk('Link_Zero_Point',TORSO,live_q)@live_T
+                                    selected=locate(perception,frame,chosen['interaction_goal'],view,cfg)
+                                    from .interaction.transfer_request import visited
+                                    from .demo_protocol import check_base_anchor
+                                    anchor=chosen['interaction_anchor']
+                                    check_base_anchor(robot.base_sample(),anchor['base_anchor'])
+                                    h,w=frame['depth'].shape
+                                    if not chosen['interaction_goal'].get('reference_content') and not visited(np.asarray(selected['box'])/[w,h,w,h],[anchor],frame,view):
+                                        raise ValueError('所指物品已改变位置，请重新观察')
+                                    selected.update(id=chosen['id'])
+                                else:selected=chosen
+                                local_target=True
+                                identity={'source':'interaction_goal'}
+                            elif local_target:
                                 from .table_cleanup import reobserve_target
                                 selected,identity=reobserve_target(perception,frame,store,chosen,items,cleanup=local_cleanup)
                                 identity.update(request_id=ident,target_name=chosen['name'])
@@ -722,6 +902,15 @@ def main():
                         fraction=chosen.get('grasp_fraction') if task_recognition is None and not cmd.get('cleanup_step') else None
                         automatic_bag=bool((selected.get('product') or {}).get('geometry')=='bag_edge' and not fraction)
                         temporary=selected['product'] is None or automatic_bag
+                        if cmd.get('interaction_pick') and selected.get('contact_segment_px'):
+                            product=temporary_product(selected,run.name)
+                            sites=selected.get('contact_sites_px') or [selected['contact_segment_px']]
+                            index=int(cmd.get('_contact_index',0))
+                            if index>=len(sites):raise CandidateUnavailable('新画面没有另一段已确认的夹持位置')
+                            has_second_contact=len(sites)>1 and index==0
+                            product.update(geometry='part_contact',contact_segment_px=sites[index])
+                            selected=dict(selected,product=product)
+                            temporary=False
                         if temporary:
                             product=temporary_product(selected,run.name)
                             if selected.get('cleanup') and not automatic_bag:
@@ -873,36 +1062,16 @@ def main():
                                 return value[0],None
                             obj=planning_product(value[2],value[1])
                             from .low_object_grasp import enabled,observe_support
-                            if not obj.get('low_object_support') and (enabled(obj,side_cfg) or
+                            if selected.get('source_container') is not None:
+                                from .interaction.source_container import in_torso
+                                obj['source_container']=in_torso(selected['source_container'],fk.fk('Link_Zero_Point',TORSO,q))
+                            if 'part_axis' not in obj and not obj.get('low_object_support') and (enabled(obj,side_cfg) or
                                     (obj.get('height_m',0)>0 and obj.get('geometry')!='bag_edge' and not obj.get('partial_geometry'))):
                                 obj=observe_support(frame,mask,value[3],obj,value[0],up,side_cfg)
                             arm_targets[side]=(value[0],obj)
                             return copy.deepcopy(arm_targets[side])
                         if interaction:
-                            from .interaction.transfer_trajectory import basket_route
-                            from .interaction.basket_transfer import destination
-                            from .grasp_geometry import same_nominal_camera
-                            from .demo_protocol import check_base_anchor
-                            check_base_anchor(robot.base_sample(),interaction_anchor)
-                            destinations={};targets={}
-                            def interaction_target(side):
-                                if side not in targets:
-                                    arm_cfg,_=arm_pool.arm_config(side,cfg)
-                                    point,_=observation_for_arm(side,arm_cfg)
-                                    data,digest=profiles.resolve(arm_cfg)
-                                    key='reference' if digest==calibration_sha or same_nominal_camera(data,calibration) else digest
-                                    if key not in destinations:
-                                        view=camera_base if key=='reference' else fk.fk('Link_Zero_Point',TORSO,observed_q)@camera_transform(data,fk,observed_q,interaction_frame)
-                                        destinations[key]=destination(interaction_frame,view,cfg,layers[0]['mask'],layers[1]['mask'],material_grip)
-                                    targets[side]=point,destinations[key]
-                                return targets[side]
-                            arm,record,points=basket_route(q,resolve_workspace_reset(root,cfg),arm_pool,cmd['available'],
-                                interaction_target,cmd.get('grip_tightening_mm',5.),lambda:(run/'stop').exists())
-                            check_base_anchor(robot.base_sample(),interaction_anchor)
-                            camera.overlay.set_path(project_live_path(points,q,base_coordinates=True),ident)
-                            emit('interaction_planned',request_id=ident,token=cmd['token'],base_anchor=interaction_anchor,
-                                 instruction=cmd['instruction'],transfer_source=cmd.get('_transfer_source'),item_name=layers[0]['name'],container_name=layers[1]['name'],
-                                 arm=arm,source=q,record=record,seconds=time.monotonic()-request_started)
+                            plan_transfer(q,observation_for_arm)
                             continue
                         plan_cfg=dict(cfg)
                         if cmd.get('cleanup_arm') in ('left','right'):
@@ -910,6 +1079,9 @@ def main():
                             if cmd.get('carried_plan_id'):
                                 check_carrier(run,cmd['cleanup_arm'],cmd['carried_plan_id'])
                             plan_cfg.update(arm=cmd['cleanup_arm'],auto_arm_selection=False)
+                        if selected.get('source_container') is not None:
+                            from .interaction.source_container import in_torso
+                            planned_product['source_container']=in_torso(selected['source_container'],fk.fk('Link_Zero_Point',TORSO,q))
                         diagnostic_json(run/'grasp_input.json',dict(source_q=q,
                             center=center.tolist(),product=planned_product,config={**arm_pool.base,'target_offsets_by_arm_torso_mm':cfg['target_offsets_by_arm_torso_mm'],
                                 'arm':plan_cfg['arm'],'auto_arm_selection':plan_cfg.get('auto_arm_selection',True)},
@@ -1001,7 +1173,7 @@ def main():
                             plan['base_anchor']=grasp_base_anchor
                         from .grip_width import closing_command
                         plan['grip_command']=closing_command(plan.get('grasp_width_m'),cmd.get('grip_tightening_mm',5.),cfg)
-                        plan['target_reference']=('manual_point' if grasp_pixel is not None else
+                        plan['target_reference']=('semantic_part' if geometry.get('part_model') else 'manual_point' if grasp_pixel is not None else
                             'visible_surface' if geometry.get('center_source') in ('observed_face_contact','visible_midsection') else 'object_center')
                         plan['geometry']=geometry
                         receipt_path=run/'prepare_result.json'
@@ -1036,6 +1208,7 @@ def main():
                              orientation_mode=plan['orientation_mode'],orientation_deviation=plan['max_grasp_orientation_deviation_deg'],
                              approach_yaw_deg=plan['approach_yaw_deg'],
                              approach_pitch_deg=plan.get('approach_pitch_deg',0.),
+                             source_container_checked=bool(plan.get('source_container_checked')),
                              low_object_grasp_raise_m=plan.get('low_object_grasp_raise_m',0.),
                              grasp_contact_mode=plan.get('grasp_contact_mode','center'),
                              partial_view=bool(geometry.get('image_cropped')),
@@ -1051,7 +1224,16 @@ def main():
                     else:raise ValueError('未知操作')
                 except (DockReviewPending,StationaryPathsExhausted,HeightOutsideReach) as exc:
                     plan=None
+                    if (isinstance(exc,StationaryPathsExhausted) and has_second_contact
+                            and commands.empty() and not (run/'stop').exists()):
+                        commands.put_nowait({**cmd,'_contact_index':1})
+                        emit('status',text='第一段夹持位置原地未通过，正在验证备选位置')
+                        continue
                     reason=str(exc)
+                    if cmd.get('interaction_pick') and cmd.get('stationary_only'):
+                        diagnostic_json(run/'grasp_decision.json',dict(request_id=ident,outcome='stationary_unresolved',reason=reason))
+                        emit('error',request_id=ident,text='本次原地未规划出夹持路径：'+reason.removeprefix('需要调整底盘：'))
+                        continue
                     if not reason.startswith('需要调整底盘'):reason='需要调整底盘：'+reason
                     diagnostic_json(run/'grasp_decision.json',dict(request_id=ident,outcome='needs_reposition',reason=reason))
                     emit('needs_reposition',request_id=ident,text=reason,candidate_unavailable=True,
@@ -1068,12 +1250,13 @@ def main():
                         traceback.print_exc(file=sys.stderr)
                         emit('error',request_id=ident,text='移位交接失败：'+str(handoff_error),candidate_unavailable=False)
                 except Exception as exc:
-                    from .interaction.transfer_request import ItemUnavailable
-                    if isinstance(exc,(ItemUnavailable,CandidateUnavailable)) and cmd.get('_transfer_source') and not (run/'stop').exists():
+                    from .interaction.transfer_request import ItemUnavailable,InstructionError
+                    from .planning_control import PlanningTimeout
+                    if isinstance(exc,(ItemUnavailable,CandidateUnavailable,PlanningTimeout)) and cmd.get('_transfer_source') and not (run/'stop').exists():
                         emit('interaction_skipped',request_id=ident,token=cmd['token'],transfer_source=cmd['_transfer_source'],text=str(exc))
                         continue
                     diagnostic_json(run/'last_error.json',{'action':cmd.get('action'),'request_id':ident,'reason':str(exc),'time':time.time()})
-                    plan=None;emit('error',request_id=ident,text=str(exc),
+                    plan=None;emit('error',request_id=ident,text=str(exc),instruction_error=isinstance(exc,InstructionError),
                                    candidate_unavailable=isinstance(exc,CandidateUnavailable),
                                    dock_eligible=isinstance(exc,StationaryPathsExhausted) or
                                                  (isinstance(exc,CandidateUnavailable) and getattr(exc,'dock_eligible',False)))

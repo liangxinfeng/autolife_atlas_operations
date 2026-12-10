@@ -228,7 +228,7 @@ class ArmPlannerPool:
         native=self.base.get('grasp_backend')=='vendor_ik_trajectory'
         budget=current_cfg.get('stationary_plan_budget_sec',self.base.get('stationary_plan_budget_sec',STATIONARY_SECONDS))
         context=PlanningControl(stopped,on_status,timeout_sec=budget) if native else None
-        if native and interactive:context.limit_total(3.5)
+        if native and interactive:context.limit_total(5.0)
         automatic=current_cfg.get('auto_arm_selection',self.base.get('auto_arm_selection',True))
         preferred_arm=arm_name(current_cfg.get('arm',self.base.get('arm','left')))
         order=rank_arms(self.fk,point,preferred_arm) if automatic else [preferred_arm]

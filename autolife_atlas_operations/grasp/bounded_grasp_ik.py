@@ -105,3 +105,19 @@ def entry_seed(planner, source, tcp, point, rotation, seed, lo, hi, iterations=5
         step = -(jac.T @ np.linalg.solve(jac @ jac.T + 1e-5*np.eye(6), error))
         x[free] = np.clip(x[free] + np.clip(step, -.08, .08), lo[free], hi[free])
     return None
+
+
+def level_carry_seed(planner, source, tcp, point, rotation, seed, lo, hi):
+    """Keep the waist schedule and payload inclination; heading is free while carrying."""
+    r=BoundedPoseResidual(planner,source,tcp,point,rotation)
+    up=np.asarray(planner.cfg['up_torso'],float)
+    desired=rotation.T@up
+    def residual(arm):
+        x=np.r_[seed[:2],arm]
+        position=r.fun(x)[:3]
+        return np.r_[position,r.actual_rotation.T@up-desired,.002*(arm-seed[2:])]
+    result=least_squares(residual,seed[2:],bounds=(lo[2:],hi[2:]),max_nfev=40)
+    error=residual(result.x)
+    if np.linalg.norm(error[:3])/POSITION_WEIGHT>.001 or np.linalg.norm(error[3:6])>.005:
+        return None
+    return np.r_[seed[:2],result.x],r.actual_rotation.copy()

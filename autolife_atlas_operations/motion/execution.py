@@ -110,6 +110,7 @@ def main(argv=None,prepared=None):
     try:
         mark('executor_started')
         plan=json.loads(Path(args.plan).read_text('utf-8'));cfg=plan['config']
+        arm=plan_arm(plan);arm_group=arm+'_arm'
         preparing=plan.get('kind')=='prepare';placing=plan.get('kind')=='place';observing=plan.get('kind')=='observe'
         from .held_receipt import has_held,release_payload,begin_grasp_opening
         prior_payload=has_held(run)
@@ -148,7 +149,7 @@ def main(argv=None,prepared=None):
             from .trajectory_preload import TrajectoryPreload
             measured_path=MeasuredPath(plan,run)
             geometry_loader=TrajectoryPreload(lambda _:measured_path.load(),None)
-        arm=plan_arm(plan);arm_group=arm+'_arm';other='right' if arm=='left' else 'left';jaw=gripper_name(arm)
+        other='right' if arm=='left' else 'left';jaw=gripper_name(arm)
         if not (preparing or placing or observing) and plan.get('carried_plan_id'):
             from .dual_cleanup import check_carrier
             check_carrier(run,plan['arm'],plan['carried_plan_id'])

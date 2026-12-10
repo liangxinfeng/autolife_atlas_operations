@@ -22,7 +22,9 @@ from .qwen_rules import ask, structured, review_image
 
 class LocalQwen:
     def __init__(self, root):
-        self.assets = location(Path(root), 'models/qwen3-vl-4b')
+        self.root = Path(root)
+        self.interaction = False
+        self.loaded_interaction = None
         self.proc = None
         self.endpoint = ''
         self.warmup = None
@@ -43,11 +45,22 @@ class LocalQwen:
             self.warmup = None
 
     def start(self):
-        if self.proc is not None and self.proc.poll() is None:
+        if self.proc is not None and self.proc.poll() is None and self.loaded_interaction == self.interaction:
             return
-        exe = self.assets / 'bin' / 'llama-server'
-        model = self.assets / 'Qwen3VL-4B-Instruct-Q4_K_M.gguf'
-        projector = self.assets / 'mmproj-Qwen3VL-4B-Instruct-F16.gguf'
+        self.close()
+        if self.interaction:
+            assets = location(self.root, 'models/qwen3.5-4b')
+            model = assets / 'Qwen3.5-4B-Q4_K_M.gguf'
+            projector = assets / 'mmproj-Qwen3.5-4B-Q8_0.gguf'
+            options = ['-ngl', '99', '-t', '8',
+                       '--chat-template-kwargs', '{"enable_thinking":false}',
+                       '--reasoning-budget', '0']
+        else:
+            assets = location(self.root, 'models/qwen3-vl-4b')
+            model = assets / 'Qwen3VL-4B-Instruct-Q4_K_M.gguf'
+            projector = assets / 'mmproj-Qwen3VL-4B-Instruct-F16.gguf'
+            options = ['-ngl', '99']
+        exe = assets / 'bin' / 'llama-server'
         for path in (exe, model, projector):
             if not path.is_file():
                 raise ValueError(f'Qwen 缺少本地模型或运行文件：{path.name}')
@@ -60,18 +73,20 @@ class LocalQwen:
         if Path(icd).exists():
             env.setdefault('VK_DRIVER_FILES', icd)
         self.endpoint = f'http://127.0.0.1:{port}'
+        self.model_name = model.name
         self.proc = subprocess.Popen([
             'setpriv', '--pdeathsig', 'TERM', '--', str(exe), '--host', '127.0.0.1',
             '--port', str(port), '-m', str(model), '--mmproj', str(projector),
-            '-ngl', '99', '-c', '4096', '-np', '1', '-a', 'qwen-test'],
+            *options, '-c', '4096', '-np', '1', '-a', 'qwen-test'],
             env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         try:
-            deadline = time.monotonic() + 45
+            deadline = time.monotonic() + (120 if self.interaction else 45)
             while time.monotonic() < deadline:
                 if self.proc.poll() is not None:
                     raise RuntimeError('Qwen 服务退出，请检查视觉日志和显存')
                 try:
                     if requests.get(self.endpoint + '/health', timeout=.5).ok:
+                        self.loaded_interaction = self.interaction
                         return
                 except requests.ConnectionError:
                     pass

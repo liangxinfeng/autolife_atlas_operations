@@ -232,7 +232,7 @@ class ActionExecutor(Q.QWidget):
             if handle: handle.close()
             self.bridge = None
 
-    def execute(self, token, record, *, preserve_grippers_at_entry=False,visual_source=None,visual_base_anchor=None,keep_session=False,disposal_targets=None,pickup_hold=None,passive_arm=None,retract_to=None):
+    def execute(self, token, record, *, preserve_grippers_at_entry=False,visual_source=None,visual_base_anchor=None,keep_session=False,disposal_targets=None,pickup_hold=None,passive_arm=None,retract_to=None,observe_return=None):
         # 已有保持会话直接复用，禁止先退出再重复逐轴使能。
         record = full_record(record); b = self.ensure()
         if self.moving(): raise ValueError('关节编辑动作未结束')
@@ -250,6 +250,7 @@ class ActionExecutor(Q.QWidget):
         self.panel.setEnabled(False)
         self.job = dict(token=token, record=record, phase='feedback', started=time.monotonic(),
                         preserve_grippers_at_entry=preserve_grippers_at_entry,visual_source=visual_source,keep_session=keep_session,disposal_targets=disposal_targets)
+        if observe_return:self.job['observe_return']=observe_return
         b.outcome = None
 
     def adjust_posture(self,token,setting,*,keep_session=False):
@@ -398,13 +399,13 @@ class ActionExecutor(Q.QWidget):
                     j['session_started']=True
                 if not getattr(self.sync_session,'verified',False):self.sync_session.poll()
                 if not getattr(self.sync_session,'verified',False) and self.sync_session.anchor is None:return
-                if 'trajectory' in j.get('record',{}):
+                if 'trajectory' in j.get('record',{}) or j.get('record',{}).get('transfer_arm'):
                     if 'plan_future' not in j:
                         from concurrent.futures import ThreadPoolExecutor
                         from .teaching_trajectory import plan
                         if not hasattr(self,'plan_pool'):self.plan_pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix='teaching-plan')
                         entry=dict(b._current);record=deepcopy(j['record'])
-                        if record.get('disposal_passive'):entry.update(self.gripper_targets)
+                        if record.get('disposal_passive') or record.get('transfer_arm'):entry.update(self.gripper_targets)
                         if j.get('preserve_grippers_at_entry'):record=entry_gripper_hold(record,entry)
                         j['plan_entry']=entry
                         j['plan_future']=self.plan_pool.submit(plan,record,entry,location(self.owner.root, 'data/fixed_actions'))
@@ -487,7 +488,8 @@ class ActionExecutor(Q.QWidget):
                 else:
                     from .teaching_trajectory import plan
                     entry=dict(b._current);entry.update(getattr(self,'gripper_targets',{}))
-                    j['record'],segments,self.teaching_phases=plan(j['record'],entry,location(self.owner.root, 'data/fixed_actions'))
+                    j['record'],segments,self.teaching_phases=plan(
+                        j['record'],entry,location(self.owner.root, 'data/fixed_actions'),local_timing=False)
                 if j.get('preserve_grippers_at_entry') and (self.owner.run/'held_object.json').is_file():
                     from .held_receipt import ActionPayload,current_payload
                     held=current_payload(self.owner.run)
@@ -505,6 +507,10 @@ class ActionExecutor(Q.QWidget):
                 else:self.release()
                 self.completed.emit(j['token'],True,'身体和头部调姿指令完成')
             elif j['phase'] == 'running':
+                if 'observe_return' in j and b._action_state:
+                    state=b._action_state
+                    if state['frame_index']==len(state['record']['keyframes'])-1:
+                        j.pop('observe_return')()
                 if j.get('payload_watch'):j['payload_watch'].observe(b._current)
                 if b.outcome and b.outcome[0] == j['token']:
                     _, ok, text = b.outcome

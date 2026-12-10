@@ -80,7 +80,9 @@ def validate(record):
         if len(target) > (500 if kind=='tts' else 160): raise ValueError('名称过长')
         from .step_posture import normalize
         item=dict(kind=kind,target=target);posture=normalize(row.get('posture'))
-        if kind=='interact':posture=None
+        if kind=='interact':
+            posture=None
+            if row.get('interaction_correction') is True:item['interaction_correction']=True
         if kind=='cleanup' and row.get('dual_arm') is True:
             item['dual_arm']=True
         if kind=='cleanup' and row.get('tables'):

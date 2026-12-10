@@ -247,6 +247,13 @@ class Planner:
                 center=center-(torso_rotation@np.asarray(self.cfg['up_torso']))*product['height_m']*.5
                 radius+=.015 # allowance for a soft bag; not a swinging-body model
             bottle=fcl.Sphere(radius);transform=fcl.Transform3f(np.eye(3),center)
+            if product.get('payload_frame_wrist') is not None:
+                axes=wrist.rotation@np.asarray(product['payload_frame_wrist'])
+                center=center+axes@product['payload_offset']
+                size=np.asarray(product['payload_size'])
+                radius=np.linalg.norm(size)/2
+                bottle=fcl.Box(*size)
+                transform=fcl.Transform3f(axes,center)
             if product.get('carried_shape')=='measured_cylinder' and 'cylinder_axis_wrist' in product:
                 axis=wrist.rotation@unit(product['cylinder_axis_wrist'])
                 radial=product['diameter_m']/2+.005
@@ -274,7 +281,7 @@ class Planner:
             # A bad common endpoint cannot be repaired by searching grasp yaws.
             # The precise cylinder orientation is known at contact. Its endpoint
             # and every intervening state are checked with the attached shape.
-            self.check(self.carry_target(source),tcp,product.get('carried_shape')!='measured_cylinder',product)
+            self.check(self.carry_target(source),tcp,product.get('carried_shape')!='measured_cylinder' and 'part_axis' not in product,product)
         def ordered_candidates():
             deferred=[]
             for candidate in self.candidates(None):
@@ -319,18 +326,29 @@ class Planner:
     def candidate_states(self,path):
         return path.checks()
 
-    def _checked_carry_segment(self,source,tcp,product,grasp_rotation,started,clearance_waypoints=None):
-        """Return ONLY the holding arm, optionally blending the lift into it.
+    def level_carry_point(self, previous, tcp, point, rotation, start, goal, fraction):
+        return self.solve(previous,tcp,point,rotation,global_goal=True)
 
-        No reset API, jaw opening, new IK endpoint or unchecked shortcut. The
-        interpolation is exactly the JointPath used by the executor.
-        """
+    def _checked_carry_segment(self,source,tcp,product,grasp_rotation,started,clearance_waypoints=None):
+        """Check one continuous return to the carry location with the jaws closed."""
         goal=self.carry_target(source)
         # Clearance is a bend in ONE checked curve, not a stop or a separate
         # retreat. Recheck the new PCHIP: appending the goal changes curvature.
         waypoints=[source,goal] if clearance_waypoints is None else [*clearance_waypoints,goal]
-        path=configure_grasp_path(JointPath(self.names,waypoints),self.cfg)
         up=np.asarray(self.cfg['up_torso'],float)
+        level_payload=product.get('payload_frame_wrist') is not None and 'part_axis' in product
+        if level_payload and not product.get('source_container'):
+            # Return to the usual carry location without rotating the newly tipped wrist upright.
+            start=self.pose(source,tcp)[0]
+            end=self.pose(goal,tcp)[0]
+            waypoints=[source]
+            for t in np.linspace(0.,1.,max(3,int(np.ceil(np.linalg.norm(end-start)/.025))+1))[1:]:
+                point=(1-t)*start+t*end+.036*np.sin(np.pi*t)*up
+                q=self.level_carry_point(waypoints[-1],tcp,point,grasp_rotation,source,goal,t)
+                self.check(q,tcp,True,product)
+                waypoints.append(q)
+            goal=waypoints[-1]
+        path=configure_grasp_path(JointPath(self.names,waypoints),self.cfg)
         start_position,_=self.pose(source,tcp);end_position,_=self.pose(goal,tcp)
         floor=min(float(start_position@up),float(end_position@up))-.005
         gain=(self._departure_gain(tcp,product,start_position,grasp_rotation,up)
@@ -352,12 +370,12 @@ class Planner:
                 if planar < .10 and gain(position,rotation) < departure_clearance(planar) - .002:
                     raise IKFailure('起瓶区域内物品底部抬离不足')
             tilt=float(np.rad2deg(np.arccos(np.clip(np.dot(rotation.T@up,grasp_rotation.T@up),-1.,1.))))
-            if tilt>float(self.cfg.get('carry_max_tilt_deg',45.)):
+            if tilt>min(float(self.cfg.get('carry_max_tilt_deg',45.)),4. if level_payload else 180.):
                 raise IKFailure('持物路径倾斜过大，请调整抓取方向')
             max_tilt=max(max_tilt,tilt)
         return {'name':'直接收回复位姿态' if len(waypoints)==2 else '连续起瓶并收回复位姿态',
                 'phase':'carry','waypoints':waypoints,
-                'return_strategy':'direct' if len(waypoints)==2 else 'continuous_clearance',
+                'return_strategy':'level_payload' if level_payload else ('direct' if len(waypoints)==2 else 'continuous_clearance'),
                 'tcp_goal':end_position.tolist(),'max_speed_deg_s':path.max_speed,
                 'max_tilt_deg':round(max_tilt,2)},checked
 
@@ -371,12 +389,34 @@ class Planner:
         from .low_object_grasp import orientation,enabled
         physical_tcp=np.asarray(tcp)-np.asarray(product.get('object_center_offset_wrist',[0.,0.,0.]))
         low_contact=enabled(product,cfg);contact_fraction=None
-        if low_contact:
+        part_entry='part_axis' in product
+        if part_entry:
+            from .gripper_contact_geometry import overhead_attitude
+            tool=Rotation.from_quat(cfg['T_wrist_tool_quat_xyzw']).as_matrix()
+            # The edge has two equivalent tangent directions. Explore modest true
+            # rotations about each instead of repeatedly snapping a requested yaw to the same edge.
+            base_yaw=np.deg2rad(cfg['approach_yaw_deg'])
+            reverse=abs(yaw_offset)>90
+            offset=(yaw_offset+90)%180-90
+            attitude_tool=overhead_attitude(product['part_axis'],cfg['up_torso'],
+                base_yaw+(np.pi if reverse else 0.),np.deg2rad(np.clip(offset,-25.,25.)))
+            pitch=float(np.rad2deg(np.arcsin(-attitude_tool[:,0]@unit(cfg['up_torso']))))
+            attitude=(attitude_tool@tool.T,attitude_tool[:,0],pitch,None,0.)
+            low_contact=False
+        elif low_contact:
             from .low_object_grasp import contact_orientation
             product={**product,'object_center_offset_wrist':product.get('object_center_offset_wrist',[0.,0.,0.])}
             physical_tcp,attitude,contact_fraction=contact_orientation(self,source,physical_tcp,
                 product['object_center_offset_wrist'],center,product,yaw)
             tcp=physical_tcp+np.asarray(product['object_center_offset_wrist'])
+        elif product.get('source_container'):
+            forward,side,up=horizontal_basis(cfg['up_torso'],yaw)
+            pitch=getattr(self,'_container_pitch',34.)
+            radians=np.deg2rad(pitch)
+            tips=forward*np.cos(radians)-up*np.sin(radians)
+            wrist=np.column_stack((tips,side,np.cross(tips,side)))
+            tool=Rotation.from_quat(cfg['T_wrist_tool_quat_xyzw']).as_matrix()
+            attitude=(wrist@tool.T,tips,pitch,None,0.)
         else:attitude=orientation(self,source,tcp,center,product,yaw,adjust_height=True)
         desired,approach,pitch,low_clearance,height_shift=attitude
         if height_shift:
@@ -389,7 +429,19 @@ class Planner:
         tool=Rotation.from_quat(cfg['T_wrist_tool_quat_xyzw']).as_matrix()
         direction=unit((desired@tool)[:,0])
         route_cfg={**cfg,'grasp_tool_axis':direction}
+        if part_entry:
+            from .gripper_contact_geometry import overhead_standoff
+            route_cfg.update(grasp_tool_axis=-unit(cfg['up_torso']),pregrasp_m=overhead_standoff(cfg))
         st=stages(center,yaw,route_cfg)
+        source_container=product.get('source_container')
+        if source_container:
+            from .interaction.source_container import clear_height
+            up=unit(cfg['up_torso'])
+            pre=np.asarray(center)+up*(max(clear_height(source_container,float(center@up)),float(center@up)+.065)-float(center@up))
+            st[0]=('篮口上方',pre)
+            st[2]=('竖直提离篮口',pre)
+            st[3]=('离篮收回',pre-min(.12,cfg['withdraw_m'])*horizontal_basis(up,yaw)[0])
+            flexible=False
         continuous=cfg.get('fixed_carry_enabled',False) and cfg.get('carry_return_mode')=='continuous_reset'
         if continuous:st=st[:3]  # No mandatory 20 cm withdrawal detour.
         return (cfg,yaw,width,has_outline,route_cfg,physical_tcp,low_contact,product,tcp,desired,approach,pitch,low_clearance,height_shift,flexible,st,continuous,contact_fraction)
@@ -424,6 +476,11 @@ class Planner:
         contact_entry=None
         for index,(label,endpoint) in enumerate(st):
             self._candidate_stage=index
+            if index==2 and 'part_axis' in product:
+                contact_rotation=self.pose(previous,tcp)[1]
+                if abs((contact_rotation@toolR)[:,1]@product['part_axis'])>.6:
+                    raise IKFailure('夹爪闭合方向未跨过所选部位')
+                product={**product,'payload_frame_wrist':contact_rotation.T.tolist()}
             if index==2 and product.get('carried_shape')=='measured_cylinder':
                 contact_rotation=self.pose(previous,tcp)[1]
                 product={**product,'cylinder_axis_wrist':(contact_rotation.T@up).tolist()}
@@ -559,11 +616,14 @@ class Planner:
                 contact=route[1]['waypoints'][-1]
                 if getattr(self,'context',None):
                     self.context.set_stage('持物直收',arm=cfg['arm'])
-                segment,count=self._checked_carry_segment(contact,tcp,product,grasp_rotation,started)
+                clearance=(list(reversed(route[1]['waypoints'])) if product.get('source_container') else None)
+                segment,count=self._checked_carry_segment(contact,tcp,product,grasp_rotation,started,clearance)
+                if clearance:
+                    segment['return_strategy']='vertical_container_exit'
             else:
                 segment,count=self._carry_segment(previous,tcp,product,grasp_rotation,started)
             route.append(segment);checked+=count
-            target=self.carry_target(source)
+            target=segment['waypoints'][-1]
             carry_metadata={'carry_protocol_version':2 if continuous else 1,
                             'carry_pose_deg':[target[n] for n in self.names]}
         grasp_q=next(s for s in route if s.get('phase')=='grasp')['waypoints'][-1]

@@ -153,6 +153,10 @@ def build_blocks(plan, cfg, *, pregrasp_boundary=None):
         pending = []
     if not blocks or sum(b['close_after'] for b in blocks) != 1:
         raise ValueError('原厂抓取轨迹缺少唯一闭爪边界')
+    if cfg.get('fixed_carry_enabled') and any(
+            abs(blocks[-1]['waypoints'][-1][n]-source[n]) > 1e-6 for n in BODY):
+        from .planning import IKFailure
+        raise IKFailure('收回终点没有恢复准备时的腰部角度')
     return blocks
 
 
@@ -184,9 +188,6 @@ def validate_blocks(plan):
             for n, (lo, hi) in plan['waist_bounds_deg'].items():
                 if not lo-1e-7 <= q[n] <= hi+1e-7:
                     raise ValueError('抓取腰部超出预检范围')
-    if plan['config'].get('fixed_carry_enabled') and any(
-            abs(expected[-1]['waypoints'][-1][n]-source[n]) > 1e-6 for n in BODY):
-        raise ValueError('收回终点没有恢复准备时的腰部角度')
 
 
 def validate_reset_reference(cfg):

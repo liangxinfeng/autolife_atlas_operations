@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore the two Qwen weights recorded on robot 343."""
+"""Restore the pinned Qwen weights for cleaning and interaction."""
 import hashlib
 import os
 import shutil
@@ -24,16 +24,16 @@ def matches(path, size, digest):
             result.update(chunk)
     return result.hexdigest() == digest
 
-def main():
-    for name, (size, digest) in FILES.items():
-        destination = ROOT / name
+def restore(root, base, files):
+    for name, (size, digest) in files.items():
+        destination = root / name
         if matches(destination, size, digest):
             print("Verified", name)
             continue
-        with tempfile.NamedTemporaryFile(dir=ROOT, suffix=".partial", delete=False) as output:
+        with tempfile.NamedTemporaryFile(dir=root, suffix=".partial", delete=False) as output:
             temporary = Path(output.name)
         try:
-            with urllib.request.urlopen(BASE + "/" + name, timeout=90) as source, temporary.open("wb") as output:
+            with urllib.request.urlopen(base + "/" + name, timeout=90) as source, temporary.open("wb") as output:
                 shutil.copyfileobj(source, output, 4 * 1024 * 1024)
             if not matches(temporary, size, digest):
                 raise ValueError("Checksum mismatch for " + name)
@@ -41,6 +41,18 @@ def main():
             print("Installed", name)
         finally:
             temporary.unlink(missing_ok=True)
+
+def main():
+    restore(ROOT, BASE, FILES)
+    restore(
+        ROOT.parent / "qwen3.5-4b",
+        "https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c",
+        {
+            "Qwen3.5-4B-Q4_K_M.gguf": (3032091584, "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14"),
+            "mmproj-Qwen3.5-4B-Q8_0.gguf": (366894560, "5a5ba634d46f9888599963bfc52194eadf099e1efdbee46d71957d911cf62654"),
+        },
+    )
+
 
 if __name__ == "__main__":
     main()

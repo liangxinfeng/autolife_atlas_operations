@@ -13,4 +13,4 @@ def test_cold_model_leaves_one_local_attempt_inside_hard_limit(monkeypatch):
     monkeypatch.setattr(reach_precheck,'screen',screen)
     result=pool.plan({},np.zeros(3),{},{'stationary_plan_budget_sec':25.},interactive=True)
     assert calls==['left'] and result[0]['arm']=='left'
-    assert contexts[0].deadline==pytest.approx(3.5)
+    assert contexts[0].deadline==pytest.approx(5.0)

@@ -238,7 +238,8 @@ class AutomaticTaskPage(Q.QWidget):
             phase = {'prepare':'复位准备','prepare_navigation':'出发准备','navigate':'导航行驶',
                      'scan':'识别物品','plan':'规划抓取','confirm':'准备执行抓取','grasp':'抓取执行',
                      'place':'识别桌面 / 规划并放置','action':'执行示教动作','posture':'身体与头部调姿',
-                     'base':'执行底盘定量动作','waiting':'等待恢复'}.get(flow.phase,'处理中')
+                     'interact':'识别物品并规划收纳','interact_motion':'执行抓放动作','interaction_review':'复核收纳结果',
+                     'transfer_next':'选择下一件物品','base':'执行底盘定量动作','waiting':'等待恢复'}.get(flow.phase,'处理中')
             text = f'第 {self.completed+1} 轮 · {step}\n{phase} · '+self.owner.flow_label.text()
         elif self.phase == 'waiting':
             remaining = max(0, math.ceil(self.deadline-(self.paused_at if self.paused else time.monotonic())))

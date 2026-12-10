@@ -32,13 +32,13 @@ ROS 建议使用 colcon build --symlink-install --packages-select autolife_atlas
 ./deploy --data-from /备份/data
 ```
 
-已有 Atlas 资料时直接执行 `./deploy`。脚本校验七个模型权重，按需恢复缺少的文件，再构建 ROS 包、通过桌面和 ROS 共用入口执行只读检查、安装桌面快捷方式。完整离线副本可以直接复用本地权重。在线恢复需要 curl 及 GitHub、Hugging Face 网络连接。
+已有 Atlas 资料时直接执行 `./deploy`。脚本校验九个模型权重，按需恢复缺少的文件，再构建 ROS 包、通过桌面和 ROS 共用入口执行只读检查、安装桌面快捷方式。完整离线副本可以直接复用本地权重。在线恢复需要 curl 及 GitHub、Hugging Face 网络连接。
 
 重复部署保留已有的 machine 和 library。部署会只读检查本机普通保持、带载保持、抓取交接服务、原厂状态，以及实时的 odom 到 base_link 坐标变换。已有能力直接复用。已验证的旧版驱动缺项时，自动备份并适配；只有需要重启时才在终端询问现场条件，重启后重新检查。非交互部署需要重启时会返回待处理状态，稍后在终端再次执行同一条命令即可。离线、无有效轮式里程计或未知驱动版本会报告具体原因。应用通过桌面图标按需启动。
 
 ## 恢复模型
 
-五个识别与语音权重从原公开 Atlas 仓库的固定提交 `61c4969564ab183768a7e240dd651860e4252cec` 下载。`./deploy` 会逐个核对 `deployment/lfs-models.sha256`、复用本地文件并恢复缺项。两个 Qwen GGUF 继续由 `assets/models/qwen3-vl-4b/restore_weights.py` 从固定模型版本恢复。离线环境可从已授权模板复制相同权重。
+五个识别与语音权重从原公开 Atlas 仓库的固定提交 `61c4969564ab183768a7e240dd651860e4252cec` 下载。`./deploy` 会逐个核对 `deployment/lfs-models.sha256`、复用本地文件并恢复缺项。四个 Qwen GGUF 由 `assets/models/qwen3-vl-4b/restore_weights.py` 从固定版本恢复。桌面清理使用 Qwen3-VL-4B，物体交互使用 Qwen3.5-4B。Qwen3.5 运行环境见 [运行器说明](assets/models/qwen3.5-4b/README.md)。离线环境可从已授权模板复制相同权重。
 
 ## 恢复机器人和现场资料
 

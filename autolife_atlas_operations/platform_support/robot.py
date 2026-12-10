@@ -14,6 +14,27 @@ from nav_msgs.msg import Odometry
 from autolife_handeye_calibration_306.core import ARMS,BODY,NECK
 
 
+class PosePairPending(ValueError):
+    """A newer camera frame and feedback window can resolve this read."""
+
+
+def interaction_observation(snapshot,transform,stopped):
+    """Take the first stationary, timestamp-paired RGB-D observation after motion."""
+    deadline=time.monotonic()+1.2
+    last_frame=None
+    reason='等待新鲜的图像和关节反馈'
+    while time.monotonic()<deadline:
+        if stopped():raise ValueError('物体交互已取消')
+        frame=snapshot(depth=True)
+        if stopped():raise ValueError('物体交互已取消')
+        if frame['frame_id']!=last_frame:
+            last_frame=frame['frame_id']
+            try:return frame,transform(frame)
+            except PosePairPending as exc:reason=str(exc)
+        time.sleep(.02)
+    raise PosePairPending(reason)
+
+
 class Robot(Node):
     def __init__(self):
         super().__init__('shelf_grasp_feedback_306')
@@ -57,12 +78,12 @@ class Robot(Node):
         now=time.monotonic()
         if not h or now-h[-1][0]>.3:raise ValueError(self.last_error or '关节反馈过期')
         nearest=h[-1] if stamp is None else min(h,key=lambda v:abs(v[0]-stamp))
-        if stamp is not None and abs(nearest[0]-stamp)>.12:raise ValueError('图像与关节时间未配对')
+        if stamp is not None and abs(nearest[0]-stamp)>.12:raise PosePairPending('图像与关节时间未配对')
         if stationary:
             recent=[q for t,q in h if now-t<.4]
-            if len(recent)<5 or h[-1][0]-h[0][0]<.3:raise ValueError('等待机器人停稳')
+            if len(recent)<5 or h[-1][0]-h[0][0]<.3:raise PosePairPending('等待机器人停稳')
             if np.max(np.ptp([[q[n] for n in BODY+NECK+ARMS['left']+ARMS['right']] for q in recent],axis=0))>.35:
-                raise ValueError('请保持身体、头部和双臂不动')
+                raise PosePairPending('请保持身体、头部和双臂不动')
         return dict(nearest[1])
 
     def refresh_measured(self):

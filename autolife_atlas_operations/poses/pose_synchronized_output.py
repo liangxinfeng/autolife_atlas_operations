@@ -1,7 +1,7 @@
 """姿态串沿一条共同曲线推进：反馈限制减慢整段，不把各轴单独裁切。"""
 import math,time
 from control_center_joint_control.joint_definitions import GROUPS,GRIPPER_JOINTS,JOINT_LIMITS,group_joint_names
-from .teaching_trajectory import evaluate
+from .teaching_trajectory import evaluate_path
 
 
 def body_names(state):
@@ -37,8 +37,14 @@ def progress(node,state,segment,requested):
     tracking_group = segment.get('transfer_arm_group')
     tracking_joints = group_joint_names(tracking_group) if tracking_group else ()
     arm_lead = lead * segment.get('arm_tracking_scale', 1.)
+    # Limit the advance in geometric progress. Invert the timing only twice per
+    # cycle instead of for every point tested by the feedback bisection.
+    path_time=segment.get('path_time')
+    if path_time:
+        previous=path_time.at(previous,0)[0]
+        requested=path_time.at(requested,0)[0]
     def within(u):
-        q=evaluate(segment,u)
+        q=evaluate_path(segment,u)
         return all(math.isfinite(float(node._current[n])) and abs(q[n]-node._current[n])<=(arm_lead if n in tracking_joints else lead)+1e-9 for n in names)
     if within(requested):accepted=requested
     elif not within(previous):accepted=previous
@@ -49,8 +55,9 @@ def progress(node,state,segment,requested):
             if within(mid):lo=mid
             else:hi=mid
         accepted=lo
-    clock['progress']=accepted;state['progress']=accepted
-    return evaluate(segment,accepted)
+    progress=path_time.progress(accepted) if path_time else accepted
+    clock['progress']=progress;state['progress']=progress
+    return evaluate_path(segment,accepted)
 
 
 def publish_body(node,state,desired,frame):

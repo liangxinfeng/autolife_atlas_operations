@@ -4,6 +4,14 @@ import numpy as np
 
 def held_bottom_height(product,grasp_rotation,up):
     """Project the carried envelope onto gravity; freeze geometry once per path."""
+    if product.get('payload_frame_wrist') is not None:
+        axes=np.asarray(product['payload_frame_wrist'])
+        offset=np.asarray(product['payload_offset'])
+        half=np.asarray(product['payload_size'])*.5
+        def bottom(point,rotation):
+            vertical=up@rotation@axes
+            return float(point@up+vertical@offset-np.abs(vertical)@half)
+        return bottom
     if 'bbox_axes_torso' in product:
         from .object_extent import bbox
         axes,extent=bbox(product)
@@ -52,7 +60,20 @@ def validate_carry_plan(plan,names):
         raise ValueError('缺少已检查的固定持物路径，请重新规划')
     goal=carry_goal(cfg,plan['source_q'],names)
     endpoint=segments[-1]['waypoints'][-1]
-    if any(not np.isfinite(endpoint[n]) or abs(endpoint[n]-goal[n])>1e-6 for n in names):
+    if segments[-1].get('return_strategy')=='level_payload':
+        from autolife_handeye_calibration_306.core import Kinematics
+        from autolife_handeye_calibration_306.verification_core import wrist_frame
+        if not continuous or 'payload_frame_wrist' not in plan['product']:
+            raise ValueError('保持载物朝向的收回缺少接触参考')
+        fk=Kinematics(cfg['urdf_path'])
+        def tool(q):
+            pose=fk.fk('Link_Zero_Point',wrist_frame(cfg),{**plan['source_q'],**q})
+            return pose[:3,3]+pose[:3,:3]@plan['tcp'],pose[2,:3]
+        end,vertical=tool(endpoint)
+        _,at_contact=tool(segments[-2]['waypoints'][-1])
+        if not (np.linalg.norm(end-tool(goal)[0])<=.005 and vertical@at_contact>=np.cos(np.deg2rad(4.))):
+            raise ValueError('收回终点位置或载物朝向与抓取计划不符')
+    elif any(not np.isfinite(endpoint[n]) or abs(endpoint[n]-goal[n])>1e-6 for n in names):
         raise ValueError('持物终点与固定姿态不一致，请重新规划')
     start=segments[-2]['waypoints'][-1]
     first=segments[-1]['waypoints'][0]

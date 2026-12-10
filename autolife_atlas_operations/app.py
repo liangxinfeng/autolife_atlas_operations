@@ -215,6 +215,11 @@ class Window(DemoNavigation,Q.QWidget):
         self.badge=Q.QLabel(os.environ.get('ROBOT_ID', '机器人')+' · 双臂自动选手');self.badge.setObjectName('muted');header.addWidget(self.badge);outer.addLayout(header)
         flow_row=Q.QHBoxLayout();outer.addLayout(flow_row)
         self.flow_button=Q.QPushButton('编排任务流程');flow_row.addWidget(self.flow_button)
+        from .interaction.inspector_ui import TraceHistory, open_inspector
+        self.interaction_history = TraceHistory(self)
+        inspect_button = Q.QPushButton('交互规划观察')
+        flow_row.addWidget(inspect_button)
+        inspect_button.clicked.connect(lambda: open_inspector(self,self))
         self.flow_label=Q.QLabel('导航 → 抓取 → 导航 → 放置 / 示教动作');flow_row.addWidget(self.flow_label,1)
         self.flow_label.setWordWrap(True)
         self.flow_retry=Q.QPushButton('手动继续');self.flow_retry.setEnabled(False);flow_row.addWidget(self.flow_retry)
@@ -416,8 +421,34 @@ class Window(DemoNavigation,Q.QWidget):
         from .task_pause import archive_held
         if not self.clear_payload.isEnabled():return
         if not (self.run/'held_object.json').is_file():return
-        archive_held(self.run)
+        from .dual_cleanup import clear_manual_hands, inventory
+        try:holdings=inventory(self.run)
+        except (ValueError,KeyError,OSError) as exc:
+            self.status.setText('请核对持物记录：'+str(exc));return
+        if len(holdings)>1:
+            dialog=Q.QMessageBox(self)
+            dialog.setWindowTitle('确认已取走的物品')
+            dialog.setText('现场哪只手已经空了？仍持物的一侧会保留。')
+            buttons={dialog.addButton(label,Q.QMessageBox.ActionRole):sides for label,sides in
+                     (('左手已空',{'left'}),('右手已空',{'right'}),('双手已空',{'left','right'}))}
+            cancel=dialog.addButton(Q.QMessageBox.Cancel)
+            dialog.setDefaultButton(cancel)
+            dialog.exec_()
+            sides=buttons.get(dialog.clickedButton())
+            if not sides:return
+        else:sides=set(holdings)
+        if not self.clear_payload.isEnabled():return
+        try:
+            if holdings:
+                clear_manual_hands(self.run,holdings,sides)
+            else:
+                archive_held(self.run)
+        except (OSError,ValueError,KeyError) as exc:
+            self.status.setText('持物记录未更改：'+str(exc));return
         self.invalidate_plan();self.controls()
+        if self.workflow.pending or set(holdings)-sides:
+            self.status.setText('已更新空爪。当前步骤将按可用手重新规划。' if self.workflow.pending else '已更新空爪，另一手的持物记录已保留。')
+            return
         if self.prepare_on_plan.isChecked() and self.selected_id() is not None and self.grasp_page_allowed():
             self.send('plan',id=self.selected_id())
             return
@@ -491,10 +522,12 @@ class Window(DemoNavigation,Q.QWidget):
         from .held_receipt import has_held
         held=has_held(self.run)
         self.clear_payload.setVisible(held)
-        combine=self.prepare_on_plan.isChecked() and self.selected_id() is not None and self.grasp_page_allowed()
+        combine=not self.workflow.pending and self.prepare_on_plan.isChecked() and self.selected_id() is not None and self.grasp_page_allowed()
         self.plan.setText('保留持物并规划' if held and combine else '规划预览')
         self.clear_payload.setText('物品已手动取走，提前开爪并规划' if combine else '物品已取走，标记为空爪')
-        self.clear_payload.setEnabled(idle and not getattr(getattr(self,'workflow',None),'active',False) and not (hasattr(self,'studio') and self.studio.moving()))
+        waiting_hands=(self.workflow.waiting and self.workflow.failed_phase=='interaction_hands'
+                       and self.workflow.channels_idle())
+        self.clear_payload.setEnabled(waiting_hands or (idle and not self.workflow.active and not self.studio.moving()))
         self.grasp_speed.setEnabled(idle)
         self.target_offsets.setEnabled(idle)
         if self.catalog_dialog:
@@ -592,6 +625,11 @@ class Window(DemoNavigation,Q.QWidget):
                 and not self.demo_active):
             values['early_prepare_token']=uuid.uuid4().hex
         self.last_worker_request=(action,dict(values))
+        if action=='plan_interaction' or (action=='plan' and values.get('interaction_pick')):
+            cursor=self.workflow.cursor
+            if cursor:
+                values['trace_step']=cursor.step_id
+                values['trace_phase']=cursor.metadata.get('transfer_batch',{}).get('phase',0)
         self.request+=1;self.busy=True;self.cancel_pending=False;self.execute.setEnabled(False);self.video.path=[]
         self.workflow.note_worker_request(self.request)
         self.overlay_revision=self.request;self.path_revision=None
@@ -602,7 +640,7 @@ class Window(DemoNavigation,Q.QWidget):
             from .parallel_prepare_ui import prepare_manual
             prepare_manual(self,values['early_prepare_token'],retiring)
         self.process.write((json.dumps({'action':action,'request_id':self.request,**values},ensure_ascii=False)+'\n').encode())
-        self.status.setText({'set_model':'正在切换识别模型…','point_prepare':'正在获取点选画面…','segment_point':'正在分割所点物体并生成建议名称…','scan':'正在识别物品…','scan_task':'正在按任务物品识别并分割…','set_prompt':'按文字定位并分割物品…','plan':'正在定位和规划…','enroll':'保存商品样本…','prepare':'检查保存的全身复位姿态与路径…','remove_product':'正在删除商品…'}.get(action,'处理中…'))
+        self.status.setText({'plan_interaction':'正在重新定位并规划补抓…' if values.get('repair_goal') else '正在识别物品并规划收纳…','set_model':'正在切换识别模型…','point_prepare':'正在获取点选画面…','segment_point':'正在分割所点物体并生成建议名称…','scan':'正在识别物品…','scan_task':'正在按任务物品识别并分割…','set_prompt':'按文字定位并分割物品…','plan':'正在定位和规划…','enroll':'保存商品样本…','prepare':'检查保存的全身复位姿态与路径…','remove_product':'正在删除商品…'}.get(action,'处理中…'))
         self.controls()
 
     def start_grasp_session(self):
@@ -635,10 +673,13 @@ class Window(DemoNavigation,Q.QWidget):
 
     def receive_event(self,data):
         kind=data['event']
+        if kind=='interaction_trace':
+            self.interaction_history.accept(data['trace'])
+            return
         if kind=='visual_result':
             self.studio.visual.receive(data);return
         if 'request_id' in data and data['request_id']!=self.request:return
-        if kind=='cleanup_target_measured':
+        if kind in ('cleanup_target_measured','interaction_program'):
             if not self.cancel_pending:self.workflow.worker_event(data)
             return
         if self.cancel_pending:
@@ -650,6 +691,14 @@ class Window(DemoNavigation,Q.QWidget):
                 self.busy=False;self.workflow.worker_event(data);self.controls()
             return
         if self.automatic.defer_worker_event(data):return
+        if kind in ('interaction_planned','interaction_empty','interaction_skipped') or data.get('held_goal'):
+            flow=self.workflow
+            if not flow.active:
+                if self.busy and data.get('request_id')==self.request:
+                    self.busy=False
+                    self.controls()
+                return
+            if flow.phase!='interact' or data.get('request_id')!=flow.worker_request or data.get('token')!=flow.cursor.token:return
         if kind in ('cleanup_frame','cleanup_point','cleanup_save') or (
                 kind=='error' and getattr(self,'last_worker_request',('',{}))[0].startswith('cleanup_')):
             self.busy=False
@@ -698,6 +747,8 @@ class Window(DemoNavigation,Q.QWidget):
             self.view_text.setText('物体交互 · 1 接近  2 抓取  3 抬起  4 转移  5 松爪  6 退出')
             self.video.boxes=[];self.video.path=[]
             self.status.setText(f'{data["instruction"]} · 路径已生成 · {data["seconds"]:.2f} 秒')
+        elif kind in ('interaction_empty','interaction_skipped'):
+            self.status.setText(data.get('text') or ('本阶段没有新的收纳候选' if kind=='interaction_empty' else '已跳过当前候选'))
         if kind=='error':self._point_pick=False
         if 'recognition_model' in data or (kind=='error' and getattr(self,'last_worker_request',('',{}))[0]=='set_model'):
             combo=self.navigation.recognition_model
