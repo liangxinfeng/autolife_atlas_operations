@@ -126,3 +126,123 @@ def test_container_geometry_keeps_vertical_waypoints(monkeypatch):
     np.testing.assert_allclose(basket[0][1][:2],center[:2])
     np.testing.assert_allclose(basket[2][1],basket[0][1])
     assert basket[0][1][2]==pytest.approx(.355)
+
+
+@pytest.mark.parametrize('requested,angle',[('握柄',0),('末端',25),('',90),('',-60)])
+def test_tool_part_binding(monkeypatch,requested,angle):
+    import cv2
+    from types import SimpleNamespace as NS
+    from autolife_atlas_operations.interaction import contact_region as cr
+    image=np.zeros((240,240,3),np.uint8)
+    part=np.zeros(image.shape[:2],np.uint8)
+    cv2.fillConvexPoly(part,cv2.boxPoints(((120,120),(88,18),angle)).astype(np.int32),1)
+    mask=part.astype(bool)
+    owner=np.zeros_like(mask)
+    owner[57:183,65:175]=True
+    scene=dict(name='工具',box=[65,57,175,183],mask=owner)
+    p=NS(qwen=None,segmenter=object())
+    monkeypatch.setattr(cr,'query',lambda *a:dict(部位=requested or '把手',部件框=[270,270,730,730]))
+    monkeypatch.setattr(cr,'segment_box',lambda *a:dict(mask=mask))
+    assert cr.select_part(p,dict(image=image),scene,requested,'独立握持部')==(requested or '把手')
+    for line in scene['part_lines']:
+        xy=np.rint(np.linspace(*line,11)).astype(int)
+        assert mask[xy[:,1],xy[:,0]].all()
+        v=np.diff(line,axis=0)[0]
+        assert abs(v@np.array([np.cos(np.deg2rad(angle)),np.sin(np.deg2rad(angle))]))>.98*np.linalg.norm(v)
+
+
+def test_named_part_rejects_unrelated_component_and_plain_body_is_fast(monkeypatch):
+    from types import SimpleNamespace as NS
+    from autolife_atlas_operations.interaction import contact_region as cr
+    body=np.zeros((240,240),bool)
+    body[60:160,60:160]=True
+    piece=np.zeros_like(body)
+    piece[175:196,40:140]=True
+    assert not cr.has_extension(body)
+    scene=dict(name='工具',box=[60,60,160,160],mask=body)
+    p=NS(qwen=None,segmenter=object())
+    frame=dict(image=np.zeros((*body.shape,3),np.uint8))
+    monkeypatch.setattr(cr,'query',lambda *a:pytest.fail('ordinary body should not require another query'))
+    assert cr.select_part(p,frame,scene)==''
+    monkeypatch.setattr(cr,'query',lambda *a:dict(部位='把手',部件框=[155,725,560,810]))
+    monkeypatch.setattr(cr,'segment_box',lambda *a:dict(mask=piece))
+    assert cr.select_part(p,frame,scene,'','独立握持部')==''
+    assert 'part_lines' not in scene and np.array_equal(body,scene['mask'])
+
+
+@pytest.mark.parametrize('sign',[-1,1])
+def test_upright_shaft_width_and_heading(sign):
+    from autolife_atlas_operations.gripper_contact_geometry import overhead_attitude,part_width
+    up=np.array([0.,0.,1.])
+    y,x=np.mgrid[:80,:40]
+    uv=np.column_stack((x.ravel(),y.ravel()))
+    xyz=np.column_stack((np.full(x.size,.4),x.ravel()*.001,sign*y.ravel()*.001))
+    _,g=measure(xyz,uv,[[20,20],[20,60]])
+    m=g['part_model']
+    pose=overhead_attitude(m['part_axis'],up,0.)
+    assert pose[0,0]>.95 and abs(pose[:,1]@m['part_axis'])<1e-8
+    assert .033<part_width(m,pose[:,1],up)<.042
+
+
+def test_draped_contact_needs_measured_lip_and_clearance_uses_both(monkeypatch):
+    from autolife_atlas_operations.interaction import source_container as sc
+    grid=np.linspace(0.,.3,50)
+    item=np.array([[x,.15,.185] for x in np.linspace(.27,.42,80)])
+    other=np.zeros((2,3),bool)
+    other[1,2]=True
+    region=np.zeros_like(other)
+    region[0,1]=True
+    mask=np.zeros_like(other)
+    mask[0,0]=True
+    def sample(m,*args):
+        if m[0,0]:return None,item
+        shift,top=(.3,.21) if m[1,2] else (0.,.18)
+        return None,np.array([(x+shift,y,z) for z in (.01,top) for d in grid
+                         for x,y in ((d,0),(0,d),(d,.3),(.3,d))])
+    monkeypatch.setattr(sc,'surface',sample)
+    main=sc.measure_source({},None,{},mask,region)
+    both=sc.measure_source({},None,{},mask,region,other)
+    assert main['rim_height']==pytest.approx(.18)
+    assert both['rim_height']==pytest.approx(.21)
+    assert len(both['walls'])>len(main['walls'])
+    item[:,2]+=.15
+    assert sc.measure_source({},None,{},mask,region) is None
+
+
+def test_low_entry_adds_only_the_needed_clearance_waypoint():
+    from types import SimpleNamespace as NS
+    from scipy.spatial import cKDTree
+    from autolife_atlas_operations.interaction.source_container import SourceClearance
+    check=SourceClearance.__new__(SourceClearance)
+    check.vertices=np.array([[0.,0.,-.05]])
+    check.wall_xy=cKDTree([[.5,0.]])
+    check.tcp=np.zeros(3)
+    planner=NS(names=['x','z'],guard=NS(check=lambda q:None),
+               pose=lambda q,tcp:(np.array([q['x'],0.,q['z']]),np.eye(3)),
+               solve=lambda q,tcp,xyz,rot:dict(x=xyz[0],z=xyz[2]))
+    start=dict(x=0.,z=.65)
+    goal=dict(gripper='open',joints_deg=dict(x=1.,z=.95))
+    head=[goal]
+    assert check.approach(planner,start,head,np.eye(4),.64) is None
+    assert head==[goal]
+    via=check.approach(planner,start,head,np.eye(4),.8)
+    assert len(head)==2 and head[1]==goal
+    assert via[2]-.05>.8 and head[0]['gripper']=='open'
+
+
+def test_part_proposal_with_background_uses_owners_pixels(monkeypatch):
+    from types import SimpleNamespace as NS
+    from autolife_atlas_operations.interaction import contact_region as cr
+    a=np.zeros((200,200),bool)
+    a[80:180,30:180]=True
+    a[20:100,52:65]=True
+    bad=np.zeros_like(a)
+    bad[20:80,37:55]=True
+    layer=dict(mask=a.copy(),box=[30,20,180,180],name='用具')
+    monkeypatch.setattr(cr,'query',lambda *a:dict(部位='握柄',部件框=[170,90,350,395]))
+    monkeypatch.setattr(cr,'segment_box',lambda *a:dict(mask=bad))
+    cr.select_part(NS(qwen=None,segmenter=True),dict(image=np.zeros((200,200,3),np.uint8)),layer,'握柄')
+    assert np.array_equal(layer['mask'],a)
+    for line in layer['part_lines']:
+        uv=np.rint(np.linspace(*line,9)).astype(int)
+        assert a[uv[:,1],uv[:,0]].all()

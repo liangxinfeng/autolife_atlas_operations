@@ -101,7 +101,8 @@ def test_workflow_completion_releases_session_before_success(tmp_path):
     from autolife_atlas_operations.task_flow_ui import Workflow
     from autolife_atlas_operations.task_flow import Cursor
     app=Q.QApplication.instance() or Q.QApplication([]);calls=[]
-    owner=NS(studio=NS(release=lambda:calls.append('release')),flow_label=NS(setText=lambda *a:None),controls=lambda:None)
+    messages=[]
+    owner=NS(studio=NS(release=lambda:calls.append('release')),flow_label=NS(setText=lambda *a:None),status=NS(setText=messages.append),controls=lambda:None)
     class Flow:
         def __init__(self):
             self.owner=owner;self.cursor=Cursor({'steps':[dict(kind='action',target='one')]})
@@ -110,6 +111,7 @@ def test_workflow_completion_releases_session_before_success(tmp_path):
         def active(self):return self.cursor.active
         def fail(self,e):pytest.fail(str(e))
     w=Flow();Workflow.advance(w);assert calls==['release','complete']
+    assert messages and messages[-1].startswith('任务流程已完成')
 
 
 @pytest.mark.parametrize('kind,keep',[('navigate',True),('action',True),('grasp',False),('place',False),('base',False)])

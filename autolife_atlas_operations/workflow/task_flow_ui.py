@@ -11,6 +11,7 @@ from .task_pause import defer_call
 from .task_capabilities import require_perception, worker_required_now
 from .task_reporting import ReportingStore
 from . import task_status
+from .interaction import task_memory as memory
 from .held_receipt import has_held, empty_pick
 
 
@@ -74,7 +75,8 @@ class FlowDialog(Q.QDialog):
         note.setWordWrap(True); layout.addWidget(note)
         row = Q.QHBoxLayout(); layout.addLayout(row)
         self.auto_loop=Q.QCheckBox('自动循环');row.addWidget(self.auto_loop)
-        for label, fn in [('保存流程', self.save), ('删除流程', self.delete), ('试听选中语音',self.preview_voice), ('开始流程', self.start)]:
+        for label, fn in [('保存流程', self.save), ('删除流程', self.delete), ('试听选中语音',self.preview_voice),
+                          ('轨迹草图',self.preview_trajectory), ('开始流程', self.start)]:
             button = Q.QPushButton(label); row.addWidget(button); button.clicked.connect(fn)
         self.continue_button=Q.QPushButton('手动继续');row.addWidget(self.continue_button)
         self.continue_button.clicked.connect(self.continue_task)
@@ -241,7 +243,7 @@ class FlowDialog(Q.QDialog):
         speed=ActionSpeedCell(self.table,action_speed_percent) if kind=='action' else Q.QLabel('—')
         if kind=='interact':
             speed=Q.QCheckBox('交互纠错');speed.setChecked(interaction_correction)
-            speed.setToolTip('动作结束时核对目标。确认偏差且有可执行方案时，最多纠正一次。')
+            speed.setToolTip('抓放后自动复核。勾选后，确认没有到位时允许重新规划并补做一次。')
         if kind=='cleanup':
             speed=Q.QCheckBox('双臂依次抓取');speed.setChecked(dual_arm)
             speed.setToolTip('一趟最多两件。第二件只用空着的手；没有合适目标时直接去丢第一件。')
@@ -343,6 +345,23 @@ class FlowDialog(Q.QDialog):
             self.voice_preview.start('preview',self.table.cellWidget(row,1).currentText())
             self.progress.setText('正在合成并试听，重复文字使用缓存音频')
         except Exception as exc:Q.QMessageBox.warning(self,'语音试听',str(exc))
+
+    def preview_trajectory(self):
+        row = self.table.currentRow()
+        if row < 0 or self.table.item(row, 0).data(C.Qt.UserRole) != 'interact':
+            Q.QMessageBox.information(self, '轨迹草图', '请先选中一条物体交互步骤。')
+            return
+        instruction = self.table.cellWidget(row, 1).currentText().strip()
+        if not instruction:
+            Q.QMessageBox.information(self, '轨迹草图', '请先输入物体交互指令。')
+            return
+        if self.owner.workflow.pending:
+            Q.QMessageBox.information(self, '轨迹草图', '请等当前流程结束后再生成草图。')
+            return
+        from .interaction.sketch_dialog import SketchDialog
+        dialog = SketchDialog(self.owner.studio.visual, instruction, self)
+        dialog.exec_()
+        dialog.deleteLater()
 
     def start(self):
         try:
@@ -545,7 +564,8 @@ class Workflow(C.QObject):
                 self.cursor.retry(confirmed=not automatic)
                 batch=self.cursor.metadata.get('transfer_batch',{})
                 if not automatic and kind=='interact' and batch.get('step')==self.cursor.step_id and self.cursor.metadata.get('interaction_delivered')!=self.cursor.step_id:
-                    batch['visited']=[v for v in batch['visited'] if v.get('placed')]
+                    batch.pop('plan_failures',None)
+                    batch.pop('reobserved',None)
                     batch.pop('motion_token',None);batch.pop('source',None)
                 self.write_context()
             self.failed_phase='';self.worker_request=None
@@ -674,21 +694,7 @@ class Workflow(C.QObject):
                 else:self.send_navigation()
             elif row['kind']=='interact':
                 self.write_context()
-                from .task_status import initial_hands
-                available=[arm for arm,hand in initial_hands(o.run).items() if hand['state']!='holding']
-                batch=self.cursor.metadata.get('transfer_batch',{})
-                if batch.get('step')!=self.cursor.step_id:
-                    batch=dict(step=self.cursor.step_id,phase=0,visited=[],placed=0,skipped=0)
-                    self.cursor.metadata['transfer_batch']=batch
-                extra=dict(transfer_phase=batch['phase'],visited=batch['visited'],transfer_plan=batch.get('plan'),
-                           receivers=batch.get('receivers',{}),broad_retry=bool(batch.get('reobserved')))
-                self.cursor.persist()
-                if batch.get('pending_items'):extra['pending_items']=batch['pending_items']
-                if batch.get('unfulfilled'):extra['unfulfilled']=list(batch['unfulfilled'])
-                if row.get('interaction_correction'):extra['request_review']=True
-                o.send('plan_interaction',instruction=row['target'],token=self.cursor.token,available=available,**extra,
-                       target_offsets_by_arm_torso_mm=o.target_offsets.profiles(),grip_tightening_mm=o.grip_margin.value(),
-                       grasp_speed_percent=o.grasp_speed.value())
+                self.request_transfer()
             elif row['kind']=='dispose':
                 self.start_disposal()
             elif row['kind']=='action':
@@ -1113,26 +1119,10 @@ class Workflow(C.QObject):
             from .table_visits import summary as table_summary
             summary=table_summary(self.cursor.metadata) or summary
             batch=self.cursor.metadata.get('transfer_batch')
-            totals=self.cursor.metadata.get('interaction_totals')
-            if totals:
-                counts=f"收纳动作完成 {totals['completed']} 件，视觉确认到位 {totals['confirmed']} 件，未确认 {totals['completed']-totals['confirmed']} 件"
-                if batch and batch.get('skipped'):counts+=f"，跳过 {batch['skipped']} 件"
-                if batch and batch.get('uncertain'):counts+='；'+batch.get('last_observation','有物品未完成')
-                summary='\n'.join(filter(None,(summary,counts)))
-            elif batch and not summary:
-                summary=f"收纳动作完成 {batch['placed']} 件，跳过 {batch['skipped']} 件"+('；'+batch.get('last_observation','有物品未完成') if batch.get('uncertain') else '')
-            if batch and batch.get('last_observation') and batch.get('skipped') and not batch.get('uncertain'):
-                summary+='；'+batch['last_observation']
-            if batch and batch.get('held'):
-                summary=(summary+'\n' if batch.get('placed') or batch.get('skipped') else '')+'持物收回完成'
-            if self.cursor.metadata.get('interaction_skip_note'):
-                summary='\n'.join(filter(None,(summary,self.cursor.metadata['interaction_skip_note'])))
             headline='任务流程已完成'
-            if (len(self.cursor.record['steps'])==1 and self.cursor.record['steps'][0]['kind']=='interact'
-                    and not (batch or {}).get('held') and not (batch or {}).get('placed') and not totals):
-                headline=('目标状态已满足，本轮未执行动作' if (batch or {}).get('already_satisfied')
-                          and not batch.get('uncertain') and not batch.get('skipped') and not self.cursor.metadata.get('interaction_skip_note')
-                          else '本轮未执行物体交互')
+            if batch or self.cursor.metadata.get('interaction_totals'):
+                headline,detail,_=memory.outcome(self.cursor.metadata)
+                summary='\n'.join(filter(None,(summary,detail)))
             message=headline+('\n'+summary if summary else '')
             self.owner.flow_label.setText(message)
             self.owner.status.setText(message)
@@ -1162,6 +1152,18 @@ class Workflow(C.QObject):
         o=self.owner; kind=data.get('event')
         try:
             review=getattr(self,'interaction_review',None)
+            if review and review.combined and self.phase=='interact':
+                if kind=='interaction_program':
+                    if data.get('verified_token')==review.token and data.get('token')==self.cursor.token:
+                        review.details.update(frame_id=data.get('frame_id'),method='下一次识别')
+                        self.record_review(review,'achieved')
+                        self.finish_interaction(confirmed=True,merged=True)
+                    return
+                # No matching positive receipt. Discard any speculative plan, never dispatch it.
+                if kind in ('interaction_empty','interaction_skipped','interaction_planned','error','fatal','vision_unavailable'):
+                    self.start_review(review)
+                    return
+            if kind=='interaction_program' and data.get('verified_token'):return
             if data.get('transfer_plan') and self.phase=='interact' and self.cursor.state=='running' and data.get('token')==self.cursor.token:
                 self.cursor.metadata['transfer_batch']['plan']=data['transfer_plan']
                 self.cursor.persist()
@@ -1210,6 +1212,14 @@ class Workflow(C.QObject):
                 from .task_status import initial_hands
                 if initial_hands(o.run)[arm]['state']=='holding':
                     self.await_free_hand('规划后所选手已有持物记录');return
+                expected=self.cursor.metadata.get('transfer_batch',{})
+                proposal=data.get('review_goal') or {}
+                if proposal and expected.get('plan') and not review:
+                    effect=expected['plan'][expected['phase']].get('goal')
+                    if effect and effect!=proposal.get('relation'):
+                        self.transfer_result('interaction_skipped',dict(transfer_source=data['transfer_source'],
+                                             text='候选动作与本步目标不同，重新识别'))
+                        return
                 self.phase='interact_motion'
                 self.mark_dispatch()
                 o.flow_label.setText('物体交互 · '+data['item_name']+' → '+data['container_name'])
@@ -1219,10 +1229,14 @@ class Workflow(C.QObject):
                 elif data.get('transfer_source'):
                     batch=self.cursor.metadata['transfer_batch']
                     token=f"{token}:transfer:{self.worker_request}"
+                    # A rescan found a candidate. Its follow-up check is a new observation.
+                    batch.pop('reobserved',None)
                     batch.update(motion_token=token,source=data['transfer_source'])
                     self.cursor.persist()
-                if data.get('review_unavailable'):self.cursor.warn('交互结果待复查：缺少容器参考')
-                if not review and data.get('review_goal') and self.cursor.step.get('interaction_correction'):
+                if review or data.get('transfer_source'):
+                    memory.attempt(self.cursor.metadata,data.get('transfer_source') or {},data,token,repair=bool(review))
+                    self.cursor.persist()
+                if not review and data.get('review_goal'):
                     from .interaction.result_review import ResultReview
                     review=self.interaction_review=ResultReview(token,data['review_goal'])
                     history=getattr(o,'interaction_history',None)
@@ -1456,6 +1470,8 @@ class Workflow(C.QObject):
                         picks=batch.pop('prior_picks')+occupied(o.run,receipt,{})
                         save_carry(o.run,dict(picks=picks))
                     self.cursor.metadata['pick_empty']=False
+                    row=memory.attempt(self.cursor.metadata,item,dict(arm=result.get('arm'),container_name='手中'),self.plan_id)
+                    row['status']='持物收回'
                     self.transfer_result('held',{})
                 elif self.cursor.step['kind']=='cleanup':
                     picked=self.candidates[self.candidate_index-1]
@@ -1518,64 +1534,117 @@ class Workflow(C.QObject):
             else:self.owner.flow_label.setText('航点已到达 · 等待身体和头部调姿完成')
         else: self.fail(data.get('text','导航失败或地图已变化'))
 
+    def request_transfer(self,previous=None):
+        o=self.owner
+        row=self.cursor.step
+        from .task_status import initial_hands
+        available=[arm for arm,hand in initial_hands(o.run).items() if hand['state']!='holding']
+        batch=self.cursor.metadata.get('transfer_batch',{})
+        if batch.get('step')!=self.cursor.step_id:
+            if batch:
+                meta=self.cursor.metadata
+                meta['prior_interaction_missing']=meta.get('prior_interaction_missing',0)+batch.get('skipped',0)
+                if batch.get('uncertain'):meta['interaction_incomplete']=True
+            batch=dict(step=self.cursor.step_id,phase=0,visited=[],placed=0,skipped=0)
+            self.cursor.metadata['transfer_batch']=batch
+        # Older sessions could include failed attempts in their successful history.
+        batch['visited']=[v for v in batch['visited'] if v.get('placed')]
+        extra=dict(transfer_phase=batch['phase'],visited=batch['visited'],transfer_plan=batch.get('plan'),
+                   receivers=batch.get('receivers',{}),broad_retry=bool(batch.get('reobserved')))
+        self.cursor.persist()
+        deferred=memory.blocked(batch)
+        if deferred:extra['deferred']=deferred
+        if batch.get('pending_items'):extra['pending_items']=batch['pending_items']
+        if batch.get('unfulfilled'):extra['unfulfilled']=list(batch['unfulfilled'])
+        if batch.get('reobserved'):
+            o.flow_label.setText('正在复扫剩余物品，已处理的物品不再抓取')
+        extra['request_review']=True
+        retry=batch.get('plan_failures')
+        if retry:extra['retry_sources']=[dict(box=v.get('box'),xyz=v.get('xyz')) for v in retry]
+        if previous:
+            extra['previous_review']=previous
+            extra['pending_items']=batch['source'].get('pending')
+        o.send('plan_interaction',instruction=row['target'],token=self.cursor.token,available=available,**extra,
+               target_offsets_by_arm_torso_mm=o.target_offsets.profiles(),grip_tightening_mm=o.grip_margin.value(),
+               grasp_speed_percent=o.grasp_speed.value())
+
     def await_free_hand(self,reason='双手都有持物记录',arm=None):
         self.cursor.metadata['interaction_wait_arm']=arm
         if arm in ('left','right'):
             reason=('指定左手' if arm=='left' else '指定右手')+'仍有持物记录'
         self.await_service('interaction_hands',reason+'。本步已保留。若已取走物品，请标记对应空爪，空手确认后继续本步。')
 
-    def transfer_result(self,kind,data):
+    def transfer_result(self,kind,data,*,merged=False):
         batch=self.cursor.metadata['transfer_batch']
         parts=batch['plan']
-        count=parts[batch['phase']]['count']
+        index=batch['phase']
+        count=parts[index]['count']
         if kind in ('placed','held') or (kind=='interaction_empty' and data.get('already_inside')):
             anchor=(data.get('transfer_source') or {}).get('destination') or data.get('destination')
             if parts[batch['phase']].get('goal'):
                 from .interaction.instance_binding import record_receiver
                 record_receiver(batch,parts[batch['phase']],anchor)
-        if kind=='held':
+        if kind in ('interaction_skipped','placed','unverified'):
+            from .interaction.transfer_request import note_plan_result
+            source=dict(data['transfer_source'])
+            pending=source.pop('pending',None)
+            note_plan_result(batch,source,data['text'] if kind=='interaction_skipped' else None)
+            if kind=='interaction_skipped':
+                memory.missed(self.cursor.metadata,source,data['text'])
+            elif kind=='unverified':
+                batch['uncertain']=True
+                batch['last_observation']=data['text']
+                batch.setdefault('pending_review',[]).append(source)
+                if not count and index not in batch.setdefault('unfulfilled',[]):batch['unfulfilled'].append(index)
+            elif kind=='placed':
+                batch['visited'].append(dict(source,placed=True))
+                batch['placed']+=1
+                batch['destination']=source.get('destination')
+            if count and len(batch['visited'])+len(batch.get('pending_review',()))>=count:
+                if batch.get('pending_review'):batch.setdefault('unfulfilled',[]).append(index)
+                batch['phase']+=1
+            # On failure rescan the scene. Do not move on using an outdated item queue.
+            batch['pending_items']=pending if kind=='placed' else None
+        elif kind=='held':
             batch['held']=batch.get('held',0)+1
-            batch['phase']+=1;batch['visited']=[]
+            batch['phase']+=1
         elif kind=='interaction_empty':
-            incomplete=count and not (count==1 and data.get('already_inside'))
-            retry=(data.get('reobserve') or incomplete) and not data.get('already_inside')
+            misses=batch.get('plan_failures',[])
+            if not data.get('already_inside') and memory.revisit(batch):
+                self.worker_request=None;self.phase='transfer_next'
+                self.cursor.persist();self.next();return
+            satisfied=bool(data.get('already_inside'))
+            missing=0 if satisfied and count==1 else max(0,count-len(batch['visited']))
+            audit=batch.pop('check_remaining',False)
+            retry=(audit or data.get('reobserve') or missing) and not satisfied and not misses
             if retry and not batch.get('reobserved'):
                 batch['reobserved']=True
                 self.worker_request=None;self.phase='transfer_next'
                 self.cursor.persist();self.next();return
-            if data.get('already_inside'):
+            if satisfied:
+                self.cursor.metadata.setdefault('interaction_satisfied',[]).append(parts[index]['select'])
                 batch['already_satisfied']=True
                 if data.get('destination'):batch['destination']=data['destination']
-            if incomplete or data.get('text'):
-                batch['last_observation']=data.get('text') or ('当前画面没有找到符合条件的'+parts[batch['phase']]['select'])
-            if data.get('text'):
-                self.cursor.warn(data['text'])
-                if not data.get('already_inside'):batch['uncertain']=True
-            index=batch['phase']
-            batch['phase']+=1
-            if incomplete or (data.get('reobserve') and not data.get('already_inside')):
-                done=sum(bool(v.get('placed')) for v in batch['visited'])
-                missing=max(0,count-len(batch['visited']))
-                batch['skipped']+=missing
+            reason='' if satisfied else (misses[0]['reason'] if misses else data.get('text'))
+            if reason:
+                self.cursor.warn(reason)
+                batch['last_observation']=reason
+            elif missing:
+                batch['last_observation']='当前画面没有找到符合条件的'+parts[index]['select']
+            batch['skipped']+=missing if count else len(misses)
+            if not satisfied and (reason or missing or data.get('reobserve')):
                 batch['uncertain']=True
+            if missing or (data.get('reobserve') and not satisfied):
+                done=len(batch['visited'])
                 self.cursor.warn(f'第{index+1}阶段复看后无可执行目标，已放{done}件'+(f'，要求{count}件' if count else ''))
-                if not done and not data.get('already_inside'):
-                    batch.setdefault('unfulfilled',[]).append(index)
+                if not done and not satisfied:batch.setdefault('unfulfilled',[]).append(index)
+            batch['phase']+=1
+        if batch['phase']!=index:
             batch['visited']=[]
-        else:
-            source=dict(data['transfer_source'],placed=kind=='placed')
-            batch['pending_items']=source.pop('pending',None)
-            batch['visited'].append(source)
-            if kind=='interaction_skipped':
-                batch['last_observation']=source['name']+'：'+data['text']
-                self.cursor.warn(batch['last_observation']);batch['skipped']+=1
-            else:
-                batch['placed']+=1
-                batch['destination']=source.get('destination')
-                if count and sum(bool(v.get('placed')) for v in batch['visited'])>=count:
-                    batch['phase']+=1;batch['visited']=[]
-        if kind in ('held','interaction_empty') or not batch['visited']:
+            batch.pop('plan_failures',None)
             batch.pop('pending_items',None)
+            batch.pop('pending_review',None)
+            batch.pop('check_remaining',None)
         from .interaction.transfer_request import requires_missing_output
         absent=batch.get('unfulfilled',[])
         while batch['phase']<len(parts) and requires_missing_output(parts,batch['phase'],absent):
@@ -1585,21 +1654,21 @@ class Workflow(C.QObject):
             absent.append(index)
             batch['phase']+=1
         batch.pop('reobserved',None)
-        self.cursor.effect='none';self.worker_request=None;self.phase='transfer_next'
+        self.cursor.effect='none'
+        if merged:
+            self.cursor.persist()
+            return
+        self.worker_request=None;self.phase='transfer_next'
         self.cursor.persist()
         if batch['phase']==len(parts):
             self.advance();return
         self.next()
 
-    def finish_interaction(self,note='',confirmed=False):
-        if defer_call(self.owner,self.finish_interaction,note,confirmed):return
+    def finish_interaction(self,note='',confirmed=False,merged=False):
+        if not merged and defer_call(self.owner,self.finish_interaction,note,confirmed):return
         review=getattr(self,'interaction_review',None)
-        if note and review and review.goal.get('relation')=='on' and not confirmed:
-            self.interaction_review=None
-            self.cursor.metadata.pop('interaction_delivered',None)
-            self.cursor.effect='none'
-            self.fail(review.goal['item']+' · '+note,before_motion=True)
-            return
+        if not confirmed and not note:note='未取得有效复核结果'
+        memory.mark(self.cursor.metadata,'已确认' if confirmed else '待复查',note)
         totals=self.cursor.metadata.setdefault('interaction_totals',dict(completed=0,confirmed=0))
         totals['completed']+=1
         totals['confirmed']+=int(confirmed)
@@ -1609,27 +1678,51 @@ class Workflow(C.QObject):
         self.cursor.metadata.pop('interaction_delivered',None)
         batch=self.cursor.metadata.get('transfer_batch',{})
         if batch.get('step')==self.cursor.step_id and batch.get('motion_token'):
+            if review and review.rechecking and not batch['plan'][batch['phase']]['count']:
+                batch['check_remaining']=True
             batch.pop('motion_token')
-            self.transfer_result('placed',dict(transfer_source=batch.pop('source')))
+            self.transfer_result('placed' if confirmed else 'unverified',
+                                 dict(transfer_source=batch.pop('source'),text=note),merged=merged)
         else:self.advance()
+
+    def start_review(self,review):
+        self.phase='interaction_review'
+        self.worker_request=None
+        review.combined=False
+        self.owner.flow_label.setText('正在复核 · '+memory.review_text(review.goal))
+        review.observe(self.owner.run/'preview.npz')
+        review.deadline=time.monotonic()+review.timeout_seconds
+        self.review_result(review)
+
+    def record_review(self,review,verdict):
+        entries=self.cursor.metadata.setdefault('interaction_reviews',[])
+        entries.append(dict(token=review.token,item=review.goal['item'],grip=review.goal['grip'],
+                            goal=review.goal['relation'],destination=review.goal['container'],
+                            verdict=verdict,**review.details))
+        del entries[:-24]
 
     def review_result(self,review):
         if not self.active or self.phase!='interaction_review' or self.interaction_review is not review:return
         if defer_call(self.owner,self.review_result,review):return
         if not review.result.done() and time.monotonic()<review.deadline:
+            if review.rechecking:
+                self.owner.flow_label.setText('首次复核不明确，正在换画面核对 · '+review.goal['item'])
             C.QTimer.singleShot(80,lambda:self.review_result(review))
             return
         verdict=review.result.result() if review.result.done() else 'unknown'
-        entries=self.cursor.metadata.setdefault('interaction_reviews',[])
-        detail=dict(review.details) if review.result.done() else {'reason':'视觉复核超时'}
-        entries.append(dict(token=review.token,item=review.goal['item'],grip=review.goal['grip'],
-                            verdict=verdict,**detail))
-        del entries[:-24]
+        if not review.result.done():review.details={'reason':'视觉复核超时'}
+        detail=review.details
+        self.record_review(review,verdict)
         if verdict=='achieved':self.finish_interaction(confirmed=True);return
         if review.repair_token:
-            self.finish_interaction('纠正动作完成，最终位置未确认');return
+            self.finish_interaction('补抓结束，'+str(detail.get('reason') or detail.get('relation') or '最终位置未确认'));return
         if verdict not in ('correctable','verify_geometry'):
-            self.finish_interaction('交互结果待复查 · '+detail.get('reason','未获明确结论'));return
+            prefix='再次复看仍未确认' if review.rechecking else '未确认到位'
+            self.finish_interaction(prefix+'，未重复抓取 · '+detail.get('reason','未获明确结论'));return
+        if not self.cursor.step.get('interaction_correction'):
+            self.finish_interaction(str(detail.get('relation') or '未确认到位')+'，未开启自动补抓');return
+        memory.mark(self.cursor.metadata,'重新规划',detail.get('relation') or '放置未到位')
+        self.cursor.persist()
         o=self.owner
         from .task_status import initial_hands
         try:
@@ -1638,7 +1731,12 @@ class Workflow(C.QObject):
             self.phase='interact'
             self.worker_request=None
             repair_goal=dict(review.goal)
-            if 'observed_boxes' in detail:repair_goal['observed_boxes']=detail['observed_boxes']
+            if 'observed_boxes' in detail:
+                repair_goal['observed_boxes']=detail['observed_boxes']
+                if detail.get('relation')=='完全在外':repair_goal['outside']=True
+            if repair_goal['relation']=='on' or repair_goal.get('outside'):
+                source=self.cursor.metadata['transfer_batch']['source']
+                repair_goal['source_anchor']={k:source.get(k) for k in ('box','xyz','camera')}
             o.send('plan_interaction',instruction=self.cursor.step['target'],token=self.cursor.token,
                    available=available,repair_goal=repair_goal,target_offsets_by_arm_torso_mm=o.target_offsets.profiles(),
                    grip_tightening_mm=o.grip_margin.value(),grasp_speed_percent=o.grasp_speed.value())
@@ -1653,7 +1751,9 @@ class Workflow(C.QObject):
             expected=(review.repair_token or review.token) if review else (
                 batch.get('motion_token',self.cursor.token) if batch.get('step')==self.cursor.step_id else self.cursor.token)
             if token!=expected:return
-            if not success:self.fail(text);return
+            if not success:
+                memory.mark(self.cursor.metadata,'动作中断',text)
+                self.fail(text);return
             if review:
                 if review.repair_token:
                     from .interaction.result_review import ResultReview
@@ -1662,11 +1762,20 @@ class Workflow(C.QObject):
                     review.inspection=getattr(previous,'inspection',None)
                     review.repair_token=token
                 self.cursor.metadata['interaction_delivered']=self.cursor.step_id
+                memory.mark(self.cursor.metadata,'待复核')
                 self.cursor.persist()
-                self.phase='interaction_review'
-                review.observe(self.owner.run/'preview.npz')
-                review.deadline=time.monotonic()+review.timeout_seconds
-                self.review_result(review)
+                previous=memory.next_check(review,batch)
+                if previous:
+                    self.phase='interact'
+                    self.worker_request=None
+                    review.combined=True
+                    self.owner.flow_label.setText('复核上一件，同时识别下一件')
+                    try:
+                        self.request_transfer(previous)
+                    except (OSError,ValueError) as exc:
+                        self.fail('复核请求失败：'+str(exc));return
+                    if self.worker_request is not None:return
+                self.start_review(review)
             else:self.finish_interaction()
             return
         if self.active and self.phase.startswith('dispose_'):

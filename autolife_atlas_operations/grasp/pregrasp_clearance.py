@@ -9,6 +9,7 @@ from .planning_control import VENDOR_IK_POSITION_TOLERANCE_M
 class PregraspClearance:
     def __init__(self, planner, tcp, product, start, goal, target=None):
         self.planner = planner
+        self.container_entry = bool(product.get('source_container'))
         self.tcp = np.asarray(tcp)
         surface = product.get("low_object_support") or {}
         normal = np.asarray(surface.get("normal", planner.cfg["up_torso"]), dtype=float)
@@ -21,6 +22,10 @@ class PregraspClearance:
         self.vertices = gripper_vertices(planner) - self.tcp
         self.hull_planes=None
         self.target=target
+        self.part_surface=None
+        if target is not None and product.get('part_surface'):
+            from .interaction.source_container import SourceClearance
+            self.part_surface=SourceClearance(planner,tcp,dict(walls=product['part_surface']))
         self.outline=None
         if (target is not None and product.get('grasp_outline_measured')
                 and product.get('measured_footprint_torso') is not None):
@@ -85,7 +90,11 @@ class PregraspClearance:
         if self.target is not None:
             jaws=(point-self.target)@self.axes+self.vertices@(rotation.T@self.axes)
             if np.all(jaws.min(axis=0)<self.half) and np.all(jaws.max(axis=0)>-self.half):
-                if self.outline is not None:
+                if self.part_surface is not None:
+                    # The empty space above a low body beside a tall grip is not solid.
+                    try:self.part_surface.check(point,rotation)
+                    except ValueError as exc:raise IKFailure("预抓途中夹爪扫到实测目标表面") from exc
+                elif self.outline is not None:
                     if self.outline_overlap(point,rotation):
                         raise IKFailure("移至预抓点途中夹爪扫入实测物体轮廓")
                 else:
@@ -126,6 +135,19 @@ class PregraspClearance:
             return direct
         except IKFailure:
             pass
+        if self.container_entry:
+            # Folding the wrist to point down can lower the fingertips halfway
+            # through the transit. Lift the midpoint, keeping its wrist branch.
+            mid={**start,**{n:(start[n]+goal[n])*.5 for n in names}}
+            point,rotation=self.planner.pose(mid,self.tcp)
+            rise=max(0.,self.end_height-self.height(point,rotation))+.05
+            try:
+                via=self.planner.solve(mid,self.tcp,point+self.normal*rise,rotation)
+                path=list(joint_transit(start,via,names))[:-1]+list(joint_transit(via,goal,names))
+                for q in path:self.check(q)
+                return path
+            except (IKFailure,CollisionFailure):
+                pass
         # Connect backwards from the selected pregrasp IK branch so the
         # final descent cannot jump between elbow configurations.
         point, rotation = self.planner.pose(goal, self.tcp)

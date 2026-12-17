@@ -47,7 +47,7 @@ def evaluate(segment,progress,order=0):
     return dict(zip(ALL_JOINTS,map(float,value)))
 
 
-def build(record,entry,limit_scale=1.):
+def build(record,entry,limit_scale=1.,*,transfer=False):
     # 整体速度大于100%时同步调整软件轨迹预算，避免后续重新压回100%。
     # 有界1～1.5倍；不修改原厂增益、驱动参数、关节位置及反馈超前保护。
     limit_scale=float(limit_scale)
@@ -60,9 +60,16 @@ def build(record,entry,limit_scale=1.):
             if record['keyframes'][k-1]['hold_sec']>0:continue
             for n in ALL_JOINTS:
                 a=(points[k][n]-points[k-1][n])/times[k-1];b=(points[k+1][n]-points[k][n])/times[k]
-                # This bound also guarantees nonnegative Bernstein coefficients
-                # of the derivative: no joint overshoot between taught poses.
-                if a*b>0:vel[k][n]=np.sign(a)*min(abs(a),abs(b))
+                # Same direction only. Limiting both slopes to 1.25 times the
+                # secant keeps the quintic derivative's Bernstein hull monotone.
+                if a*b>0:
+                    tangent=min(abs(a),abs(b))
+                    if transfer:
+                        # Each endpoint basis peaks below .2; bound the path change
+                        # to .25 degrees per joint. Preflight uses the same curve.
+                        tangent=min(1.25*tangent, .5*(abs(a)+abs(b)),
+                                    tangent+1.25/max(times[k-1],times[k]))
+                    vel[k][n]=np.sign(a)*tangent
         return [dict(start=points[i],target=points[i+1],v0=vel[i],v1=vel[i+1],seconds=t,
                      coefficients=coefficients(points[i],points[i+1],vel[i],vel[i+1],t),
                      reverse_coefficients=coefficients(points[i+1],points[i],vel[i+1],vel[i],-t))
@@ -106,10 +113,23 @@ def plan(record,entry,directory,*,local_timing=True):
     staged,phases=stage_action(record,entry)
     requested=float(record['speed_percent'])/100.
     limit_scale=max(1.,min(1.5,requested))
-    staged,segments=build(staged,entry,limit_scale=limit_scale)
+    transfer=bool(record.get('transfer_arm') and record.get('transfer_budget'))
+    if transfer:
+        # The head is stationary on generated transfers. Do not replay one
+        # encoder tick of drift between the planning snapshot and enable.
+        from control_center_joint_control.joint_definitions import group_joint_names
+        neck=group_joint_names('neck')
+        frames=staged['keyframes']
+        first=frames[0]['joints_deg']
+        current=measured_joints(entry)
+        if (all(abs(first[n]-current[n])<=.05 for n in neck) and
+                all(f['joints_deg'][n]==first[n] for f in frames for n in neck)):
+            for f in frames:
+                f['joints_deg'].update({n:current[n] for n in neck})
+    staged,segments=build(staged,entry,limit_scale=limit_scale,transfer=transfer)
     if local_timing and record.get('transfer_arm'):
         from .transfer_timing import retime
-        retime(staged,segments,phases,limit_scale)
+        retime(staged,segments,phases,limit_scale,record)
     # 身体段保持上一阶段夹持意图；不要把持物开口当作新的松爪目标。
     for segment,phase in zip(segments,phases):
         segment['hold_grippers']=phase[1]=='关节到位并停稳'

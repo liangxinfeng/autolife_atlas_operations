@@ -53,10 +53,19 @@ def motion(w, name, **extra):
     data=dict(arm='left',source={},base_anchor=[0,0,0],record={'keyframes':[]},seconds=1.,
               item_name=name,container_name='篮',transfer_source=source)
     data.update(extra)
+    # Normal workflow cases simulate a successful visual receipt separately
+    # from the action receipt. Review-specific tests supply their own verdict.
+    simulate='review_goal' not in extra and not w.workflow.interaction_review
+    if simulate:
+        step=w.simulated_intent[w.commands[-1][1]['transfer_phase']]
+        data['review_goal']=dict(item=name,container=data['container_name'],relation=step.get('goal','inside'),grip='body')
     with patch.object(w.studio,'execute') as execute:
         result(w,'interaction_planned',**data)
         result(w,'interaction_planned',**data)
         assert execute.call_count==1
+        if simulate:
+            review=w.workflow.interaction_review
+            review.observe=lambda _:review.result.set_result('achieved')
         return execute.call_args.args[0]
 
 
@@ -142,15 +151,16 @@ def test_table_then_basket_advances_only_after_release_receipt(window):
     w.workflow.action_done(motion(w,'水瓶'),True,'已放入篮子')
     assert w.workflow.cursor.state=='completed'
     assert w.workflow.cursor.metadata['transfer_batch']['placed']==2
+    assert '从篮取出并放到桌面' in w.status.text() and '放入篮' in w.status.text()
     editor.close()
 
 
 def test_all_skips_one_then_finishes(window):
     w=window;editor=begin(w,'把能归纳放置的全部放好',counts=(0,))
     result(w,'interaction_skipped',text='无原地路径',transfer_source=dict(name='物品A'))
-    assert w.commands[-1][1]['visited'][0]['name']=='物品A'
+    assert w.commands[-1][1]['visited']==[]
     w.workflow.action_done(motion(w,'物品B'),True,'完成')
-    assert len(w.commands[-1][1]['visited'])==2
+    assert [v['name'] for v in w.commands[-1][1]['visited']]==['物品B']
     result(w,'interaction_empty',text='另有物品归属不明确')
     batch=w.workflow.cursor.metadata['transfer_batch']
     assert (batch['placed'],batch['skipped'],batch['uncertain'])==(1,1,True)
@@ -275,9 +285,10 @@ def test_optional_interaction_review(window,verdict,repair):
                     assert w.workflow.cursor.state=='waiting'
                     editor.close();return
         assert w.commands[-1][1]['transfer_phase']==1
-        assert w.workflow.cursor.metadata['transfer_batch']['placed']==1
+        confirmed=int(verdict=='achieved')
+        assert w.workflow.cursor.metadata['transfer_batch']['placed']==confirmed
         w.workflow.action_done(motion(w,'水瓶'),True,'完成')
-        assert w.workflow.cursor.metadata['transfer_batch']['placed']==2
+        assert w.workflow.cursor.metadata['transfer_batch']['placed']==1+confirmed
         editor.close()
 
 
@@ -313,7 +324,10 @@ def test_corrective_motion_requires_final_observation_and_counts_once(window,las
     with patch('autolife_atlas_operations.interaction.result_review.ResultReview.observe',observe):
         initial=motion(w,item,review_goal=goal)
         w.workflow.action_done(initial,True,'完成')
-        assert w.commands[-1][1]['repair_goal']==dict(goal,observed_boxes=boxes)
+        expected=dict(goal,observed_boxes=boxes)
+        if relation=='完全在外':
+            expected.update(outside=True,source_anchor=dict(box=[.1,.1,.2,.2],xyz=None,camera=np.eye(4).tolist()))
+        assert w.commands[-1][1]['repair_goal']==expected
         repair=motion(w,item)
         w.workflow.action_done(repair,True,'纠正动作完成')
         w.workflow.action_done(repair,True,'重复回执')
@@ -356,7 +370,7 @@ def test_single_interaction_already_done_is_not_reported_as_execution(window):
     editor.close()
 
 
-def test_unconfirmed_table_release_does_not_count_or_start_next_item(window):
+def test_unconfirmed_table_release_does_not_count_but_allows_independent_item(window):
     w=window
     editor=begin(w,'先把篮内毛巾放在桌上再拿水瓶',True)
     goal=dict(item='毛巾',container='桌面',grip='pinch',relation='on')
@@ -364,8 +378,9 @@ def test_unconfirmed_table_release_does_not_count_or_start_next_item(window):
                lambda r,p:r.result.set_result('unknown')):
         token=motion(w,'毛巾',review_goal=goal)
         w.workflow.action_done(token,True,'机械臂已松爪')
-    assert w.workflow.cursor.state=='waiting'
+    assert w.workflow.cursor.state=='running' and w.commands[-1][1]['transfer_phase']==1
     assert not w.workflow.cursor.metadata['transfer_batch']['placed']
+    assert w.workflow.cursor.metadata['transfer_batch']['unfulfilled']==[0]
     assert not w.workflow.cursor.metadata.get('interaction_delivered')
     editor.close()
 
@@ -384,4 +399,209 @@ def test_two_starts_in_same_window_require_two_separate_action_receipts(window):
     assert w.workflow.phase=='interact_motion' and not w.workflow.cursor.metadata['transfer_batch']['placed']
     w.workflow.action_done(next_token,True,'完成')
     assert w.workflow.cursor.state=='completed' and w.workflow.cursor.metadata['transfer_batch']['placed']==1
+    editor.close()
+
+
+def test_same_towel_can_succeed_after_planning_failure(window):
+    w=window;editor=begin(w,'毛巾入篮',counts=(1,))
+    source=dict(name='毛巾',box=[.1,.1,.2,.2],xyz=None,camera=np.eye(4).tolist())
+    result(w,'interaction_skipped',text='预抓无解',transfer_source=source)
+    cmd=w.commands[-1][1]
+    assert not cmd['visited'] and not cmd.get('deferred') and cmd['transfer_phase']==0
+    assert w.workflow.cursor.metadata['transfer_batch']['skipped']==0
+    w.workflow.action_done(motion(w,'毛巾'),True,'放置完成')
+    b=w.workflow.cursor.metadata['transfer_batch']
+    assert w.workflow.cursor.state=='completed' and b['placed']==1 and b['skipped']==0
+    assert not b.get('plan_failures') and not b.get('uncertain')
+    editor.close()
+
+
+def test_two_failures_preserve_first_reason_and_do_not_follow_to_next_phase(window):
+    w=window;editor=begin(w,'把毛巾放好，再收水杯',counts=(1,1))
+    source=dict(name='毛巾',box=[.2,.1,.4,.3],xyz=None,camera=np.eye(4).tolist())
+    for text in ['夹爪与实测障碍相交','预抓无解']:
+        result(w,'interaction_skipped',text=text,transfer_source=source)
+    cmd=w.commands[-1][1]
+    assert not cmd['visited'] and len(cmd['deferred'])==1
+    result(w,'interaction_empty',text='未找到符合条件的毛巾')
+    b=w.workflow.cursor.metadata['transfer_batch']
+    assert b['phase']==1 and b['skipped']==1 and b['placed']==0 and b['unfulfilled']==[0]
+    assert '夹爪与实测障碍相交' in b['last_observation']
+    assert not w.commands[-1][1].get('deferred')
+    w.workflow.action_done(motion(w,'水杯'),True,'放置完成')
+    assert w.workflow.cursor.state=='completed'
+    editor.close()
+
+
+def test_same_name_other_location_remains_eligible():
+    from autolife_atlas_operations.interaction.transfer_request import deferred,note_plan_result
+    f=dict(depth=np.ones((40,40)))
+    a=dict(name='水杯',box=[.1,.1,.2,.3],xyz=None,camera=np.eye(4).tolist())
+    b=dict(a,box=[.55,.1,.7,.35])
+    state={}
+    note_plan_result(state,a,'首次无解')
+    note_plan_result(state,dict(a,box=[.11,.10,.21,.3]),'再次无解')
+    note_plan_result(state,b,None)
+    phase=dict(deferred=state['plan_failures'])
+    assert len(phase['deferred'])==1 and phase['deferred'][0]['attempts']==2
+    assert deferred(a['box'],phase,f,np.eye(4)) and not deferred(b['box'],phase,f,np.eye(4))
+
+
+def multi_item(w,correction):
+    editor=begin(w,'桌面所有东西入篮',correction,counts=(0,))
+    w.simulated_intent[0]['goal']='inside'
+    return editor
+
+
+def combined_motion(w,name,request,x):
+    src=dict(name=name,box=[x,.1,x+.08,.21],xyz=None,camera=np.eye(4).tolist(),
+             destination=dict(box=[.32,.6,.8,.91]))
+    goal=dict(item=name,grip='body',relation='inside',container='篮',reference_photo='private',
+              evidence_request=request)
+    t=motion(w,name,transfer_source=src,review_goal=goal)
+    w.workflow.action_done(t,True,'完成')
+    return t
+
+
+@pytest.mark.parametrize('enabled',[False,True])
+def test_batch_check_uses_next_request_once_and_rejects_stale_receipts(window,enabled):
+    w=window
+    editor=multi_item(w,enabled)
+    m=w.workflow.cursor.metadata
+    names=['纸杯','毛巾','瓶子','纸团']
+    for i,name in enumerate(names):
+        token=combined_motion(w,name,w.request,.11*i)
+        assert w.commands[-1][1]['previous_review']['token']==token
+        assert w.commands[-1][1]['request_review']
+        assert m['transfer_batch']['placed']==i
+        result(w,'interaction_program',verified_token='old')
+        assert m['transfer_batch']['placed']==i
+        result(w,'interaction_program',verified_token=token,frame_id=i)
+        result(w,'interaction_program',verified_token=token,frame_id=i)
+        assert m['transfer_batch']['placed']==i+1
+        assert w.workflow.phase=='interact'
+    result(w,'interaction_empty',text='')
+    assert len(w.commands)==5
+    assert w.workflow.cursor.state=='completed'
+    assert m['interaction_totals']=={'completed':4,'confirmed':4}
+    assert [r['name'] for r in m['interaction_items']]==names
+    assert 'private' not in json.dumps(m)
+    assert all(r['status']=='已确认' for r in m['interaction_items'])
+    editor.close()
+
+
+@pytest.mark.parametrize('enabled,first,last',[
+    (False,'correctable',None),(True,'unknown',None),(True,'correctable','achieved'),
+    (True,'correctable','correctable'),(True,'verify_geometry','unknown')])
+def test_batch_same_object_needs_a_verdict_before_another_motion(window,enabled,first,last):
+    w=window
+    editor=multi_item(w,enabled)
+    m=w.workflow.cursor.metadata
+    responses=iter([first,last])
+    def observe(review,packet):
+        review.result.set_result(next(responses))
+    with patch('autolife_atlas_operations.interaction.result_review.ResultReview.observe',observe):
+        token=combined_motion(w,'水杯',w.request,.12)
+        result(w,'interaction_empty',review_only=True)
+        if last:
+            assert 'repair_goal' in w.commands[-1][1] and not m['transfer_batch']['visited']
+            new=motion(w,'水杯')
+            w.workflow.action_done(token,True,'旧操作')
+            assert w.workflow.phase=='interact_motion'
+            w.workflow.action_done(new,True,'补抓结束')
+        assert bool(w.commands[-1][1].get('deferred'))==(last!='achieved')
+        assert len(w.commands[-1][1]['visited'])==int(last=='achieved')
+        result(w,'interaction_empty',text='')
+    assert len(m['interaction_items'])==1
+    assert m['interaction_items'][0]['attempts']==(2 if last else 1)
+    assert m['interaction_totals']==dict(completed=1,confirmed=int(last=='achieved'))
+    assert m['transfer_batch']['placed']==int(last=='achieved')
+    assert w.workflow.cursor.state=='completed'
+    assert sum('repair_goal' in cmd for _,cmd in w.commands)==int(bool(last))
+    editor.close()
+
+
+def test_missing_review_does_not_promote_a_release_or_unblock_dependent_step(window):
+    w=window;editor=begin(w,'放到篮子，然后拿起那个篮子',counts=(1,1))
+    w.simulated_intent[1].update(source='receiver_as_pickup')
+    w.workflow.action_done(motion(w,'纸杯',review_goal=None,review_unavailable=True),True,'完成')
+    m=w.workflow.cursor.metadata
+    assert not m['transfer_batch']['placed'] and not m['transfer_batch'].get('receivers')
+    assert m['transfer_batch']['unfulfilled']==[0,1]
+    assert m['interaction_totals']==dict(completed=1,confirmed=0)
+    assert len(w.commands)==1
+    editor.close()
+
+
+def test_failed_item_gets_one_more_try_only_after_scene_progress(window):
+    w=window;editor=multi_item(w,True)
+    a=dict(name='纸杯',box=[.4,.1,.5,.2],xyz=None,camera=np.eye(4).tolist())
+    for _ in range(2):result(w,'interaction_skipped',text='放置受限',transfer_source=a)
+    assert w.commands[-1][1]['deferred']
+    w.workflow.action_done(motion(w,'其他物品'),True,'完成')
+    result(w,'interaction_empty',text='')
+    assert not w.commands[-1][1].get('deferred')
+    result(w,'interaction_skipped',text='仍无解',transfer_source=a)
+    result(w,'interaction_empty',text='')
+    assert w.workflow.cursor.state=='completed'
+    rows=w.workflow.cursor.metadata['interaction_items']
+    assert [(r['name'],r['attempts']) for r in rows]==[('其他物品',1),('纸杯',3)]
+    editor.close()
+
+
+def test_table_result_rejects_an_inside_verdict(window):
+    w=window;editor=begin(w,'把筐里的东西拿出来摆在台面',counts=(1,))
+    w.simulated_intent[0].update(origin='筐',goal='on',destination='台面')
+    goal=dict(item='杯子',container='筐',grip='body',relation='inside')
+    with patch.object(w.studio,'execute') as execute:
+        result(w,'interaction_planned',arm='left',review_goal=goal,transfer_source=dict(name='杯子'),
+               seconds=1.,item_name='杯子',container_name='筐')
+        execute.assert_not_called()
+    assert w.workflow.cursor.metadata['transfer_batch']['placed']==0
+    assert w.commands[-1][1]['transfer_phase']==0
+    assert w.workflow.cursor.metadata['interaction_items'][0]['status']=='规划重试'
+    editor.close()
+
+
+def test_inspector_and_workflow_use_effects_not_total_release_count():
+    from autolife_atlas_operations.interaction.task_memory import outcome
+    held=dict(goal='held',status='持物收回',arm='right',name='遥控器',origin='纸盒')
+    title,note,tone=outcome(dict(interaction_items=[held]))
+    assert ('持物' in title and '放入' not in note and '右手' in note and tone=='done')
+    placed=dict(goal='on',status='已确认',destination='托盘',origin='筐',name='毛巾')
+    title,note,tone=outcome(dict(interaction_items=[held,placed],interaction_totals=dict(completed=1,confirmed=1)))
+    assert '从筐取出并放到托盘' in note and '右手' in note and tone=='done'
+    title,note,tone=outcome(dict(interaction_items=[held],interaction_totals=dict(completed=1,confirmed=0)))
+    assert '部分' in title and '待复查' in note and tone=='warn'
+
+
+@pytest.mark.parametrize('verdict,more',[('achieved',False),('achieved',True),('unknown',False),('unknown',True)])
+def test_next_item_after_conflicting_review(window,verdict,more):
+    w=window
+    editor=multi_item(w,False)
+    m=w.workflow.cursor.metadata
+    first=combined_motion(w,'纸团',w.request,.11)
+    result(w,'interaction_program',verified_token=first,frame_id=123)
+    def recheck(r,_):
+        r.rechecking=True
+        r.details.update(first_observation={'reason':'定位框与物品归属不一致'},frame_id=125)
+        r.result.set_result(verdict)
+    with patch('autolife_atlas_operations.interaction.result_review.ResultReview.observe',recheck):
+        second=combined_motion(w,'小件',w.request,.25)
+        result(w,'interaction_empty',review_only=True)
+    assert m['interaction_reviews'][-1]['token']==second
+    assert bool(w.commands[-1][1].get('deferred'))==(verdict=='unknown')
+    result(w,'interaction_empty',text='')
+    assert w.workflow.cursor.state=='running' and w.commands[-1][1]['broad_retry']
+    assert len(w.commands[-1][1]['visited'])==1+int(verdict=='achieved')
+    assert bool(w.commands[-1][1].get('deferred'))==(verdict=='unknown')
+    if more:
+        third=combined_motion(w,'包装袋',w.request,.47)
+        result(w,'interaction_program',verified_token=third,frame_id=130)
+    result(w,'interaction_empty',text='')
+    assert w.workflow.cursor.state=='completed'
+    assert m['interaction_totals']==dict(completed=2+int(more),confirmed=1+int(verdict=='achieved')+int(more))
+    assert sum(bool(cmd.get('broad_retry')) for _,cmd in w.commands)==1
+    assert not any('repair_goal' in cmd for _,cmd in w.commands)
+    if verdict=='unknown':assert '已结束' in w.flow_label.text() and '待复查' in w.flow_label.text()
     editor.close()

@@ -49,6 +49,15 @@ def carry_goal(cfg, source, names):
     return {**source,**dict(zip(names,map(float,values)))}
 
 
+def level_carry_rise(product, up_torso, nominal_rise):
+    """Extra height above the ready TCP. Both sides use the measured contact as origin."""
+    from .gripper_contact_geometry import upright_grip
+    if (product.get('source_container') or 'part_axis' not in product or
+            not upright_grip(product['part_axis'],up_torso)):
+        return 0.
+    return max(0.,.060-float(nominal_rise))
+
+
 def validate_carry_plan(plan,names):
     cfg=plan['config']
     if not cfg.get('fixed_carry_enabled',False):return
@@ -60,19 +69,28 @@ def validate_carry_plan(plan,names):
         raise ValueError('缺少已检查的固定持物路径，请重新规划')
     goal=carry_goal(cfg,plan['source_q'],names)
     endpoint=segments[-1]['waypoints'][-1]
-    if segments[-1].get('return_strategy')=='level_payload':
+    strategy=segments[-1].get('return_strategy')
+    if strategy in ('level_payload','level_container_exit'):
         from autolife_handeye_calibration_306.core import Kinematics
         from autolife_handeye_calibration_306.verification_core import wrist_frame
-        if not continuous or 'payload_frame_wrist' not in plan['product']:
+        reference=(plan['product'].get('source_container') if strategy=='level_container_exit'
+                   else 'payload_frame_wrist' in plan['product'])
+        if not continuous or not reference:
             raise ValueError('保持载物朝向的收回缺少接触参考')
         fk=Kinematics(cfg['urdf_path'])
         def tool(q):
             pose=fk.fk('Link_Zero_Point',wrist_frame(cfg),{**plan['source_q'],**q})
             return pose[:3,3]+pose[:3,:3]@plan['tcp'],pose[2,:3]
         end,vertical=tool(endpoint)
-        _,at_contact=tool(segments[-2]['waypoints'][-1])
-        if not (np.linalg.norm(end-tool(goal)[0])<=.005 and vertical@at_contact>=np.cos(np.deg2rad(4.))):
-            raise ValueError('收回终点位置或载物朝向与抓取计划不符')
+        contact,at_contact=tool(segments[-2]['waypoints'][-1])
+        expected,_=tool(goal)
+        # FK above is in the base frame. Only the contact axis is in the torso frame.
+        expected[2]+=level_carry_rise(plan['product'],plan['up_torso'],expected[2]-contact[2])
+        error=np.linalg.norm(end-expected)
+        if not error<=.005:
+            raise ValueError(f'收回终点与计划相差 {error*1000:.1f} 毫米')
+        if not vertical@at_contact>=np.cos(np.deg2rad(4.)):
+            raise ValueError('收回终点载物倾角与抓取时相差超过 4°')
     elif any(not np.isfinite(endpoint[n]) or abs(endpoint[n]-goal[n])>1e-6 for n in names):
         raise ValueError('持物终点与固定姿态不一致，请重新规划')
     start=segments[-2]['waypoints'][-1]

@@ -48,7 +48,7 @@ class BasketTransferTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             release_geometry(self.frame,self.camera,cfg,self.towel,self.towel,source,DEFAULTS)
 
-    def test_elongated_item_fits_measured_strip_at_its_grasp_heading(self):
+    def test_elongated_item_prefers_clear_support_independent_of_heading(self):
         from autolife_atlas_operations.interaction.table_transfer import release_geometry
         from autolife_atlas_operations.demo_config import DEFAULTS
         item=np.zeros_like(self.towel);item[12:18,20:72]=True
@@ -59,7 +59,9 @@ class BasketTransferTest(unittest.TestCase):
         result=solve(table)
         self.assertTrue(len(result['landings'])>0)
         cross=np.zeros_like(item);cross[40:119,120:142]=True
-        with self.assertRaises(ValueError):solve(cross)
+        for p in solve(cross)['landings']:
+            self.assertAlmostEqual(p[2],.5,places=3)
+        with self.assertRaises(ValueError):solve(np.zeros_like(cross))
 
     def test_source_grounding_requires_separate_item_and_holder(self):
         import json
@@ -214,6 +216,37 @@ class BasketTransferTest(unittest.TestCase):
             else:
                 with self.assertRaises(ValueError):exterior_patch(self.frame,self.camera,cfg,layers,goal)
 
+    def test_foreground_edge_does_not_expand_receiver(self):
+        from autolife_atlas_operations.interaction.basket_transfer import receiver_surface
+        cfg=dict(depth_scale_m=.001,depth_range_m=(.1,3.))
+        item=np.zeros_like(self.towel)
+        item[40:70,54:85]=True
+        self.depth[40:70,85:88]=660
+        uv,points=receiver_surface(self.basket,self.frame,self.camera,cfg,item)
+        self.assertGreater(len(points),2500)
+        self.assertLess(np.max(points[:,2]),.80)
+        item[:]=False
+        item[41:63,106:122]=True
+        self.basket[item]=False
+        with self.assertRaisesRegex(ValueError,'已在容器开口'):
+            destination(self.frame,self.camera,cfg,item,self.basket,'shell')
+
+    def test_outside_retry_corrects_a_coarse_box_only_for_the_same_item(self):
+        from autolife_atlas_operations.interaction.basket_transfer import exterior_patch,measured_rim,surface
+        cfg=dict(depth_scale_m=.001,depth_range_m=(.1,3.))
+        _,wall=surface(self.basket,self.frame,self.camera,cfg)
+        rim,mouth=measured_rim(wall)
+        boxes=np.array([[15,60,42,87],[85,20,155,78]])
+        layers=[dict(mask=m,box=b) for m,b in zip((self.towel,self.basket),boxes)]
+        item,container=(boxes/[180,120,180,120]).tolist()
+        anchor=dict(box=item,xyz=None,camera=self.camera.tolist())
+        wrong=[.42,.8,.5,1.]
+        goal=dict(outside=True,source_anchor=anchor,observed_boxes=[wrong,container],rim=rim,mouth=mouth)
+        self.assertIsNone(exterior_patch(self.frame,self.camera,cfg,layers,goal))
+        for changed in [dict(outside=False),dict(source_anchor=dict(anchor,box=wrong)),dict(observed_boxes=[item,wrong])]:
+            with self.subTest(change=changed),self.assertRaisesRegex(ValueError,'对应区域'):
+                exterior_patch(self.frame,self.camera,cfg,layers,dict(goal,**changed))
+
     def test_towel_already_inside(self):
         self.towel[:] = False
         self.towel[44:52,110:125] = True
@@ -237,7 +270,7 @@ class BasketTransferTest(unittest.TestCase):
         cfg=dict(depth_scale_m=.001,depth_range_m=(.1,3.))
         _,cloud=surface(self.basket,self.frame,self.camera,cfg)
         rim,mouth=measured_rim(cloud)
-        for name,grip in [('纸团','pinch'),('折叠包装','pinch'),('水瓶','body'),('未登记的硬物','body')]:
+        for name,grip in [('纸团','pinch'),('折叠包装','pinch'),('水瓶','body'),('未登记的硬物','body'),('薄壁容器','shell')]:
             for x0,x1,relation in [(26,61,'完全在外'),(67,111,'部分在内部分在外')]:
                 with self.subTest(name=name,relation=relation):
                     mask=np.zeros_like(self.basket);mask[49:65,x0:x1]=True
@@ -253,13 +286,39 @@ class BasketTransferTest(unittest.TestCase):
                         self.assertLess(np.where(layers[0]['mask'])[1].max(),85)
                     pick=layers[0]
                     dest=destination(self.frame,self.camera,cfg,pick['mask'],self.basket,grip,pick.get('body_mask'))
-                    self.assertEqual(dest['body_xy'] is not None,grip=='body')
+                    self.assertEqual(dest['body_xy'] is not None,grip in ('body','shell'))
                     goal['observed_boxes'][0]=[.8,.8,.9,.9]
                     with self.assertRaisesRegex(ValueError,'对应区域'):
                         exterior_patch(self.frame,self.camera,cfg,layers,goal)
 
 
 class TransferRoutingTest(unittest.TestCase):
+    def test_shape_retaining_shell_enters_open_then_lifts_straight(self):
+        from unittest.mock import Mock,patch
+        from autolife_atlas_operations.interaction import transfer_trajectory as tr
+        pick=np.array([.4,.1,.12])
+        points=np.array([[.4,.07],[.4,.13]]*20)
+        basket=dict(mouth=np.array([.54,.1,.23]),bottom=.07,grip='shell',body_xy=points,
+                    hull=np.array([[.46,0],[.65,0],[.65,.2],[.46,.2]],np.float32))
+        c=dict(T_wrist_tool_quat_xyzw=[0.,0.,0.,1.],target_offset_torso_mm=[0.,0.,0.])
+        pool=Mock()
+        pool.fk.fk.return_value=np.eye(4)
+        pool.arm_config.return_value=(c,np.zeros(3))
+        planner=pool.native_planner.return_value
+        planner.names=['joint']
+        planner.solve.return_value={'joint':0}
+        for arm,margin in [('left',50.),('right',3.)]:
+            with (self.subTest(arm=arm),patch.object(tr,'execution_record',return_value={}) as record,
+                  patch.object(tr,'check_execution'),patch.object(tr,'closing_command',return_value={'target_deg':160}) as close):
+                side,_,path=tr.basket_route({'joint':0},{},pool,[arm],lambda a:(pick,basket),margin,lambda:False)
+                self.assertEqual(side,arm)
+                np.testing.assert_allclose(path[1]-path[0],[.09,0,0],atol=1.e-8)
+                np.testing.assert_allclose(path[2][:2],path[1][:2])
+                self.assertTrue(record.call_args.args[0]['overhead'])
+                self.assertAlmostEqual(close.call_args.args[0],.06)
+                self.assertAlmostEqual(close.call_args.args[1],min(4.8,margin))
+
+
     def test_other_free_arm_runs_after_first_candidate_or_grasp_point_fails(self):
         from types import SimpleNamespace
         from unittest.mock import Mock,patch
@@ -382,6 +441,57 @@ class TransferTimingTest(unittest.TestCase):
                                                list(evaluate(segments[i+1],0.,order).values()),atol=1e-7)
 
 
+
+
+def test_generic_pickup_is_not_an_instruction_to_invert_a_vessel():
+    from autolife_atlas_operations.interaction.task_semantics import _requires_inversion,_separate_roles
+    for sentence in ('盒中物品都拿出来放桌上','不要把篮子倒过来，逐件取出','把装着瓶子的篮子放在桌面'):
+        assert not _requires_inversion(sentence)
+    assert _requires_inversion('把豆子倒进碗里')
+    row=dict(物品='收纳盒里的小工具',来源容器='左边的收纳盒')
+    _separate_roles(row)
+    assert row['物品']=='小工具'
+
+
+def test_table_location_prefers_free_interior_but_keeps_accessible_alternatives():
+    from autolife_atlas_operations.interaction.table_transfer import ranked_landings
+    x,y=np.mgrid[-60:61,-45:46]
+    points=np.c_[x.ravel(),y.ravel(),np.zeros(x.size)]*.005
+    table=dict(minimum=points.min(0),maximum=points.max(0))
+    for side in [-1,1]:
+        pick=np.array([.29*side,.19])
+        options=ranked_landings(points,table,[],pick)
+        assert np.linalg.norm(options[0][:2])<.01 and len(options)==4
+        assert min(np.linalg.norm(p[:2]-pick) for p in options)<.17
+        blocked=np.linalg.norm(points[:,:2],axis=1)<.085
+        other=ranked_landings(points[~blocked],table,points[blocked],pick)
+        assert all(np.linalg.norm(p[:2])>.085 for p in other)
+
+
+def test_surface_relation_needs_the_right_observed_support():
+    from autolife_atlas_operations.interaction import table_transfer as t
+    import json
+    from unittest.mock import patch
+    goal=dict(item='毛巾',container='矮几',endpoint='local',phase={'origin':'筐'},receiver_box=[.1,.1,.6,.9])
+    reply=dict(物品框=[200,300,420,550],承托面框=[100,100,610,900],当前承托='指定平面')
+    for variant,expected in [({},'achieved'),({'物品框':None},'unknown'),({'承托面框':[610,100,920,890]},'unknown'),
+                             ({'当前承托':'原容器'},'correctable'),({'当前承托':'其他'},'unknown')]:
+        with patch.object(t,'ask',return_value=(json.dumps(dict(reply,**variant)),'stop')):
+            assert t.assess_table(goal,b'image',{})==expected
+
+
+def test_source_is_context_not_a_pickup():
+    from autolife_atlas_operations.interaction import table_transfer as t
+    import json
+    from unittest.mock import Mock,patch
+    holder=[200,150,680,610]
+    reply=dict(来源框=holder,桌面框=[10,60,930,990],物品=[dict(名称='收纳盒',框=holder,承托='来源容器内'),
+                         dict(名称='蓝毛巾',框=[260,180,510,500],承托='来源容器内')])
+    phase=dict(origin='收纳盒',select='东西',destination='桌面',count=0)
+    frame=dict(image=np.zeros((60,100,3),np.uint8),depth=np.zeros((60,100),np.uint16))
+    with patch.object(t,'ask',return_value=(json.dumps(reply),'stop')):
+        item,_,_=t.survey_table(Mock(),frame,np.eye(4),dict(depth_scale_m=.001,depth_range_m=(.1,2.)),phase,[])
+        assert item['item_name']==item['verify_name']=='蓝毛巾'
 
 class SemanticTransferTest(unittest.TestCase):
     def test_inside_instance_does_not_hide_same_named_object_outside(self):
@@ -570,3 +680,44 @@ class ContainmentReviewTest(unittest.TestCase):
                     self.assertEqual(detail['relation'],relation)
 
 
+    def test_fresh_recheck_resolves_conflict_without_reusing_a_stale_frame(self):
+        import cv2,json,time
+        from unittest.mock import Mock,patch
+        from autolife_atlas_operations.interaction import result_review as rr,basket_transfer as bt
+        image=np.full((240,320,3),80,np.uint8)
+        jpeg=cv2.imencode('.jpg',image)[1].tobytes()
+        goal=dict(item='物品',relation='inside',container='接收容器',endpoint='http://127.0.0.1:1234',
+                  receiver_box=[.142,.345,.406,.696],reference_photo=bt.reference_photo(image[106:121,79:88]))
+        first=dict(物品框=[246,444,274,504],容器框=[142,294,444,594],结论='完全在外')
+        for match,location,expected in [('是','容器内部','achieved'),('否','容器内部','unknown'),
+                                        ('是','容器外部','unknown'),('不确定','看不清','unknown')]:
+            review=rr.ResultReview('t',goal)
+            ids=iter([83547,83547,83548])
+            def decode(_):return jpeg,dict(frame_id=next(ids),received=time.monotonic())
+            replies=[(json.dumps(first),'stop'),(json.dumps(dict(与特写相同=match,承托位置=location)),'stop')]
+            with self.subTest(match=match,location=location),patch.object(rr,'decode_packet',decode),patch.object(bt,'ask',side_effect=replies) as ask:
+                review.observe(Mock())
+                self.assertEqual(review.result.result(3),expected)
+                review.observe(Mock())
+                self.assertEqual(ask.call_count,2)
+                self.assertNotEqual(ask.call_args.args[2],jpeg)
+                self.assertEqual(review.details['first_observation']['frame_id'],83547)
+                self.assertEqual(review.details['frame_id'],83548)
+                self.assertNotIn('reference_photo',json.dumps(review.details))
+
+    def test_fast_receipt_unreadable_and_stale_frames(self):
+        from unittest.mock import Mock,patch
+        import time
+        from autolife_atlas_operations.interaction import result_review as rr
+        for ids,verdicts,expected in [([1],['achieved'],'achieved'),([1],['correctable'],'correctable'),
+                                       ([1,2],['unknown','achieved'],'achieved'),
+                                       ([1,2],[ValueError('坏回复'),'correctable'],'correctable'),
+                                       ([1,1],['unknown'],'unknown')]:
+            frames=iter(ids)
+            def decode(_):return b'jpeg',dict(frame_id=next(frames,ids[-1]),received=time.monotonic())
+            review=rr.ResultReview('t',dict(relation='on'))
+            with self.subTest(ids=ids,expected=expected),patch.object(rr,'decode_packet',decode),patch.object(rr,'assess',side_effect=verdicts) as assess:
+                review.observe(Mock())
+                self.assertEqual(review.result.result(3),expected)
+                self.assertEqual(assess.call_count,len(verdicts))
+                self.assertEqual(review.rechecking,len(ids)>1)

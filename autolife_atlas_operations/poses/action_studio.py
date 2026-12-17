@@ -167,6 +167,8 @@ class ActionExecutor(Q.QWidget):
     def __init__(self, owner):
         super().__init__(); self.owner = owner; self.bridge = None; self.panel = None
         self.node = None; self.job = None; self._ros = False; self.sync_session = None; self.sync_exit_ok = True
+        # A transfer can be the first action. Only explicit, current-session goals override feedback.
+        self.gripper_targets = {}
         self.library = location(owner.root, 'data/fixed_actions')
         self.layout_ = Q.QVBoxLayout(self)
         self.note = Q.QLabel('模型编辑与模拟不驱动真机。固定轨迹只适用于已示教的相对位置；不能感知门阻力或环境变化。')
@@ -231,6 +233,7 @@ class ActionExecutor(Q.QWidget):
             self.bridge.destroy_node()
             if handle: handle.close()
             self.bridge = None
+        self.gripper_targets = {}
 
     def execute(self, token, record, *, preserve_grippers_at_entry=False,visual_source=None,visual_base_anchor=None,keep_session=False,disposal_targets=None,pickup_hold=None,passive_arm=None,retract_to=None,observe_return=None):
         # 已有保持会话直接复用，禁止先退出再重复逐轴使能。
@@ -281,7 +284,7 @@ class ActionExecutor(Q.QWidget):
         if session is None:return
         self.sync_session=None
         try:
-            ok=session.close(preserve_grippers=True) if getattr(self,'gripper_targets',{}) else session.close()
+            ok=session.close(preserve_grippers=True) if self.gripper_targets else session.close()
         except Exception as exc:
             ok=False
             if self.bridge:self.bridge._event('轨迹SYNC退出异常：'+str(exc),'error')
@@ -304,7 +307,6 @@ class ActionExecutor(Q.QWidget):
                 self.bridge._publish_vendor(self.bridge._whole_body_pub, {
                     GROUPS[g]['command_key']: [measured_position(n,self.bridge._current[n]) for n in group_joint_names(g)]
                     for g in ('neck','left_arm','right_arm','leg_waist')})
-                from .teaching_motion import measured_position
                 try:
                     jaws = {side+'_gripper_target_joints_position': [measured_position(
                         'Joint_'+side.title()+'_Gripper', self.bridge._current['Joint_'+side.title()+'_Gripper'])]
@@ -328,9 +330,13 @@ class ActionExecutor(Q.QWidget):
             rclpy.spin_once(self.bridge, timeout_sec=0.)
             if time.monotonic()>=deadline:break
         if not self.job:
+            if getattr(self,'pending_open',None):
+                from .dual_cleanup import observe_release
+                observe_release(self)
             from .pose_manual_session import keep_idle
             keep_idle(self)
             return
+        self.pending_open=None
         j = self.job; b = self.bridge
         # 保留准备阶段证据，而不只记录到点/报错；便于区分反馈跳变和真实运动。
         now_trace=time.monotonic()
@@ -469,7 +475,7 @@ class ActionExecutor(Q.QWidget):
                 if j.get('disposal_targets'):
                     from .teaching_motion import measured_joints
                     from .pose_execution_profile import pose_record,read_speed
-                    source=measured_joints(b._current);source.update(getattr(self,'gripper_targets',{}))
+                    source=measured_joints(b._current);source.update(self.gripper_targets)
                     target={**source,**j['disposal_targets']}
                     j['record']=pose_record(target,source,read_speed(self.owner.root),'丢垃圾收尾')
                 if j.get('selected_targets'):
@@ -477,7 +483,7 @@ class ActionExecutor(Q.QWidget):
                     if source_changed(b._current,j['selected_source']):raise ValueError('末端调节准备期间姿态改变，请重新取当前末端')
                     # 未选择的关节使用刚确认的实测保持值，夹爪保留当前执行意图。
                     from .teaching_motion import measured_joints
-                    target=measured_joints(b._current);target.update(getattr(self,'gripper_targets',{}));target.update(j['selected_targets'])
+                    target=measured_joints(b._current);target.update(self.gripper_targets);target.update(j['selected_targets'])
                     j['record']['keyframes'][0]['joints_deg']=target
                 if j.get('prepared') and any(abs(b._current[n]-v)>(2. if 'Gripper' in n else .5) for n,v in j['plan_entry'].items()):
                     # Regenerate entry from current feedback after enabling, using the same taught action.
@@ -487,9 +493,10 @@ class ActionExecutor(Q.QWidget):
                     j['record'],segments,self.teaching_phases=j.pop('prepared')
                 else:
                     from .teaching_trajectory import plan
-                    entry=dict(b._current);entry.update(getattr(self,'gripper_targets',{}))
+                    entry=dict(b._current);entry.update(self.gripper_targets)
                     j['record'],segments,self.teaching_phases=plan(
-                        j['record'],entry,location(self.owner.root, 'data/fixed_actions'),local_timing=False)
+                        j['record'],entry,location(self.owner.root, 'data/fixed_actions'),
+                        local_timing=bool(j['record'].get('transfer_budget')))
                 if j.get('preserve_grippers_at_entry') and (self.owner.run/'held_object.json').is_file():
                     from .held_receipt import ActionPayload,current_payload
                     held=current_payload(self.owner.run)
@@ -526,6 +533,10 @@ class ActionExecutor(Q.QWidget):
                         flow=self.owner.workflow
                         if flow.active and flow.cursor.token==j['token']:
                             flow.cursor.metadata['pick_empty']=True
+                if (j['token'].startswith('pose-workspace-') and 'grippers' in j['record']['groups']
+                        and len(j['record']['keyframes'])-1 not in j['record'].get('keep_grippers_at',())):
+                    from .dual_cleanup import manual_release
+                    manual_release(self,j['record']['keyframes'][-1]['joints_deg'])
                 self.job = None; self.panel.setEnabled(True)
                 if j.get('keep_session'):
                     self._close_visual_base();self.manual_session=True

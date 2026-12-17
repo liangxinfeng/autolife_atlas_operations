@@ -1,6 +1,6 @@
 """姿态串沿一条共同曲线推进：反馈限制减慢整段，不把各轴单独裁切。"""
 import math,time
-from control_center_joint_control.joint_definitions import GROUPS,GRIPPER_JOINTS,JOINT_LIMITS,group_joint_names
+from control_center_joint_control.joint_definitions import ALL_JOINTS,GROUPS,GRIPPER_JOINTS,JOINT_LIMITS,group_joint_names
 from .teaching_trajectory import evaluate_path
 
 
@@ -28,6 +28,37 @@ def before_tick(node):
         node._cancel_action('同步姿态超过原有到位期限，已停止；未跳过关节跟随检查')
 
 
+def _limited_step(segment, start, stop, current, limits, target):
+    """Find the farthest permitted point on the same monotone quintic.
+
+    Only joints outside their tracking window at the new sample can constrain
+    the advance. Solve on those scalar curves, then evaluate the full pose once.
+    """
+    blocked = [n for n,limit in limits if abs(target[n]-current[n]) > limit]
+    if not blocked:
+        return stop, target
+    origin = evaluate_path(segment,start)
+    if any(abs(origin[n]-current[n]) > limit for n,limit in limits):
+        return start, origin
+    bounds = dict(limits)
+    for n in blocked:
+        lo,hi = start,stop
+        a,b,c,d,e,f = segment['coefficients'][:,ALL_JOINTS.index(n)].tolist()
+        measured,limit = current[n],bounds[n]
+        for _ in range(24):
+            u = (lo+hi)*.5
+            error = ((((f*u+e)*u+d)*u+c)*u+b)*u+a-measured
+            if abs(error) <= limit:
+                lo = u
+            else:
+                hi = u
+        stop = lo
+    pose = evaluate_path(segment,stop)
+    if any(abs(pose[n]-current[n]) > limit+1.e-9 for n,limit in limits):
+        return start, origin
+    return stop, pose
+
+
 def progress(node,state,segment,requested):
     clock=state.setdefault('synchronized_clock',dict(progress=0.))
     previous=float(clock['progress']);requested=max(previous,min(1.,float(requested)))
@@ -37,12 +68,24 @@ def progress(node,state,segment,requested):
     tracking_group = segment.get('transfer_arm_group')
     tracking_joints = group_joint_names(tracking_group) if tracking_group else ()
     arm_lead = lead * segment.get('arm_tracking_scale', 1.)
+    if tracking_group and segment.get('continuous_boundary') and previous < requested < 1.:
+        # Rebalance a short last sample over at most three ticks. Recompute
+        # from accepted progress after any feedback delay, never catch up.
+        ticks=(1.-previous)/(requested-previous)
+        if ticks < 3. and ticks % 1. < .7:
+            requested=min(requested,previous+(1.-previous)/math.ceil(ticks))
     # Limit the advance in geometric progress. Invert the timing only twice per
     # cycle instead of for every point tested by the feedback bisection.
     path_time=segment.get('path_time')
     if path_time:
         previous=path_time.at(previous,0)[0]
         requested=path_time.at(requested,0)[0]
+    if tracking_group:
+        bounds = [(n, arm_lead if n in tracking_joints else lead) for n in names]
+        accepted, pose = _limited_step(segment,previous,requested,node._current,bounds,
+                                      evaluate_path(segment,requested))
+        clock['progress'] = state['progress'] = path_time.progress(accepted) if path_time else accepted
+        return pose
     def within(u):
         q=evaluate_path(segment,u)
         return all(math.isfinite(float(node._current[n])) and abs(q[n]-node._current[n])<=(arm_lead if n in tracking_joints else lead)+1e-9 for n in names)
@@ -71,5 +114,14 @@ def publish_body(node,state,desired,frame):
         values=[command[n] if n in command else float(node._controller_target[n]) for n in group_joint_names(group)]
         if not all(map(math.isfinite,values)):raise ValueError('保持目标无效：'+group)
         payload[GROUPS[group]['command_key']]=values
-    if names:node._publish_vendor(node._whole_body_pub,payload)
+    if names:
+        segments = getattr(node, 'teaching_segments', None)
+        if segments:
+            segment = segments[state['frame_index']]
+            if segment.get('transfer_owner'):
+                from .transfer_stream import active_stream
+                link = active_stream(node, segment['transfer_owner'])
+                if link is not None:
+                    link.attach(payload, segment.get('transfer_arm_group'), segment.get('hold_grippers'))
+        node._publish_vendor(node._whole_body_pub,payload)
     state['commanded_values'].update(command)

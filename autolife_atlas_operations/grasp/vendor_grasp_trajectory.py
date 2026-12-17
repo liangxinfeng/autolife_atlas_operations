@@ -13,7 +13,7 @@ from autolife_handeye_calibration_306.verification_trajectory import JointPath
 from control_center_joint_control.joint_definitions import GROUPS
 
 
-def timed_samples(path, caps, accels, path_speed_limit=None, *, return_progress=False, acceleration_share=.40, single_peak=False):
+def timed_samples(path, caps, accels, path_speed_limit=None, *, return_progress=False, acceleration_share=.40, single_peak=False, local_peaks=False):
     """离线前后扫描定时：只在曲率大的局部减速，不把整段一同拖慢。
 
     q'=dq/ds；关节加速度=q''·路径速度²+q'·路径加速度。
@@ -37,12 +37,31 @@ def timed_samples(path, caps, accels, path_speed_limit=None, *, return_progress=
     for i in range(len(s)-2,-1,-1):
         a=min(acceleration[i+1],acceleration[i])
         speeds[i]=min(speeds[i],np.sqrt(speeds[i+1]**2+2*a*(s[i+1]-s[i])))
-    if single_peak:
+    if local_peaks:
+        # Smooth only bursts shorter than one acceleration/deceleration pair.
+        # A long straight section after a bend can accelerate independently.
+        from scipy.ndimage import minimum_filter1d, maximum_filter1d
+        t = np.r_[0., np.cumsum(2*np.diff(s)/np.maximum(speeds[:-1]+speeds[1:],1.e-9))]
+        grid = np.linspace(0., t[-1], len(s))
+        width = 2*int(.20/grid[1])+1
+        profile = np.interp(grid, t, speeds)
+        opened = maximum_filter1d(minimum_filter1d(profile, width), width)
+        local = np.minimum(speeds, np.interp(t, grid, opened))
+    if single_peak or local_peaks:
         # Suppress short accelerations between neighbouring bends. The largest
         # admissible speed remains the peak; no joint or curvature cap is raised.
         peak = int(np.argmax(speeds))
         speeds[:peak] = np.minimum.accumulate(speeds[:peak][::-1])[::-1]
         speeds[peak+1:] = np.minimum.accumulate(speeds[peak+1:])
+    if local_peaks:
+        # Keep the old single peak as a floor. Reapply the acceleration
+        # envelope in squared speed after interpolating to path distance.
+        v2 = np.maximum(speeds, local)**2
+        cost = np.r_[0., np.cumsum(2*np.diff(s)*np.minimum(acceleration[:-1], acceleration[1:]))]
+        v2 = np.minimum.accumulate(v2-cost)+cost
+        v2 = np.minimum.accumulate((v2+cost)[::-1])[::-1]-cost
+        speeds = np.sqrt(np.maximum(v2,0.))
+        speeds[0] = speeds[-1] = 0.
     intervals=2*np.diff(s)/np.maximum(speeds[:-1]+speeds[1:],1e-9)
     stamps=np.r_[0.,np.cumsum(intervals)]
     duration=max(.3,float(stamps[-1]))
@@ -106,15 +125,13 @@ def build_blocks(plan, cfg, *, pregrasp_boundary=None):
     """预抓/抓点连续通过；闭爪后抬起/收回连续通过，不在路径采样点等待。"""
     names = plan['controlled_joints']
     source = plan['source_q']
-    speed = float(cfg.get('vendor_grasp_arm_speed_deg_s', 60.))
-    waist_speed = float(cfg.get('vendor_grasp_waist_speed_deg_s', 20.))
-    if not 0 < speed <= 120 or not 0 < waist_speed <= 30:
-        raise ValueError('原厂抓取轨迹速度配置无效')
-    from .grasp_speed import checked_percent
-    scale=checked_percent(cfg.get('grasp_speed_percent',100.))/100.
-    speed*=scale;waist_speed*=scale
+    from .grasp_speed import motion_budget, ARM_ACCEL, WAIST_ACCEL
+    budget=motion_budget(cfg)
+    scale=budget['grasp_speed_percent']/100.
+    speed=budget['vendor_grasp_arm_speed_deg_s']*scale
+    waist_speed=budget['vendor_grasp_waist_speed_deg_s']*scale
     caps = np.array([waist_speed if n in BODY else speed for n in names])
-    accels = np.array([80. if n in BODY else 240. for n in names])*scale*scale
+    accels = np.array([WAIST_ACCEL if n in BODY else ARM_ACCEL for n in names])*scale*scale
     pending = []; blocks = []
     for segment in plan['segments']:
         pending.append(segment)
@@ -134,7 +151,8 @@ def build_blocks(plan, cfg, *, pregrasp_boundary=None):
             grid,speed_caps=np.asarray(speed_profile,float).T
             if not np.isfinite(grid).all() or np.any(np.diff(grid)<=0):raise ValueError('进爪时序无效')
             limit=lambda s:np.interp(s,grid,speed_caps)
-        smooth_return = bool(blocks) and plan.get('carry_timing_version') == 2
+        version = plan.get('carry_timing_version')
+        smooth_return = bool(blocks) and version in (2, 3)
         if smooth_return:
             limit = lambda s: return_speed_limit(path, s)
         if pregrasp_boundary is not None and pending[0]['phase']=='pregrasp':
@@ -145,7 +163,8 @@ def build_blocks(plan, cfg, *, pregrasp_boundary=None):
             pregrasp_boundary.append(float(np.interp(prefix.length,progress,np.arange(len(progress)))))
         else:
             sampled,duration=timed_samples(path,caps,accels,limit,acceleration_share=.48,
-                                          single_peak=smooth_return)
+                                          single_peak=smooth_return and version==2,
+                                          local_peaks=smooth_return and version==3)
         blocks.append(dict(name='接近并夹取' if not blocks else '抬起并收回',
             carrying=bool(blocks), close_after=segment['phase']=='grasp',
             duration_sec=float(duration),
@@ -326,6 +345,11 @@ class NativeTrajectoryAdapter:
                 for i,(n,*_) in enumerate(GROUPS['leg_waist']['joints']):
                     if n not in active:
                         values[i] = actual[n]
+        if self.plan.get('carry_timing_version') == 3 and not arms_only:
+            from .transfer_stream import active_stream
+            link = active_stream(self.node, self.side)
+            if link is not None:
+                link.attach(payload, self.side+'_arm', True)
         self.node._publish_vendor(self.node._whole_body_pub, payload)
         self.node._last_operator_activity = time.monotonic()
         self.last = q

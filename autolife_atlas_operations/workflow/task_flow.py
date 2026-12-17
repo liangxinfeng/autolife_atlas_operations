@@ -24,6 +24,11 @@ def full_record(record):
         if record['transfer_arm'] not in ('left', 'right'):
             raise ValueError('入篮执行手臂无效')
         result['transfer_arm'] = record['transfer_arm']
+        if 'transfer_budget' in record:
+            from .grasp_speed import motion_budget
+            if not isinstance(record['transfer_budget'],dict):
+                raise ValueError('交互运动速度配置无效')
+            result['transfer_budget']=motion_budget(record['transfer_budget'])
     if 'trajectory' in record:
         from .teaching_track import check_hash
         meta=record['trajectory'];indices=meta['indices'];speeds=meta['speeds']

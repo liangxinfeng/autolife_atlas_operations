@@ -84,6 +84,8 @@ class ManualHoldSession(PositionSyncSession):
                 self.requested=False
                 raise ValueError('原厂保持使能拒绝：'+result.message)
             # 原厂已确认保持式 ASYNC→HOME→SYNC；此时才认定硬件就绪。
+            from .transfer_stream import accept_ticket
+            accept_ticket(n,result)
             self.accepted_at=now;self.active=True;n._hardware_ready=True
         super().tick()
         from .pose_start_ready import feedback_issue

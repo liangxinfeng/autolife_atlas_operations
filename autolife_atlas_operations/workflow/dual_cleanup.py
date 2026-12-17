@@ -69,6 +69,47 @@ def clear_manual_hands(run,expected,sides):
     save_carry(run,dict(picks=keep))
 
 
+def manual_release(engine,targets):
+    """A successful operator opening is evidence only for the command's own hand."""
+    from control_center_joint_control.joint_definitions import JOINT_LIMITS
+    run=getattr(engine.owner,'run',None)
+    engine.pending_open=None
+    if not run or not (run/'held_object.json').is_file():return
+    try:
+        held=inventory(run)
+        jaws={side:gripper_name(side) for side in held}
+        opening={s:(n,JOINT_LIMITS[n][0]) for s,n in jaws.items()
+                 if n in targets and abs(targets[n]-JOINT_LIMITS[n][0])<=1.}
+        if opening:
+            import time
+            engine.pending_open=(held,opening,time.monotonic()+2.)
+            observe_release(engine)
+    except (KeyError,TypeError,ValueError,OSError):
+        engine.pending_open=None
+
+
+def observe_release(engine):
+    """Reconcile late jaw feedback without delaying or publishing any motion."""
+    import time
+    if not getattr(engine,'pending_open',None):return
+    held,opening,until=engine.pending_open
+    bridge=engine.bridge
+    if time.monotonic()>until or bridge is None:
+        engine.pending_open=None
+        return
+    if not bridge._is_feedback_fresh():return
+    sides={side for side,(name,limit) in opening.items()
+           if abs(bridge._current.get(name,float('inf'))-limit)<=8.
+           and not getattr(bridge,'_details',{}).get(name,{}).get('communication_lost',True)}
+    if not sides:return
+    engine.pending_open=None
+    try:
+        clear_manual_hands(engine.owner.run,held,sides)
+    except (KeyError,TypeError,ValueError,OSError):return
+    remaining={s:j for s,j in opening.items() if s not in sides}
+    if remaining:engine.pending_open=({s:v for s,v in held.items() if s not in sides},remaining,until)
+
+
 def save_carry(run, group):
     from .core import atomic_json
     atomic_json(run/'cleanup_carry.json', {k:group[k] for k in ('picks','released') if k in group})

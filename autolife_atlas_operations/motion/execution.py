@@ -51,9 +51,16 @@ def passive_feedback(q, reference, fixed, native, reported, report, measured_pat
                 f'碰撞预检参考姿态已改变：{joint} 偏差{delta:.2f}，需要按当前姿态重新规划')
 
 
-def hold_groups(node,groups,*,endpoint=None):
+def hold_groups(node,groups,*,endpoint=None,preflight=False):
     """Cancel this executor's pending goals and hold fresh measured positions."""
     if not node._hardware_ready:return
+    if preflight and not node._is_feedback_fresh():
+        # Static validation can occupy the thread that services the prepared
+        # bridge. Drain pending feedback only. Never hold from a stale sample.
+        for _ in range(10):
+            rclpy.spin_once(node,timeout_sec=0.)
+            if not node._hardware_ready or node._is_feedback_fresh():break
+        if not node._hardware_ready:raise ValueError('准备退出时保持使能已失效')
     from .teaching_motion import measured_position
     q=node.snapshot();payload={}
     if endpoint is not None:q={**q,**endpoint}
@@ -687,7 +694,9 @@ def main(argv=None,prepared=None):
                     finished_return = False
                     fault = exc
                     record.update(status='stopped', reason=str(exc))
-            handoff_ok = finished_return or attempt_cleanup(cleanup_errors,'hold',lambda:hold_groups(node,groups))
+            pending=prepared is not None and 'preflight_complete' not in timings
+            handoff_ok = finished_return or attempt_cleanup(cleanup_errors,'hold',
+                lambda:hold_groups(node,groups,preflight=pending))
             if session is not None:
                 closed=attempt_cleanup(cleanup_errors,'sync_close',
                     lambda:bool(session.close(preserve_grippers=True) if retain_grip or node.preserve_loaded_grippers else session.close()))

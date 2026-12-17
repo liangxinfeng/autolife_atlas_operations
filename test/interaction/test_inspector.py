@@ -111,3 +111,48 @@ def test_only_latest_click_keeps_multiple_requests_and_rejects_late_reviews(tmp_
     reopened=Inspector(owner,owner)
     assert reopened.calls.count()==1 and instruction in reopened.round_label.text()
     reopened.close();d.close();owner.close()
+
+
+def test_overview_never_marks_a_trajectory_as_executed(tmp_path):
+    from types import SimpleNamespace as NS
+    app=Q.QApplication.instance() or Q.QApplication([])
+    owner=Q.QWidget();owner.root=tmp_path
+    h=owner.interaction_history=TraceHistory(owner)
+    plan=[dict(select='毛巾',destination='左篮',goal='inside'),dict(select='杯子',goal='held')]
+    cursor=NS(task_id='click',metadata={'transfer_batch':{'plan':plan}},state='running',step={'kind':'interact'})
+    flow=owner.workflow=NS(cursor=cursor,phase='interact')
+    h.start_round('click',10,'收好毛巾，再拿起杯子')
+    d=Inspector(owner,owner)
+    def update(**e):
+        h.accept(dict(request=10,phase=0,step='s',**e))
+        d.show_overview()
+    update(kind='progress',attempts=12,previous_stage='转运',arm='left')
+    assert '转运' in d.note_line.text() and d.values[-1].text()=='12 个' and not d.calls.count()
+    update(kind='handoff',title='interaction_planned',detail={'arm':'right','item_name':'毛巾'})
+    assert d.headline.text()=='轨迹已生成' and d.values[2].text()=='右手'
+    flow.phase='interact_motion';d.show_overview()
+    assert d.headline.text()=='正在执行动作'
+    cursor.state='waiting';cursor.reason='等待处理';d.show_overview()
+    assert d.note_line.text()==cursor.reason
+    cursor.state='completed';d.show_overview()
+    assert '未执行' in d.headline.text()
+    cursor.metadata['interaction_totals']=dict(completed=1,confirmed=0);d.show_overview()
+    assert '视觉确认 0 件' in d.note_line.text()
+    cursor.metadata['interaction_totals']['confirmed']=1;d.show_overview()
+    assert '已确认' in d.headline.text()
+    d.close();owner.close()
+
+
+def test_late_events_do_not_overwrite_current_item_or_add_a_progress_log(tmp_path):
+    app=Q.QApplication.instance() or Q.QApplication([])
+    owner=Q.QWidget();owner.root=tmp_path;h=owner.interaction_history=TraceHistory(owner)
+    h.start_round('a',20,'夹起杯子')
+    h.accept(dict(request=20,kind='handoff',title='interaction_program',detail={'transfer_plan':['旧格式']}))
+    h.accept(dict(request=21,kind='progress',arm='right',attempts=3))
+    h.accept(dict(request=20,kind='progress',arm='left',attempts=4))
+    d=Inspector(owner,owner)
+    assert h.probe['arm']=='right' and d.calls.count()==1
+    assert d.values[2].text()=='右手试算'
+    h.start_round('b',22,'其他任务')
+    assert not h.probe and not h.current and not d.calls.count()
+    d.close();owner.close()

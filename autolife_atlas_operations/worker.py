@@ -169,13 +169,18 @@ def main():
                 return q,camera_transform(calibration,fk,q,frame)
             def overlay_items(values):
                 return [dict(id=v['id'],name=v['name'],box=list(v['box']),mask_contours=display_contours(v)) for v in values]
-            def project_live_path(points,source_q,*,base_coordinates=False):
+            from .interaction import grip_guide
+            def project_live_path(points,source_q,*,base_coordinates=False,jaws=None,arm=None,preview=False,trace=None):
                 # Pin planned points in the stationary chassis frame. Head/body
                 # motion is reprojected from fresh FK; navigation invalidates it.
                 from .demo_protocol import check_base_anchor
                 path_calibration=calibration
                 ground=fk.fk('Link_Zero_Point',TORSO,source_q)
-                fixed=np.asarray(points) if base_coordinates else np.asarray(points)@ground[:3,:3].T+ground[:3,3]
+                fixed=np.asarray(points).reshape(-1,3)
+                if trace:
+                    fixed=np.vstack((fixed[[-5,-2]],trace))
+                if jaws is not None:fixed=np.vstack((fixed,jaws))
+                if not base_coordinates:fixed=fixed@ground[:3,:3].T+ground[:3,3]
                 try:anchor=robot.base_sample()
                 except ValueError:anchor=None
                 def project(frame):
@@ -185,7 +190,11 @@ def main():
                     camera_ground=display_fk.fk('Link_Zero_Point',TORSO,current)@camera_transform(path_calibration,display_fk,current,frame,robot_id=cfg.get('robot_id'))
                     inv=np.linalg.inv(camera_ground);points=fixed@inv[:3,:3].T+inv[:3,3]
                     if np.any(points[:,2]<=.05):raise ValueError('路径已离开相机前方')
-                    return cv2.projectPoints(points,np.zeros(3),np.zeros(3),frame['K'],frame['D'])[0][:,0,:].tolist()
+                    pixels=cv2.projectPoints(points,np.zeros(3),np.zeros(3),frame['K'],frame['D'])[0][:,0,:].tolist()
+                    if jaws is None:return pixels
+                    path=pixels[:-len(jaws)]
+                    if trace:path=dict(curve=path[2:],contacts=path[:2])
+                    return dict(path=path,grip=grip_guide.projected_grip(pixels[-len(jaws):],arm,preview))
                 return project
             def public_items():
                 return [{'id':v['id'],'name':v['name'],'box':v['box'],'mask_contours':display_contours(v),'matched':v['product'] is not None,
@@ -213,6 +222,7 @@ def main():
             visual=VisualActions(root,run,cfg,robot,snapshot,transform,fk,perception,store)
             from .cleanup_enrollment import CleanupEnrollment
             cleanup_enrollment=CleanupEnrollment()
+            evidence=None
             while True:
                 try:cmd=commands.get(timeout=.2)
                 except queue.Empty:
@@ -229,9 +239,9 @@ def main():
                 has_second_contact=False
                 try:
                     action=cmd['action']
-                    perception.qwen.interaction = action=='plan_interaction' or (action=='plan' and bool(cmd.get('interaction_pick')))
+                    perception.qwen.interaction = action in ('plan_interaction','visual_trajectory_sketch') or (action=='plan' and bool(cmd.get('interaction_pick')))
                     active.set(None)
-                    if perception.qwen.interaction:
+                    if perception.qwen.interaction and action!='visual_trajectory_sketch':
                         ctx = Inspection(root,ident,lambda data: emit('interaction_trace',trace=data),
                                          model_name=lambda:getattr(perception.qwen,'model_name',''),
                                          step=cmd.get('trace_step',''),phase=cmd.get('trace_phase',0))
@@ -248,7 +258,15 @@ def main():
                         emit(action,request_id=ident,**payload)
                         continue
                     if action.startswith('visual_'):
-                        try:emit('visual_result',visual_id=cmd['visual_id'],action=action,result=visual.handle(cmd))
+                        try:
+                            if action=='visual_trajectory_sketch':
+                                from .interaction.visual_sketch import trajectory_preview
+                                visual.cancelled(cmd)
+                                result=trajectory_preview(perception.qwen,snapshot(),cmd['instruction'])
+                                visual.cancelled(cmd)
+                            else:
+                                result=visual.handle(cmd)
+                            emit('visual_result',visual_id=cmd['visual_id'],action=action,result=result)
                         except Exception as exc:emit('visual_result',visual_id=cmd['visual_id'],action=action,error=str(exc))
                         continue
                     if action in ('prepare','auto_prepare','plan','standalone_place','demo_place'):
@@ -657,54 +675,77 @@ def main():
                         (run/'depth_quality.json').unlink(missing_ok=True)
                         store.reload()
                         def plan_transfer(q,ordinary_target=None):
+                            nonlocal evidence
                             from .interaction.transfer_trajectory import basket_route
-                            from .interaction.basket_transfer import destination
+                            from .interaction.scene import TransferScene
                             from .grasp_geometry import same_nominal_camera
                             from .demo_protocol import check_base_anchor
                             check_base_anchor(robot.base_sample(),interaction_anchor)
-                            destinations={};targets={}
+                            geometry_scene=TransferScene(root,interaction_frame,cfg,layers,material_grip,
+                                                         candidate,contact_camera,contact_model)
+                            destinations=geometry_scene.destinations
+                            targets={};guide={}
+                            def show_grip(side,point,rotation,preview,turn=0.):
+                                observed=point-guide[side]
+                                jaws=grip_guide.glyph(point,rotation,observed)
+                                if preview:
+                                    camera.overlay.set_path(project_live_path([],q,base_coordinates=True,
+                                        jaws=jaws,arm=side,preview=True),ident)
+                                else:
+                                    guide.update(jaws=jaws,turn=round(float(np.rad2deg(turn)),1),
+                                        pitch=round(float(np.rad2deg(np.arctan2(-rotation[2,0],np.linalg.norm(rotation[:2,0])))),1),
+                                        # The closing axis remains horizontal when the tips point straight down.
+                                        yaw=round(float(np.rad2deg(np.arctan2(-rotation[0,1],rotation[1,1]))),1))
                             def interaction_target(side):
                                 if side not in targets:
                                     arm_cfg,_=arm_pool.arm_config(side,cfg)
                                     data,digest=profiles.resolve(arm_cfg)
                                     key='reference' if digest==calibration_sha or same_nominal_camera(data,calibration) else digest
                                     view=camera_base if key=='reference' else fk.fk('Link_Zero_Point',TORSO,observed_q)@camera_transform(data,fk,observed_q,interaction_frame)
-                                    surface_release=bool(candidate and candidate.get('surface_release'))
-                                    if key not in destinations:
-                                        table_geometry=None
-                                        if surface_release:
-                                            from .interaction.table_transfer import release_geometry
-                                            from .demo_config import load as place_settings
-                                            table_geometry=release_geometry(interaction_frame,view,cfg,layers[0]['mask'],layers[1]['mask'],
-                                                layers[0].get('origin_mask'),place_settings(root))
-                                        destinations[key]=destination(interaction_frame,view,cfg,layers[0]['mask'],layers[1]['mask'],material_grip,layers[0].get('body_mask'),layers[1].get('release_sites',()),
-                                            holder_contact=contact_camera if candidate and candidate.get('rim_pick') else None,table_geometry=table_geometry)
-                                        destinations[key]['vertical_departure']=bool(candidate and candidate.get('vertical_departure'))
-                                        if 'origin_mask' in layers[0]:
-                                            from .interaction.source_container import measure_source
-                                            measured=measure_source(interaction_frame,view,cfg,layers[0]['mask'],layers[0]['origin_mask'])
-                                            if measured is None:
-                                                raise ValueError('未从深度确认所指物品在来源容器内')
-                                            destinations[key]['source_container']=measured
-                                        if contact_model is not None:
-                                            destinations[key]['grip_site']=contact_model
+                                    dest=geometry_scene.measure(key,view)
                                     if contact_camera is None:
                                         point,_=ordinary_target(side,arm_cfg)
                                     else:
                                         pick_base=view[:3,:3]@contact_camera+view[:3,3]
                                         torso=fk.fk('Link_Zero_Point',TORSO,q)
                                         point=(pick_base-torso[:3,3])@torso[:3,:3]
-                                    targets[side]=point,destinations[key]
+                                    if contact_camera is None:
+                                        torso=fk.fk('Link_Zero_Point',TORSO,q)
+                                        world=torso[:3,:3]@point+torso[:3,3]
+                                        hint=grip_guide.preference(layers[0].get('grip_advice'),layers[0]['mask'],
+                                            view,interaction_frame['K'],world)
+                                        if hint:dest=dict(dest,grip_hint=hint)
+                                    torso=fk.fk('Link_Zero_Point',TORSO,q)
+                                    guide[side]=torso[:3,:3]@np.asarray(arm_cfg['target_offset_torso_mm'])*.001
+                                    if cmd.get('retry_contact'):
+                                        dest=dict(dest,retry_contact=True)
+                                    targets[side]=point,dest
                                 return targets[side]
+                            trace=[]
                             arm,record,points=basket_route(q,resolve_workspace_reset(root,cfg),arm_pool,cmd['available'],
-                                interaction_target,cmd.get('grip_tightening_mm',5.),lambda:(run/'stop').exists())
+                                interaction_target,cmd.get('grip_tightening_mm',5.),lambda:(run/'stop').exists(),show_grip=show_grip,trace=trace)
                             check_base_anchor(robot.base_sample(),interaction_anchor)
-                            camera.overlay.set_path(project_live_path(points,q,base_coordinates=True),ident)
-                            review={}
+                            camera.overlay.set_path(project_live_path(points,q,base_coordinates=True,jaws=guide.get('jaws'),arm=arm,trace=trace),ident)
+                            goal=targets[arm][1]
+                            advice=goal.get('grip_hint')
+                            fold=goal.get('raised_contact')
+                            # The last six task points are invariant, including when an entry bend is needed.
+                            observed_pick=points[-5]-guide[arm]
+                            if advice and fold and np.allclose(observed_pick,fold['contact'],atol=1e-6):
+                                advice=grip_guide.with_patch(advice,fold)
+                            review=dict(grip_hint=advice,release_turn_deg=guide.get('turn',0.),
+                                        grip_yaw_deg=guide.get('yaw'),grip_pitch_deg=guide.get('pitch'))
+                            if goal.get('source_container') and contact_camera is None:
+                                torso=fk.fk('Link_Zero_Point',TORSO,q)
+                                original=torso[:3,:3]@targets[arm][0]+torso[:3,3]
+                                shift=observed_pick-original
+                                if np.linalg.norm(shift)>.0001:review['grip_shift_mm']=np.round(shift*1000,1).tolist()
                             if cmd.get('request_review') and candidate and candidate.get('surface_release'):
                                 from .interaction.basket_transfer import reference_photo
                                 review_phase={k:v for k,v in phase.items() if k!='bound_boxes'}
-                                review['review_goal']=dict(relation='on',phase=dict(review_phase,select=layers[0]['name'],count=1),
+                                review['review_goal']=dict(relation='on',receiver_box=np.asarray(candidate['container']).tolist(),
+                                    origin_box=np.asarray(candidate['origin']).tolist() if candidate.get('origin') is not None else None,
+                                    phase=dict(review_phase,select=layers[0]['name'],count=1),
                                     endpoint=perception.qwen.endpoint,reference_photo=reference_photo(layers[0]['crop']),
                                     item=layers[0]['name'],container=layers[1]['name'],grip=material_grip,base_anchor=interaction_anchor)
                             elif cmd.get('request_review'):
@@ -712,13 +753,19 @@ def main():
                                     if 'reference' in destinations:
                                         hull,mouth=destinations['reference']['hull'],destinations['reference']['mouth']
                                     else:
-                                        from .interaction.basket_transfer import measured_rim,surface
-                                        _,cloud=surface(layers[1]['mask'],interaction_frame,camera_base,cfg)
+                                        from .interaction.basket_transfer import measured_rim,receiver_surface
+                                        _,cloud=receiver_surface(layers[1]['mask'],interaction_frame,camera_base,cfg,layers[0]['mask'])
                                         hull,mouth=measured_rim(cloud)
                                     from .interaction.basket_transfer import reference_photo
                                     review['review_goal']=dict(relation='inside',endpoint=perception.qwen.endpoint,reference_photo=reference_photo(layers[0]['crop']),
                                         item=layers[0]['name'],container=layers[1]['name'],grip=material_grip,
                                         mouth=mouth.tolist(),rim=hull.reshape(-1,2).tolist(),base_anchor=interaction_anchor)
+                                    if cmd.get('_transfer_source'):
+                                        review['review_goal']['receiver_box']=cmd['_transfer_source']['destination']['box']
+                                    if phase.get('count')==0:
+                                        from .interaction.result_review import TransferEvidence
+                                        review['review_goal']['evidence_request']=ident
+                                        evidence=TransferEvidence(ident,interaction_frame,layers[0]['mask'],camera_base,review['review_goal'])
                                 except ValueError:
                                     review['review_unavailable']=True
                             if requested and review.get('review_goal'):
@@ -727,7 +774,8 @@ def main():
                                  instruction=cmd['instruction'],transfer_source=cmd.get('_transfer_source'),source_container_checked='origin_mask' in layers[0],target_reference='semantic_part' if contact_model else ('measured_exterior_surface' if contact_camera is not None else 'ordinary_grasp'),item_name=layers[0]['name'],container_name=layers[1]['name'],
                                  arm=arm,source=q,record=record,seconds=time.monotonic()-request_started)
                         if interaction:
-                            from .interaction.transfer_request import interpret,next_pickup,survey,remember,live_phase
+                            from .interaction.transfer_request import interpret,survey,remember,live_phase
+                            if not cmd.get('previous_review'):evidence=None
                             if 'transfer_phase' in cmd:
                                 steps=cmd.get('transfer_plan')
                                 if not steps:
@@ -751,22 +799,31 @@ def main():
                             if 'transfer_phase' in cmd:
                                 phase['single_instruction']=len(steps)==1
                                 phase['broad_retry']=bool(cmd.get('broad_retry'))
-                                if phase.get('refs'):
-                                    from .interaction.instance_binding import bind_scene, UnresolvedReference
+                                from .interaction.skill_runtime import resolve as resolve_skill
+                                from .interaction.instance_binding import UnresolvedReference
+                                prior=cmd.get('previous_review')
+                                if prior:
                                     try:
-                                        phase=bind_scene(perception.qwen,phase,cmd.get('receivers',{}),frame,camera_base,interaction_anchor)
-                                    except UnresolvedReference as exc:
-                                        emit('interaction_empty',request_id=ident,token=cmd['token'],
-                                             reobserve=True,text=str(exc))
+                                        verified=evidence and evidence.verified(prior,frame,camera_base,cfg)
+                                    except (ValueError,KeyError,cv2.error):
+                                        verified=False
+                                    evidence=None
+                                    if not verified:
+                                        emit('interaction_empty',request_id=ident,token=cmd['token'],review_only=True)
                                         continue
-                                if phase.get('goal')=='held':
-                                    from .interaction.contact_region import locate
-                                    item=locate(perception,frame,phase,camera_base,cfg)
+                                    cmd['visited']=[*cmd['visited'],prior['source']]
+                                    emit('interaction_program',request_id=ident,token=cmd['token'],
+                                         verified_token=prior['token'],frame_id=int(frame['frame_id']))
+                                try:
+                                    phase,candidate,anchor,note=resolve_skill(phase,frame,camera_base,interaction_anchor,
+                                                                              perception,cfg,cmd)
+                                except UnresolvedReference as exc:
+                                    emit('interaction_empty',request_id=ident,token=cmd['token'],reobserve=True,text=str(exc))
+                                    continue
+                                if phase['goal']=='held':
+                                    item=candidate
                                     perception.counter+=1
-                                    item.update(id=perception.counter,interaction_goal={k:v for k,v in phase.items() if k!='bound_boxes'})
-                                    h,w=frame['depth'].shape
-                                    item['interaction_anchor']=dict(remember(np.asarray(item['box'])/[w,h,w,h],frame,camera_base,cfg),
-                                                                    base_anchor=interaction_anchor)
+                                    item.update(id=perception.counter)
                                     scene=frame;items=[item];task_recognition=None
                                     cv2.imwrite(str(run/'scene.jpg'),scene['image'])
                                     camera.overlay.set(scene,overlay_items(items),ident)
@@ -774,8 +831,6 @@ def main():
                                          held_goal=True,items=public_items(),shape=list(scene['image'].shape),
                                          elapsed_ms=(time.monotonic()-request_started)*1000)
                                     continue
-                                candidate, anchor, note = next_pickup(perception,frame,camera_base,cfg,cmd['instruction'],
-                                                                      phase,cmd['visited'],cmd.get('pending_items'))
                                 diagnostic_json(run/'interaction_decision.json',dict(request_id=ident,instruction=cmd['instruction'],
                                     phase=cmd['transfer_phase'],plan=steps,reason=note or '',
                                     item=candidate['item'].tolist() if candidate else None,
@@ -788,29 +843,54 @@ def main():
                                     continue
                                 cmd['_transfer_source'] = dict(**anchor,name=candidate['item_name'],
                                     destination=dict(remember(candidate['container'],frame,camera_base,cfg),base_anchor=interaction_anchor))
+                                if cmd.get('retry_sources'):
+                                    from .interaction.task_memory import same
+                                    cmd['retry_contact']=any(same(anchor,a) for a in cmd['retry_sources'])
                             repair=cmd.get('repair_goal')
+                            if repair:cmd['retry_contact']=True
                             if repair and repair.get('relation')=='on':
                                 from .demo_protocol import check_base_anchor
                                 check_base_anchor(interaction_anchor,repair['base_anchor'])
                                 phase=repair['phase']
                                 candidate,_,note=survey(perception,frame,camera_base,cfg,cmd['instruction'],phase,[])
                                 if candidate is None:raise ValueError(note or '新画面未确认需要纠正的物品')
+                                from .interaction.transfer_request import visited,box_coverage
+                                anchor=repair.get('source_anchor')
+                                if not anchor or not visited(candidate['item'],[anchor],frame,camera_base):
+                                    raise ValueError('原处未核实同一件物品，未执行补抓')
+                                for role,key in (('origin','origin_box'),('container','receiver_box')):
+                                    old=repair.get(key)
+                                    if old is None:continue
+                                    current=candidate.get(role)
+                                    if current is None or min(box_coverage(current,old),box_coverage(old,current))<.5:
+                                        raise ValueError('来源或目标已变化，未对旧位置补抓')
                                 repair=None
                             instruction=cmd['instruction']
                             if repair:
                                 from .demo_protocol import check_base_anchor
                                 check_base_anchor(interaction_anchor,repair['base_anchor'])
                                 instruction='把'+repair['item']+'放入'+repair['container']
+                                if repair.get('outside'):
+                                    # Re-ground the object and receiver independently, as for the initial pick.
+                                    # exterior_patch validates both against the post-action observation.
+                                    from .interaction.transfer_request import focused_survey
+                                    query=dict(select=repair['item'],destination=repair['container'],exclude='')
+                                    candidate,_,note=focused_survey(perception.qwen,frame,camera_base,cfg,instruction,query,[])
+                                    if candidate is None or candidate.get('origin') is not None:
+                                        raise ValueError(note or '当前未确认同一物品仍在容器外')
                             layers,material_grip=observe(perception,frame,camera_base,cfg,instruction,store,candidate)
                             contact_camera=None
                             contact_model=None
                             if repair:
                                 from .interaction.basket_transfer import exterior_patch
                                 contact_camera=exterior_patch(frame,camera_base,cfg,layers,dict(repair,grip=material_grip))
-                            elif candidate is not None and (phase.get('part') or candidate.get('rim_pick')):
-                                from .interaction.contact_region import choose_contact
-                                _,point,contact_model=choose_contact(perception.qwen,frame,layers[0],phase.get('part') or '露出的容器上沿',camera_base,cfg)
-                                contact_camera=camera_base[:3,:3].T@(point-camera_base[:3,3])
+                            elif candidate is not None and (phase.get('part') or candidate.get('rim_pick') or material_grip in ('body','shell')):
+                                from .interaction.contact_region import choose_contact,select_part
+                                strategy='宽筐边框' if candidate.get('rim_pick') else '常规'
+                                part=select_part(perception,frame,layers[0],phase.get('part') or '',strategy)
+                                if part:
+                                    _,point,contact_model=choose_contact(perception.qwen,frame,layers[0],part,camera_base,cfg)
+                                    contact_camera=camera_base[:3,:3].T@(point-camera_base[:3,3])
                             chosen=selected=layers[0]
                             camera.overlay.set(frame,overlay_items(layers),ident)
                             if contact_camera is not None:
@@ -1061,6 +1141,13 @@ def main():
                             if interaction:
                                 return value[0],None
                             obj=planning_product(value[2],value[1])
+                            pick_point=value[0]
+                            if cmd.get('interaction_pick') and 'part_axis' not in obj:
+                                hint=grip_guide.pick_preference(selected.get('grip_advice'),mask,frame,value[3],value[0],up,side_cfg,
+                                    from_container=selected.get('source_container') is not None and grasp_pixel is None)
+                                if hint:
+                                    obj['grip_hint']=hint
+                                    pick_point=np.asarray(hint.get('contact_torso_m',pick_point))
                             from .low_object_grasp import enabled,observe_support
                             if selected.get('source_container') is not None:
                                 from .interaction.source_container import in_torso
@@ -1068,7 +1155,9 @@ def main():
                             if 'part_axis' not in obj and not obj.get('low_object_support') and (enabled(obj,side_cfg) or
                                     (obj.get('height_m',0)>0 and obj.get('geometry')!='bag_edge' and not obj.get('partial_geometry'))):
                                 obj=observe_support(frame,mask,value[3],obj,value[0],up,side_cfg)
-                            arm_targets[side]=(value[0],obj)
+                            if cmd.get('interaction_pick'):
+                                obj = dict(obj, interaction_pick=True)
+                            arm_targets[side]=(pick_point,obj)
                             return copy.deepcopy(arm_targets[side])
                         if interaction:
                             plan_transfer(q,observation_for_arm)
@@ -1079,6 +1168,8 @@ def main():
                             if cmd.get('carried_plan_id'):
                                 check_carrier(run,cmd['cleanup_arm'],cmd['carried_plan_id'])
                             plan_cfg.update(arm=cmd['cleanup_arm'],auto_arm_selection=False)
+                        if cmd.get('interaction_pick'):
+                            planned_product = dict(planned_product, interaction_pick=True)
                         if selected.get('source_container') is not None:
                             from .interaction.source_container import in_torso
                             planned_product['source_container']=in_torso(selected['source_container'],fk.fk('Link_Zero_Point',TORSO,q))
@@ -1195,8 +1286,21 @@ def main():
                         if np.any(camera_points[:,2]<=0):pixels=[]
                         else:pixels=cv2.projectPoints(camera_points,np.zeros(3),np.zeros(3),frame['K'],frame['D'])[0][:,0,:].tolist()
                         cv2.imwrite(str(run/'scene.jpg'),frame['image'])
-                        camera.overlay.set_path(project_live_path(points,q),ident)
+                        jaws=grip_overlay=None
+                        if cmd.get('interaction_pick'):
+                            from scipy.spatial.transform import Rotation
+                            contact=next((s for s in plan['segments'] if s.get('phase')=='grasp'),None)
+                            if contact:
+                                xyz,wrist=planner.pose(contact['waypoints'][-1],np.asarray(plan.get('physical_tcp',plan['tcp'])))
+                                tool=Rotation.from_quat(cfg['T_wrist_tool_quat_xyzw']).as_matrix()
+                                jaws=grip_guide.glyph(xyz,wrist@tool,arm_observations[cfg['arm']][0])
+                                image_jaws=jaws@inv[:3,:3].T+inv[:3,3]
+                                if np.all(image_jaws[:,2]>.05):
+                                    px=cv2.projectPoints(image_jaws,np.zeros(3),np.zeros(3),frame['K'],frame['D'])[0]
+                                    grip_overlay=grip_guide.projected_grip(px[:,0,:].tolist(),cfg['arm'])
+                        camera.overlay.set_path(project_live_path(points,q,jaws=jaws,arm=cfg['arm']),ident)
                         emit('planned',request_id=ident,center=center.tolist(),pixels=pixels,shape=list(frame['image'].shape),
+                             grip_hint=plan.get('product',{}).get('grip_hint'),grip_overlay=grip_overlay,
                              grip_command=plan['grip_command'],target_reference=plan['target_reference'],
                              arm=cfg['arm'],tool_geometry=cfg.get('tool_geometry',{}),
                              plan_id=plan['plan_id'],filename=filename,prepare_token=plan['prepare_token'],

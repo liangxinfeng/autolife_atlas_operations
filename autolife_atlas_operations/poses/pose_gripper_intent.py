@@ -93,5 +93,8 @@ def manual_tick(engine):
     j.update(progress=u,loop_index=0,frame_index=0,commanded_values=commands)
     done=issued(b,j,{},j['targets'])
     if not done:return
+    if getattr(engine,'owner',None) is not None:
+        from .dual_cleanup import manual_release
+        manual_release(engine,j['targets'])
     engine.gripper_targets={**held,**j['targets']};engine.job=None;engine.panel.setEnabled(True)
     engine.completed.emit(j['token'],True,'夹爪指令已按时序发送完成并保持；未核验实际开口或夹持结果')

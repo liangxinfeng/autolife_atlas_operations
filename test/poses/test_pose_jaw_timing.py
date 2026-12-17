@@ -67,7 +67,7 @@ def controller(record,entry,tmp_path,clock):
 
 @pytest.mark.parametrize('mode',['observed','jaw_unfollowed','body_unfollowed','lost_jaw'])
 def test_complete_saved_garbage_task_and_real_faults(tmp_path,monkeypatch,mode):
-    data=json.loads((Path(__file__).parent/'fixtures/garbage_jaw_20261111.json').read_text())
+    data=json.loads((Path(__file__).parents[1]/'fixtures/garbage_jaw_20261111.json').read_text())
     clock=[100.];monkeypatch.setattr('time.monotonic',lambda:clock[0])
     record=data['record'];entry=dict(record['keyframes'][0]['joints_deg']);entry['Joint_Right_Gripper']=112.0299879
     b,phases=controller(record,entry,tmp_path,clock)
@@ -98,15 +98,23 @@ def test_complete_saved_garbage_task_and_real_faults(tmp_path,monkeypatch,mode):
 
 
 def test_actual_failure_snapshot_is_not_a_body_error(tmp_path,monkeypatch):
-    data=json.loads((Path(__file__).parent/'fixtures/garbage_jaw_20261111.json').read_text());r=data['failure']
+    data=json.loads((Path(__file__).parents[1]/'fixtures/garbage_jaw_20261111.json').read_text());r=data['failure']
     assert max(abs(r['targets'][n]-r['measured'][n]) for n in r['targets'] if n not in GRIPPER_JOINTS)<.02
     clock=[100.];monkeypatch.setattr('time.monotonic',lambda:clock[0])
     b,phases=controller(data['record'],r['measured'],tmp_path,clock)
     index=next(i for i,p in enumerate(phases) if p[0]==3 and p[1]=='夹爪开合 → 停顿')
     s=b._action_state;s.update(frame_index=index,progress=1.,commanded_values=dict(r['commanded']))
     b._current=dict(r['measured']);b._details=deepcopy(r['details'])
+    # The timed bridge consumes the last published sample immediately. Check
+    # missing commands separately from the optional hold delay in issued().
+    jaw='Joint_Right_Gripper'
+    s['commanded_values'][jaw]+=1
     assert not b._action_target_reached(r['targets'])
+    s['commanded_values']=dict(r['commanded'])
+    assert b._action_target_reached(r['targets'])
+    assert not issued(b,s,{},r['targets'])
     clock[0]+=.51
+    assert issued(b,s,{},r['targets'])
     assert b._action_target_reached(r['targets'])
 
 

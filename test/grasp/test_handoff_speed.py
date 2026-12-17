@@ -1,8 +1,8 @@
 import json,math
-from pathlib import Path
 from types import SimpleNamespace as NS
 import numpy as np
 import pytest
+from autolife_atlas_operations.bundle_layout import bundle_root, location
 from autolife_atlas_operations.grasp_gripper import execute
 from autolife_atlas_operations.pose_geometry import ModelGeometry
 from scipy.spatial.transform import Rotation
@@ -17,9 +17,13 @@ def old_geometry():
                 if not ready:raise ValueError('invalid tree')
                 for j in ready:
                     t=j['origin'].copy();m=j['mimic']
-                    angle=(math.radians(values.get(m['joint'],0))*float(m.get('multiplier',1))+float(m.get('offset',0))
-                           if m else math.radians(values.get(j['name'],0)))
-                    if 'Gripper' in j['name']:angle=0.
+                    driver=m['joint'] if m else j['name']
+                    angle=math.radians(values.get(driver,0))
+                    # The S3 model provides calibrated jaw angles. Legacy fixtures keep fixed fingers.
+                    if driver in self.gripper_curves and driver in values:
+                        angle=np.interp(values[driver], *self.gripper_curves[driver])
+                    if m:angle=angle*float(m.get('multiplier',1))+float(m.get('offset',0))
+                    if not self.gripper_curves and 'Gripper' in j['name']:angle=0.
                     if j['kind'] in ('revolute','continuous'):
                         t[:3,:3]=t[:3,:3]@Rotation.from_rotvec(j['axis']/np.linalg.norm(j['axis'])*angle).as_matrix()
                     elif j['kind']=='prismatic':t[:3,3]+=j['axis']*values.get(j['name'],0.)
@@ -29,7 +33,7 @@ def old_geometry():
 
 @pytest.mark.parametrize('seed',range(12))
 def test_all_official_frames_equal_original(seed):
-    urdf=Path(__file__).resolve().parents[2]/'urdf/robot_v3_1.urdf'
+    urdf=location(bundle_root(), 'urdf/robot_v3_1.urdf')
     old=old_geometry()(urdf);new=ModelGeometry(urdf)
     rng=np.random.default_rng(seed)
     values={j['name']:float(rng.uniform(-150,150)) for j in old.joints}

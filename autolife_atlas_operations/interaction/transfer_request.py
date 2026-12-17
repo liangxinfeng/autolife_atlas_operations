@@ -7,6 +7,7 @@ import numpy as np
 
 from ..qwen_rules import BOX, TEXT, array, ask, either, obj
 from .task_semantics import ARM_NAMES, InstructionError, contact_part, interpret
+from . import grip_guide
 
 
 TABLE_ORIGINS=('桌面','桌子','桌上','桌子上','桌面上')
@@ -109,7 +110,33 @@ def visited(box, history, frame, camera):
     return False
 
 
+def note_plan_result(batch, source, reason):
+    """A planning failure is retryable, never a receipt for moving the object."""
+    misses=batch.setdefault('plan_failures',[])
+    def matches(previous):
+        if 'box' not in source or 'box' not in previous:
+            return source['name']==previous['name']
+        if source.get('xyz') is not None and previous.get('xyz') is not None:
+            if np.linalg.norm(np.subtract(source['xyz'],previous['xyz']))<.035:
+                return True
+        a,b=np.asarray(source['box']),np.asarray(previous['box'])
+        return min(box_coverage(a,b),box_coverage(b,a))>.5
+    entry=next((v for v in misses if matches(v)),None)
+    if reason is None:
+        if entry is not None:misses.remove(entry)
+        return
+    if entry is None:
+        misses.append(dict(source,reason=source['name']+'：'+reason,attempts=1))
+    else:
+        entry['attempts']+=1
+
+
+def deferred(box, phase, frame, camera):
+    return visited(box,phase.get('deferred',()),frame,camera)
+
+
 def box_coverage(item,container):
+    item=np.asarray(item)
     overlap=np.maximum(0,np.minimum(item[2:],container[2:])-np.maximum(item[:2],container[:2]))
     return float(np.prod(overlap)/np.prod(item[2:]-item[:2]))
 
@@ -157,6 +184,17 @@ def distinct_holder(target, holder):
     return holder
 
 
+def container_owner(item,source,receiver):
+    """Use exclusive centre and majority support, tolerating overlapping box margins."""
+    center=(item[:2]+item[2:])*.5
+    def owns(box):
+        return bool(np.all(box[:2]<=center) and np.all(center<=box[2:]))
+    sides=owns(source),owns(receiver)
+    if sides[0]==sides[1]:return None
+    index=0 if sides[0] else 1
+    return index if box_coverage(item,(source,receiver)[index])>.5 else None
+
+
 def interchangeable(phase):
     """Only exchange unnamed peers; a named, coloured or directional source stays fixed."""
     # Model flags cannot turn a named or directional destination into a relative one.
@@ -179,8 +217,9 @@ def focused_survey(qwen, frame, camera, cfg, instruction, phase, history):
     prompt=(f"定位当前照片里的物品「{description}」，排除「{phase.get('exclude') or '无'}」。只找符合方位、身份的独立实物。"
             "物品框仅包住物品。当前来源容器框回答：拍照这一刻它在哪个容器里？若容器前沿遮住物品下部且物品整体在开口内，填盛着它的整个容器框，即使它正是用户说的目的地。"
             "直接放在容器外的桌面才填null。不要因指令说要移动就把当前来源填空。若物品不可见，物品框填null。"
-            "垃圾须有可见废弃迹象。软薄可捏选pinch，夹刚性躯干选body，不清楚选unknown。坐标xyxy，0至1000。")
-    raw,stop=ask(qwen.endpoint,prompt,jpeg,230,obj(名称=TEXT,物品框=nullable,当前来源容器框=nullable,抓法=either('pinch','body','unknown')))
+            "垃圾须有可见废弃迹象。不清楚选unknown。坐标xyxy，0至1000。")
+    raw,stop=ask(qwen.endpoint,prompt+grip_guide.GRIP_PROMPT+grip_guide.PROMPT,jpeg,248,obj(名称=TEXT,物品框=nullable,当前来源容器框=nullable,
+                                                         抓法=either(*grip_guide.GRIPS,'unknown'),合爪方向=grip_guide.FIELD))
     if stop!='stop':return None,None,'未完整定位待取物品'
     answer=json.loads(raw);item=normalized_box(answer['物品框'])
     if item is None:return None,None,'当前画面未找到符合要求的'+phase['select']
@@ -200,9 +239,10 @@ def focused_survey(qwen, frame, camera, cfg, instruction, phase, history):
         if phase.get('origin') in TABLE_ORIGINS:
             return None,None,'所指物品未确认在桌面上'
     else:source=None
+    if deferred(item,phase,frame,camera):return None,None,''
     if visited(item,history,frame,camera):return None,None,'该物品在本阶段已经处理'
     row=dict(item=item,item_name=name,container=dest,container_name=phase['destination'],exclude=phase['exclude'],
-             vertical_departure=source is not None,scene_grip=answer['抓法'])
+             vertical_departure=source is not None,scene_grip=answer['抓法'],grip_advice=grip_guide.advice(answer))
     if source is not None:row['origin']=source
     return row,remember(item,frame,camera,cfg),None
 
@@ -243,7 +283,7 @@ def verify_arrival(perception, frame, camera, cfg, instruction, phase, history, 
             expected=phase.get('bound_boxes',{}).get(role)
             if expected is not None and (observed is None or min(box_coverage(expected,observed),box_coverage(observed,expected))<.5):
                 valid_source=False
-        if valid_source and box_coverage(outside,dest)<.5 and not visited(outside,history,frame,camera):
+        if valid_source and box_coverage(outside,dest)<.5 and not visited(outside,history,frame,camera) and not deferred(outside,phase,frame,camera):
             candidate=dict(item=outside,item_name=reply['外部名称'] or phase['select'],container=dest,
                            container_name=phase['destination'],exclude=phase.get('exclude',''),
                            vertical_departure=src is not None)
@@ -282,7 +322,7 @@ def next_pickup(perception, frame, camera, cfg, instruction, phase, history, pen
             return verify_arrival(perception,frame,camera,cfg,instruction,phase,history,result)
         return result
 
-    if pending and not phase.get('broad_retry'):
+    if pending and not phase.get('broad_retry') and not phase.get('deferred'):
         target = pending['items'][0]
         # The saved anchor identifies the instance. Only a fresh pair of boxes can reach IK.
         focused = dict(phase, select=target['name'], count=1, single_instruction=False)
@@ -306,21 +346,26 @@ def next_pickup(perception, frame, camera, cfg, instruction, phase, history, pen
 def survey(perception, frame, camera, cfg, instruction, phase, history):
     bound_item=phase.get('bound_boxes',{}).get('item')
     if bound_item is not None and phase.get('goal')=='inside' and 'destination' in phase['bound_boxes']:
+        if deferred(bound_item,phase,frame,camera):return None,None,''
         container=phase['bound_boxes']['destination']
         if min(box_coverage(bound_item,container),box_coverage(container,bound_item))>.65:
             return None,None,'当前未能分开被移动容器与接收容器'
         return dict(item=bound_item,item_name=phase['select'],container=container,container_name=phase['destination'],
                     rim_pick=True,exclude=phase['exclude']),remember(bound_item,frame,camera,cfg),None
+    # For an unbound "another", locate the real holder and receiver together.
+    if (not phase.get('origin') and not phase.get('refs') and not phase.get('bound_boxes')
+            and phase.get('goal')=='inside' and (other:=OTHER_CONTAINER.fullmatch(phase['destination']))):
+        phase=dict(phase,origin=other[1])
     if phase.get('goal')=='on':
         from .table_transfer import survey_table
         return survey_table(perception,frame,camera,cfg,phase,history)
     perception.qwen.start()
-    ok,image = cv2.imencode('.jpg',frame['image'])
-    if not ok: raise ValueError('无法编码收纳画面')
     origin=phase.get('origin','').strip()
     if ((not origin or origin in TABLE_ORIGINS) and bound_item is None and phase['count']==1 and not phase.get('broad_retry') and
             (phase.get('single_instruction') or phase.get('bound_boxes') or (phase.get('goal')=='inside' and origin in TABLE_ORIGINS))):
         return focused_survey(perception.qwen,frame,camera,cfg,instruction,phase,history)
+    ok,image = cv2.imencode('.jpg',frame['image'])
+    if not ok: raise ValueError('无法编码收纳画面')
     schema = obj(items=array(obj(item_name=TEXT,item=BOX,container_name=TEXT,container=BOX,support=either('桌面或容器外','容器内','其他容器内','跨在容器边缘','无法确认'))),
                  status=either('ok','already_satisfied','uncertain','unsupported'), reason=TEXT)
     prompt=(f"看当前照片，登记{phase['select']}与指定接收容器{phase['destination']}的现状。排除：{phase.get('exclude') or '无'}。"
@@ -341,11 +386,14 @@ def survey(perception, frame, camera, cfg, instruction, phase, history):
                   f"排除「{phase.get('exclude') or '无'}」。receiver 给接收容器整体紧框。"
                   "items 只列容器外由桌面承托且符合描述的独立物品。other_holders 只填桌上其他盛物篮或收纳盒的外框。不要列桌板、容器里的东西或接收容器本身。"
                   "每件给简短可辨外观名和紧框，不重复，按从左到右排列。没有候选填[]。框坐标xyxy 0至1000。")
+        if phase.get('broad_retry'):
+            prompt+='重新分区检查桌面中央和四周。只列符合要求、仍在桌上的独立物品，已入容器和归属不明的不要列入。'
     if origin:
         schema=obj(source_kind=either('承托面','容器'),source_receptacle=BOX,receiving_receptacle=BOX,receiving_name=TEXT,
                    pickups=array(obj(name=TEXT,bbox_2d=BOX)),status=either('ok','missing'))
         prompt=(f"请在照片上定位要移动的「{phase['select']}」。从「{origin}」取出，送到「{phase['destination']}」，排除「{phase.get('exclude') or '无'}」。"
-                "先找物品，再找实际盛着它的来源；若来源是桌面，找直接承托它的台面。最后找用户指的接收容器。"
+                "先按画面确定来源和接收容器，再在来源内找指定物品。左侧框中心横坐标小于右侧框。"
+                "来源框包括完整容器外壁、上沿及提手，用于测量越障高度。若来源是桌面，找直接承托它的台面。"
                 "「另一个」指除实际来源之外的另一个独立实物。来源有东西、目的地也有东西，都可以定位。"
                 "source_receptacle 填来源整体框；receiving_receptacle 填目的容器整体框；receiving_name 填目的容器外观名。"
                 "source_kind 按来源选容器或承托面。pickups 只列来源中匹配的物品，每件一次，框物品本身。"
@@ -368,7 +416,7 @@ def survey(perception, frame, camera, cfg, instruction, phase, history):
     schema['required'].append('departure')
     prompt+=' 根据所选物体与邻近容器边沿的实际关系，标记拿起后的草图方向departure：物体在容器内或紧靠高边时先竖直提离，开放桌面可边提边移。'
     if history:
-        prompt += '本阶段之前尝试过的物品有'+ '、'.join(entry['name'] for entry in history if 'name' in entry)+ '。同名但位于其他位置的独立物品仍须列出。'
+        prompt += '本阶段已放置的物品有'+ '、'.join(entry['name'] for entry in history if 'name' in entry)+ '。同名但位于其他位置的独立物品仍须列出。'
     raw,finish=ask(perception.qwen.endpoint,prompt,image.tobytes(),1200,schema)
     if finish!='stop': raise ValueError('收纳识别结果未完整返回')
     result=json.loads(raw)
@@ -454,7 +502,9 @@ def survey(perception, frame, camera, cfg, instruction, phase, history):
             # Corroborate instance roles against the same observation, never just the class name.
             if min(box_coverage(src,container),box_coverage(container,src))>.65:
                 binding_issue=True;continue
-            at_source,at_goal=box_coverage(item,src),box_coverage(item,container)
+            owner=container_owner(item,src,container)
+            if owner is None:
+                binding_issue=True;continue
             if 'witness' in schema['properties']:
                 witness=np.asarray(result.get('witness',[]),float)/1000.
                 if (witness.shape!=(4,) or not np.isfinite(witness).all() or np.any(witness[:2]>=witness[2:])
@@ -468,16 +518,16 @@ def survey(perception, frame, camera, cfg, instruction, phase, history):
                     if matches.count(True)!=1:binding_issue=True;continue
                     swap=matches[0]
                 else:
-                    swap=at_goal>.5 and at_source<.1
+                    swap=owner==1
                 if swap:
                     src,container=container,src
                     row.update(origin=src,container=container,container_name=phase['destination'])
-                    at_source,at_goal=at_goal,at_source
-                if pinned and at_goal>.5 and at_source<.1:continue
-            if not peers and not content and at_goal>.5 and at_source<.1:
+                    owner=1-owner
+                if pinned and owner==1:continue
+            if not peers and not content and owner==1:
                 if phase['count']==1 and len(result['items'])==1:
                     return None,dict(already_inside=True,inside_box=item.tolist(),destination=remember(container,frame,camera,cfg)),row['item_name']+'已在指定目的容器内'
-            if at_source<=.5 or at_goal>=.1:
+            if owner!=0:
                 binding_issue=True;continue
         elif row['support']!='桌面或容器外':
             # A batch reply can repeat "inside" for every item. A box beside or
@@ -489,7 +539,7 @@ def survey(perception, frame, camera, cfg, instruction, phase, history):
         if phase.get('move_holder'):
             row['item']=row.pop('origin');row['item_name']=phase['origin'];row['rim_pick']=True
         had_outside=True
-        if not visited(row['item'],history,frame,camera):
+        if not visited(row['item'],history,frame,camera) and not deferred(row['item'],phase,frame,camera):
             row['exclude']=phase['exclude']
             row['vertical_departure']=vertical_departure
             if bound_item is not None:row['rim_pick']=True

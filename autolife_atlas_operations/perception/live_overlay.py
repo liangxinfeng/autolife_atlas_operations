@@ -113,10 +113,15 @@ class LiveOverlay:
                 more=self._features(gray,item)
                 if more is not None and len(more)>=4:track['points']=more
         self.previous=gray;self.previous_stamp=frame['received'];self.scale=scale
-        path=[];path_status='none'
+        path=[];path_status='none';grip=None
         if projector is not None:
-            try:path=projector[0](frame);path_status='projected'
+            try:
+                projection=projector[0](frame)
+                if isinstance(projection,dict):
+                    path,grip=projection['path'],projection.get('grip')
+                else:path=projection
+                path_status='projected'
             except (ValueError,KeyError,TypeError):path_status='unavailable'
         return dict(revision=self.revision,path_revision=projector[1] if projector else None,
-                    items=items,path=path,path_status=path_status,lost=lost,
+                    items=items,path=path,grip=grip,path_status=path_status,lost=lost,
                     shape=list(frame['image'].shape),frame_id=frame['frame_id'],received=frame['received'])

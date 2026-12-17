@@ -51,3 +51,33 @@ def test_actual_executor_gates_playback_and_reports_exit(monkeypatch,tmp_path,ex
         e.job=None;b._action_state=None;e.release()
     else:assert sessions[0].closed and e.bridge is None and receipts[-1][1] is exit_ok
     e.deleteLater()
+
+@pytest.mark.parametrize('arm',['left','right'])
+@pytest.mark.parametrize('prior',[None,{'Joint_Right_Gripper':148.}])
+def test_first_transfer_takes_fresh_entry_and_retains_only_explicit_hold(monkeypatch,tmp_path,arm,prior):
+    """Reach the real asynchronous entry path. No vendor bridge, motor messages or ROS context."""
+    import rclpy
+    from concurrent.futures import Future
+    app=Q.QApplication.instance() or Q.QApplication([])
+    monkeypatch.setattr(rclpy,'spin_once',lambda *a,**kw:None)
+    current=pose(Joint_Left_Gripper=41.,Joint_Right_Gripper=73.)
+    b=NS(_current=current,_is_feedback_fresh=lambda:True,_action_state=None,_active_goals={},
+         _hardware_prepare=None,_hardware_ready=True,_hardware_enabled=True,_instance_lock_handle=None,
+         _lock=lambda *args:None,destroy_node=lambda:None)
+    e=ActionExecutor(NS(root=tmp_path,run=tmp_path));e.timer.stop();e.bridge=b;e.ensure=lambda:b
+    e.panel=NS(setEnabled=lambda *a:None)
+    session=NS(verified=True,active=True,tick=lambda:None,close=lambda **kw:True)
+    e.sync_session=session;e.manual_session=True
+    pending=[]
+    def submit(fn,rec,entry,library):
+        pending.append(dict(entry));return Future()
+    e.plan_pool=NS(submit=submit)
+    rec=compile_action(draft([current,pose()]))
+    rec['transfer_arm']=arm
+    e.execute('first',rec,pickup_hold=prior)
+    e.tick()
+    assert pending==[{**current,**(prior or {})}]
+    assert current['Joint_Right_Gripper']==73.
+    e.job=None;e.panel=None;e.release()
+    assert e.gripper_targets=={}
+    e.deleteLater()

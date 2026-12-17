@@ -135,6 +135,16 @@ def handoff(kind, data):
     if kind not in fields:
         return None
     result = {k:data[k] for k in fields[kind] if k in data}
+    if data.get('grip_hint'):
+        hint=data['grip_hint']
+        source='局部凸起' if hint.get('raised') else ('整体轮廓' if hint['weight'] else '常规候选')
+        result['夹取建议']=dict(物姿=hint['code'],取向依据=source,
+                              候选偏航角=hint['yaw'] if hint['weight'] else None,方向权重=round(hint['weight'],2))
+        if hint.get('direction'):result['夹取建议']['Qwen合爪方向']=hint['direction']
+    if data.get('grip_shift_mm') is not None:result['抓点微调毫米XYZ']=data['grip_shift_mm']
+    if data.get('grip_pitch_deg') is not None:result['实际规划俯仰角']=data['grip_pitch_deg']
+    if data.get('grip_yaw_deg') is not None:result['实际规划偏航角']=data['grip_yaw_deg']
+    if data.get('release_turn_deg'):result['转运偏航变化度']=data['release_turn_deg']
     if kind == 'scene':
         result['items'] = [{k:i[k] for k in ('id','name','box') if k in i} for i in result.get('items', [])]
     if kind == 'interaction_planned':

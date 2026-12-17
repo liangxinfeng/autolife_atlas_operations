@@ -12,18 +12,34 @@ def overhead_standoff(cfg):
     return min(.075, float(cfg['pregrasp_m']))
 
 
+def upright_grip(axis, up):
+    """A near-vertical grip has no reliable horizontal tangent."""
+    return np.linalg.norm(np.cross(axis,up)) < .42
+
+
+def part_width(model,closing,up):
+    """Measure a standing shaft across the actual jaw axis, independent of the body."""
+    width=model['diameter_m']
+    if not model.get('part_band') or not upright_grip(model['part_axis'],up):return width
+    transverse=np.asarray(model['part_band'])@closing
+    lo,hi=np.percentile(transverse,[3,97])
+    return max(width,float(hi-lo))
+
+
 def overhead_attitude(axis, up, yaw, offset=0.):
-    """Point tips down along the edge, with the horizontal jaws closing across it."""
+    """Cross an edge from above or a standing handle from the side."""
     from .bottle import horizontal_basis
     heading,_,up=horizontal_basis(up,yaw)
     tangent=np.asarray(axis,float)
     tangent=tangent-up*(tangent@up)
     length=np.linalg.norm(tangent)
-    forward=heading if length<.2 else tangent/length
+    upright=upright_grip(axis,up)
+    forward=heading if upright else tangent/length
     if forward@heading<0:forward=-forward
     forward=Rotation.from_rotvec(up*offset).apply(forward)
     side=np.cross(up,forward)
-    pitch=np.deg2rad(35.)
+    # Approach a standing shaft from its side instead of pressing down on its end.
+    pitch=np.deg2rad(12. if upright else 35.)
     tips=forward*np.cos(pitch)-up*np.sin(pitch)
     return np.column_stack((tips,side,np.cross(tips,side)))
 

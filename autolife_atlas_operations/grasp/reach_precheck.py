@@ -190,6 +190,10 @@ def check_key_poses(planner,source,tcp,center,product,source_ready=False,station
     front=getattr(planner,'front_entry_yaw',None)
     if front is not None:yaws=[front,*yaws]
     yaws=list(dict.fromkeys(coarse_yaws(yaws,(front,preferred))+yaws))
+    if yaws and (product.get('grip_hint') or {}).get('weight') and getattr(planner,'_arrival_contact_seed',None) is None:
+        from .interaction.grip_guide import nearest
+        guide=nearest(yaws,product['grip_hint'],planner.cfg.get('approach_yaw_deg',0.))
+        yaws=list(dict.fromkeys([guide,*yaws]))
     # 初筛使用稀疏朝向；未收敛交给当前停靠位置的完整路径搜索。
     if not getattr(planner,'_reach_quick_probe',False):
         outside=orientation_envelope(planner,source,tcp,center,product,yaws)

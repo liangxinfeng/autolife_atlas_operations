@@ -64,6 +64,8 @@ class PositionSyncSession:
                 stable=None;last=None;count=0
             if now>deadline:
                 raise ValueError('SYNC切换完成但新关节反馈未恢复，未开始运动')
+        from .transfer_stream import accept_ticket
+        accept_ticket(self.node,result)
         self.active=True;self.tick()
 
     def tick(self):
@@ -81,6 +83,8 @@ class PositionSyncSession:
             self.last_heartbeat=now
 
     def close(self, preserve_grippers=False):
+        self.node._transfer_stream=None
+        self.node._atlas_pv_ticket=''
         if not self.requested:return True
         # Called only AFTER cancelling queued targets and requesting measured hold.
         self.active=False

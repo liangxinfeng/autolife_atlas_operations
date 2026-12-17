@@ -112,3 +112,37 @@ def test_reserved_requested_arm_cannot_trigger_retry_using_the_other_hand(window
     count=len(w.commands)
     w.workflow.recover_tick()
     assert w.workflow.cursor.state=='waiting' and len(w.commands)==count
+
+
+def test_manual_open_only_releases_commanded_confirmed_hand(tmp_path):
+    ids=pair(tmp_path)
+    jaw='Joint_Left_Gripper'
+    bridge=SimpleNamespace(_is_feedback_fresh=lambda:False,_current={jaw:29.},
+                           _details={jaw:dict(communication_lost=False)})
+    engine=SimpleNamespace(owner=SimpleNamespace(run=tmp_path),bridge=bridge)
+    dual_cleanup.manual_release(engine,{jaw:10.})
+    assert dual_cleanup.inventory(tmp_path)==ids
+    bridge._is_feedback_fresh=lambda:True
+    dual_cleanup.observe_release(engine)
+    assert dual_cleanup.inventory(tmp_path)==ids
+    bridge._current[jaw]=14.07
+    bridge._details[jaw]['communication_lost']=True
+    dual_cleanup.observe_release(engine)
+    assert dual_cleanup.inventory(tmp_path)==ids
+    bridge._details[jaw]['communication_lost']=False
+    dual_cleanup.observe_release(engine)
+    assert dual_cleanup.inventory(tmp_path)=={'right':ids['right']}
+    assert engine.pending_open is None
+
+
+def test_manual_partial_open_and_changed_receipt_are_not_release(tmp_path):
+    ids=pair(tmp_path)
+    jaw='Joint_Left_Gripper'
+    bridge=SimpleNamespace(_is_feedback_fresh=lambda:True,_current={jaw:12.},
+                           _details={jaw:dict(communication_lost=False)})
+    engine=SimpleNamespace(owner=SimpleNamespace(run=tmp_path),bridge=bridge)
+    dual_cleanup.manual_release(engine,{jaw:60.})
+    assert dual_cleanup.inventory(tmp_path)==ids
+    engine.pending_open=({**ids,'left':'c'*32},{'left':(jaw,10.)},float('inf'))
+    dual_cleanup.observe_release(engine)
+    assert dual_cleanup.inventory(tmp_path)==ids

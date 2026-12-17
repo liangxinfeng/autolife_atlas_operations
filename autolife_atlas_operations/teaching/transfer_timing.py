@@ -88,35 +88,59 @@ def nonnegative(poly):
     return True
 
 
+def _affine(coeff, origin, scale):
+    """Horner composition p(origin + scale*u), one joint per column."""
+    out=np.zeros_like(coeff,dtype=float)
+    out[0]=coeff[-1]
+    for row in coeff[-2::-1]:
+        out[1:]=out[1:]*origin+out[:-1]*scale
+        out[0]=out[0]*origin+row
+    return out
+
+
+def _times_clock(joints, clock):
+    out=np.zeros((len(joints)+len(clock)-1,joints.shape[1]))
+    for i,value in enumerate(clock):
+        out[i:i+len(joints)] += value*joints
+    return out
+
+
 def certify(rate, segments, edges, caps, active):
-    """Check velocity, acceleration and jerk on each smooth polynomial piece."""
-    breaks = PPoly.from_spline(rate)
-    for segment, start, end in zip(segments, edges[:-1], edges[1:]):
-        cuts = np.unique(np.r_[start, breaks.x[(breaks.x > start) & (breaks.x < end)], end])
-        for lo, hi in zip(cuts[:-1], cuts[1:]):
-            width = hi-lo
-            piece = int(np.searchsorted(breaks.x, (lo+hi)/2, side='right'))-1
-            clock = Polynomial(breaks.c[:,piece][::-1])(Polynomial([lo-breaks.x[piece], width]))
-            clock_slope = clock.deriv()/width
-            clock_curvature = clock_slope.deriv()/width
-            clock2, clock3, clock5 = clock**2, clock**3, clock**5
-            path = Polynomial([(lo-start)/(end-start), width/(end-start)])
-            for coeff, cap in zip(segment['coefficients'][:,active].T, caps):
-                position = Polynomial(coeff)(path)
-                velocity = position.deriv()/width
-                accel = velocity.deriv()/width
-                jerk = accel.deriv()/width
-                numerators = (velocity, accel*clock-velocity*clock_slope,
-                    jerk*clock2-3*accel*clock*clock_slope+
-                    velocity*(3*clock_slope**2-clock*clock_curvature))
-                for num, den, maximum in zip(numerators, (clock,clock3,clock5), cap):
-                    bound = den*maximum
-                    if not nonnegative(bound-num) or not nonnegative(bound+num):
-                        return False
+    """Same Bernstein bounds, sharing the clock and polynomial basis across joints."""
+    breaks=PPoly.from_spline(rate)
+    deriv=np.polynomial.polynomial.polyder
+    for segment,start,end in zip(segments,edges[:-1],edges[1:]):
+        cuts=np.unique(np.r_[start,breaks.x[(breaks.x>start)&(breaks.x<end)],end])
+        for lo,hi in zip(cuts[:-1],cuts[1:]):
+            width=hi-lo
+            i=int(np.searchsorted(breaks.x,(lo+hi)/2,side='right'))-1
+            clock=_affine(breaks.c[::-1,i],lo-breaks.x[i],width)
+            slope=deriv(clock)/width
+            curvature=deriv(slope)/width
+            c2=np.convolve(clock,clock)
+            c3=np.convolve(clock,c2)
+            pos=_affine(segment['coefficients'][:,active],(lo-start)/(end-start),width/(end-start))
+            v=deriv(pos)/width
+            a=deriv(v)/width
+            j=deriv(a)/width
+            numerators=(v,_times_clock(a,clock)-_times_clock(v,slope),
+                        _times_clock(j,c2)-3*_times_clock(a,np.convolve(clock,slope))+
+                        _times_clock(v,3*np.convolve(slope,slope)-np.convolve(clock,curvature)))
+            for num,den,cap in zip(numerators,(clock,c3,np.convolve(c2,c3)),caps.T):
+                bound=den[:,None]*cap
+                size=max(len(num),len(den))
+                coeff=np.zeros((size,2*len(cap)))
+                coeff[:len(den)]=np.hstack((bound,bound))
+                coeff[:len(num)]+=np.hstack((-num,num))
+                controls=bernstein_transform(size)@coeff
+                if not np.isfinite(controls).all():return False
+                margin=np.maximum(1.,np.max(np.abs(controls),axis=0))*1e-10
+                for k in np.flatnonzero(np.min(controls,axis=0)<margin):
+                    if not nonnegative(Polynomial(coeff[:,k])):return False
     return True
 
 
-def fit(segments, limits_by_joint):
+def fit(segments, limits_by_joint, speed=1., jaw=False, refine=False):
     """Choose a speed profile on the existing path, or keep the previous timing."""
     durations = np.array([seg['seconds'] for seg in segments])
     edges = np.r_[0., np.cumsum(durations)]
@@ -127,7 +151,7 @@ def fit(segments, limits_by_joint):
     if not moving.any():
         return None
     caps = limits_by_joint[moving]
-    size = min(17, max(7, int(length*2.3)+4))
+    size = min(30, max(11, int(length*4)+6)) if refine else min(17, max(7, int(length*2.3)+4))
     knots = np.r_[np.repeat(0.,4), np.linspace(0.,length,size-2)[1:-1], np.repeat(length,4)]
     basis = BSpline(knots, np.eye(size), 3)
     # Both sides of a waypoint are included, since its jerk can change.
@@ -151,9 +175,32 @@ def fit(segments, limits_by_joint):
         accel = q2/rate**2 - q1*slope/rate**3
         jerk = q3/rate**3 - 3*q2*slope/rate**4 + q1*(3*slope**2/rate**5-curvature/rate**4)
         derivatives = np.stack((speed,accel,jerk),axis=-1)
-        return np.r_[1.-np.abs(derivatives / (.975*caps)).ravel(), per_segment @ scales - .2005]
+        # Keep the tightest joint constraint for each sample and derivative.
+        # Check the complete curve of every moving joint again in certify().
+        ratios = np.max(np.abs(derivatives / (.975*caps)), axis=1)
+        return np.r_[1.-ratios.ravel(), per_segment @ scales - .2005]
 
-    bounds = [(.22,1.32)]*size
+    def slope_bounds(scales):
+        # Analytical Jacobian of the clock inequalities for SLSQP.
+        rate,slope,curvature = ((matrix @ scales)[:,None] for matrix in design)
+        u = 1./rate
+        v = q1*u
+        a = q2*u**2 - q1*slope*u**3
+        j = q3*u**3 - (3*q2*slope+q1*curvature)*u**4 + 3*q1*slope**2*u**5
+        def rows(k, val, dr, ds=0., dc=0.):
+            row = np.arange(len(val))
+            joint = np.argmax(abs(val)/caps[:,k], axis=1)
+            grad = dr[row,joint,None]*design[0]
+            if k: grad += ds[row,joint,None]*design[1]
+            if k==2: grad += dc[row,joint,None]*design[2]
+            return grad*(-np.sign(val[row,joint])/(.975*caps[joint,k]))[:,None]
+        dv = rows(0,v,-v*u)
+        da = rows(1,a,-2*a*u+q1*slope*u**4,-q1*u**3)
+        dj = rows(2,j,-3*j*u+(3*q2*slope+q1*curvature)*u**5-6*q1*slope**2*u**6,
+                  -3*q2*u**4+6*q1*slope*u**5,-q1*u**4)
+        return np.vstack((np.stack((dv,da,dj),axis=1).reshape(-1,size),per_segment))
+
+    bounds = [(.12,1.75) if refine else (.22,1.32)]*size
     guess = np.full(size,1.02)
     # A nonzero tangent at an unretimed boundary must retain its original
     # velocity and acceleration. An open cubic spline fixes the rate and its
@@ -164,9 +211,12 @@ def fit(segments, limits_by_joint):
     if any(abs(v)>1e-9 for v in segments[-1]['v1'].values()):
         bounds[-2:] = [(1.,1.)]*2
         guess[-2:] = 1.
+    if jaw:
+        # Gain time in mid-stroke while preserving a gradual approach to contact.
+        bounds[-3:] = [(1.,1.32)]*3
     result = minimize(lambda x: weights @ x, guess, jac=lambda _: weights,
                       method='SLSQP', bounds=bounds,
-                      constraints=[dict(type='ineq',fun=feasible)],
+                      constraints=[dict(type='ineq',fun=feasible,jac=slope_bounds)],
                       options=dict(maxiter=50,ftol=1e-7))
     scales = result.x
     if (not np.isfinite(scales).all() or np.min(feasible(scales)) < -1e-5 or
@@ -174,39 +224,79 @@ def fit(segments, limits_by_joint):
         return None
     # Grid optimization can miss a narrow extremum. Back off toward the
     # validated original clock, keeping any fixed endpoint coefficients at one.
-    for blend in (0., .08, .18, .33):
+    for blend in ((0., .08, .18, .33) if jaw else (0., .012, .04, .08, .18, .33)):
         slower = scales+blend*(1.-scales)
         if weights @ slower >= length-.025:
             break
         rate = BSpline(knots, slower, 3)
         if certify(rate, segments, edges, caps, moving):
+            # Uniformly slow the certified clock, never change the geometric path.
+            if speed != 1.:
+                rate = BSpline(knots, slower/speed, 3)
             integral = rate.antiderivative()
             return [PathTime(rate,integral,lo,hi) for lo,hi in zip(edges[:-1],edges[1:])]
     return None
 
 
-def retime(staged, segments, phases, limit_scale):
-    """Retime only continuous body motion. Gripper and hold timings stay intact."""
-    limits_by_joint = np.asarray([limits(n) for n in ALL_JOINTS])*limit_scale
+def transfer_limits(arm, budget, limit_scale):
+    from .grasp_speed import motion_budget, ARM_ACCEL, WAIST_ACCEL
+    from control_center_joint_control.joint_definitions import JOINT_TO_GROUP
+    caps = np.asarray([limits(n) for n in ALL_JOINTS])*limit_scale
+    if not budget:
+        return caps, 1.
+    # Fit at the common pick speed first, then apply the slider to the entire
+    # arm/waist clock. Lower machine limits must also survive a failed fit.
+    budget = motion_budget(budget)
+    v_arm = budget['vendor_grasp_arm_speed_deg_s']
+    v_waist = budget['vendor_grasp_waist_speed_deg_s']
+    speed = budget['grasp_speed_percent']/100. * min(1., v_arm/60., v_waist/20.)
+    for j,name in enumerate(ALL_JOINTS):
+        if JOINT_TO_GROUP[name] == arm+'_arm':
+            velocity, accel = 60., ARM_ACCEL
+        elif name in ('Joint_Waist_Pitch','Joint_Waist_Yaw'):
+            velocity, accel = 20., WAIST_ACCEL
+        else:
+            continue
+        # Limit acceleration changes over at least 0.2 s on a transfer.
+        caps[j] = velocity, accel, accel/.20
+    return caps, speed
+
+
+def retime(staged, segments, phases, limit_scale, record):
+    """Time through moves as blocks; keep stationary jaw events separate."""
+    limits_by_joint, speed = transfer_limits(record["transfer_arm"], record.get("transfer_budget"), limit_scale)
+    if record.get('transfer_budget'):
+        for s in segments:
+            s['transfer_owner'] = record['transfer_arm']
     keyframes = staged['keyframes']
     first = 0
     for index, (frame,phase) in enumerate(zip(keyframes,phases)):
-        if phase[1] != '关节到位并停稳':
-            first = index+1
-            continue
+        jaw = phase[1] != '关节到位并停稳'
         next_body = index+1<len(phases) and phases[index+1][1]=='关节到位并停稳'
-        if next_body and frame['hold_sec']==0.:
+        if not jaw and next_body and frame['hold_sec']==0.:
             continue
         end = index+1
         section = segments[first:end]
-        try:
-            clocks = fit(section,limits_by_joint)
-        except (ValueError, FloatingPointError, np.linalg.LinAlgError):
-            clocks = None
-        if clocks:
-            for keyframe, segment, path_time in zip(keyframes[first:end],section,clocks):
-                segment['path_time'] = path_time
-                segment['seconds'] = path_time.duration
-                keyframe['transition_sec'] = path_time.duration
+        pace = 1. if jaw else speed
+        if jaw and (not record.get('transfer_budget') or section[0]['seconds'] < 1.):
+            first = end
+            continue
+        # Keep the existing certified clock unless finer timing saves time
+        # on the very same path. Jaw events retain their original schedule.
+        clocks = None
+        duration = sum(s['seconds'] for s in section)/pace
+        for refine in ((False, True) if not jaw and record.get('transfer_budget') else (False,)):
+            try:
+                candidate = fit(section,limits_by_joint,pace,jaw,refine)
+            except (ValueError, FloatingPointError, np.linalg.LinAlgError):
+                continue
+            if candidate and (seconds := sum(c.duration for c in candidate)) < duration:
+                clocks, duration = candidate, seconds
+        for i,segment in enumerate(section):
+            if clocks:
+                segment['path_time'] = clocks[i]
+                segment['seconds'] = clocks[i].duration
+            else:
+                segment['seconds'] /= pace
+            keyframes[first+i]['transition_sec'] = segment['seconds']
         first = end
-

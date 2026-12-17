@@ -31,6 +31,16 @@ QToolTip {background:#243544;color:white;border:1px solid #507080;}
 
 class ImageView(Q.QWidget):
     clicked=C.pyqtSignal(float,float)
+
+    @property
+    def path(self):
+        return self._path
+
+    @path.setter
+    def path(self,value):
+        self._path=value
+        self.grip=None
+
     def __init__(self):
         super().__init__();self.pix=G.QPixmap();self.boxes=[];self.path=[];self.shape=[720,1280,3];self.selected=None
         self.show_masks=True
@@ -66,10 +76,26 @@ class ImageView(Q.QWidget):
             x0,y0,x1,y1=box['box'];painter.setPen(G.QPen(G.QColor('#ffc86c' if box['id']==self.selected else '#45d9bd'),3))
             painter.drawRect(C.QRectF(point(x0,y0),point(x1,y1)));painter.drawText(point(x0,y0-8),f'#{box["id"]} '+box['name'])
         if self.path:
-            painter.setPen(G.QPen(G.QColor('#f7c475'),3));points=[point(*p) for p in self.path]
-            for a,b in zip(points,points[1:]):painter.drawLine(a,b)
-            for i,p in enumerate(points):
-                painter.setBrush(G.QColor('#f7c475'));painter.drawEllipse(p,5,5);painter.drawText(p+C.QPointF(9,-9),str(i+1))
+            painter.setPen(G.QPen(G.QColor('#f7c475'),3))
+            if isinstance(self.path,dict):
+                line=self.path['curve']
+                marks=zip(('抓','放'),self.path['contacts'])
+            else:
+                line=self.path
+                marks=((str(i),p) for i,p in enumerate(line,1))
+            painter.drawPolyline(G.QPolygonF([point(*p) for p in line]))
+            labels={}
+            for text,xy in marks:
+                p=point(*xy)
+                key=(round(p.x()),round(p.y()))
+                labels.setdefault(key,[]).append(text)
+            for (x,y),steps in labels.items():
+                p=C.QPointF(x,y)
+                painter.setBrush(G.QColor('#f7c475'));painter.drawEllipse(p,5,5)
+                painter.drawText(p+C.QPointF(9,-9),'/'.join(steps))
+        if self.grip:
+            from .interaction.grip_graphics import draw_grip
+            draw_grip(painter,r,point,self.grip)
         if self.notice:
             painter.setPen(G.QColor('#ffc86c'));painter.drawText(r.adjusted(10,8,-10,-8),C.Qt.AlignTop|C.Qt.AlignLeft,self.notice)
 
@@ -270,7 +296,7 @@ class Window(DemoNavigation,Q.QWidget):
         right.addWidget(self.tactile)
         speed_row=Q.QHBoxLayout();right.addLayout(speed_row);speed_row.addWidget(Q.QLabel('抓取 / 放置速度'))
         self.grasp_speed=Q.QSlider(C.Qt.Horizontal);self.grasp_speed.setRange(20,100);self.grasp_speed.setSingleStep(5)
-        self.grasp_speed.setToolTip('抓取和原厂腰臂放置共用速度比例；100%沿用配置上限。放置接近桌面时仍局部限速。不改变复位、夹爪及示教动作。修改后请重新规划。')
+        self.grasp_speed.setToolTip('抓取、物体交互和原厂腰臂放置共用速度比例；100%沿用配置上限。放置接近桌面时仍局部限速。不改变复位、夹爪及示教动作。修改后请重新规划。')
         from .grasp_speed import read_percent
         try:speed=int(read_percent(self.root))
         except (ValueError,KeyError,OSError):speed=100
@@ -852,6 +878,7 @@ class Window(DemoNavigation,Q.QWidget):
                 prep.select_arm(data.get('arm'))
             self.overlay_revision=data.get('request_id',self.request);self.path_revision=self.overlay_revision
             self.frozen=True;self.video.pix=G.QPixmap(str(self.run/'scene.jpg'));self.video.shape=data['shape'];self.video.boxes=[];self.video.path=data['pixels']
+            self.video.grip=data.get('grip_overlay')
             mode=(f'低物体俯角 {data.get("approach_pitch_deg",0):.0f}° 夹取' if data.get('orientation_mode')=='pitched' else
                   '柔性夹取' if data.get('orientation_mode')=='flexible' else '水平夹取')
             if data.get('grasp_roll_deg') is not None and data.get('grasp_pitch_deg') is not None:
@@ -1242,6 +1269,10 @@ class Window(DemoNavigation,Q.QWidget):
                     self.video.boxes=meta.get('items',[]) if matched else []
                     path_matches=self.path_revision is not None and meta.get('path_revision')==self.path_revision
                     self.video.path=meta.get('path',[]) if path_matches else []
+                    grip=meta.get('grip')
+                    if grip and self.overlay_revision is not None and meta.get('path_revision')==self.overlay_revision:
+                        visible=(self.busy and not self.cancel_pending) if grip.get('preview') else path_matches
+                        if visible:self.video.grip=grip
                     self.video.notice=('部分标注跟踪丢失，请重新识别' if matched and meta.get('lost') else
                         '轨迹投影等待新鲜姿态' if path_matches and meta.get('path_status')=='unavailable' else '')
                     self.video.update()
